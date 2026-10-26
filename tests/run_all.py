@@ -53,6 +53,7 @@ SUITES = [
     ("the question-bank funnel", "test_tiktok_funnel.py"),
     ("the National Mock",       "test_national_mock.py"),
     ("the mock release",        "test_national_mock_release.py"),
+    ("Telos Interview",         "test_interview.py"),
     ("README counts",             "test_readme.py"),
 ]
 

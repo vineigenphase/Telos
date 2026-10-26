@@ -37,10 +37,10 @@ Three questions, in order:
 | Grade boundary rows | **1,001** real published boundaries |
 | Levels | A-Level, AS-Level, Higher, Advanced Higher, admissions test |
 | Components | 219 papers, modules, parts and coursework units |
-| Routes | 74 |
-| Tables | 32, under 50 numbered migrations |
-| Tests | 31 suites, ~892 assertions |
-| Code | ~43,000 lines across 248 tracked files |
+| Routes | 82 |
+| Tables | 33, under 51 numbered migrations |
+| Tests | 32 suites, ~987 assertions |
+| Code | ~45,000 lines across 253 tracked files |
 
 Coverage is not approximate. `test_boundaries.py` fails the build if any
 **graded** paper the app offers lacks boundaries — a qualification a student can
@@ -71,9 +71,10 @@ admissions.py     equipercentile equating — pure
 admissions_papers.py  the official ENGAA/NSAA/TMUA papers and keys — pure
 sharecards.py     server-rendered PNG share cards
 brand.py          the Telos mark, drawn in code
+interview.py      Telos Interview — AI mock Oxbridge interviews, own blueprint
 paper_templates.py  67 qualifications, 219 components
-migrations/       50 numbered idempotent SQL migrations
-tests/            31 standalone suites
+migrations/       51 numbered idempotent SQL migrations
+tests/            32 standalone suites
 scripts/boundaries/  36 board-document scripts
 ```
 
@@ -261,7 +262,7 @@ list. Secrets live in Railway and never in the repository.
 
 | | |
 |---|---|
-| Application | Flask 3.1, Flask-Login, gunicorn |
+| Application | Flask 3.1, Flask-Login, gunicorn (threaded workers) |
 | Database | Neon Postgres (eu-west-2), psycopg3 with pooling |
 | Hosting | Railway, EU West, auto-deploy from `main` |
 | Payments | Stripe — Checkout, Billing Portal, webhooks (live) |
@@ -269,7 +270,8 @@ list. Secrets live in Railway and never in the repository.
 | Images | Pillow — share cards and PWA icons rendered in code |
 | Front end | Server-rendered Jinja, hand-written CSS, no framework |
 
-Seven runtime dependencies. There is no JavaScript build step, no bundler and
+Eight runtime dependencies — the eighth is `anthropic`, for Telos Interview.
+There is no JavaScript build step, no bundler and
 no CSS framework — ~4,700 lines of hand-written CSS and 1213 of vanilla JS.
 
 ---
@@ -300,12 +302,12 @@ app.py  db.py  auth.py  mailer.py  brand.py       core application
 prediction.py  prescription.py  revision.py       pure engines
 admissions.py  admissions_papers.py               pure engines, admissions
 sharecards.py  paper_templates.py                 rendering, catalogue
-migrations/          50 numbered SQL migrations
+migrations/          51 numbered SQL migrations
 scripts/boundaries/  36 board-document scripts
 scripts/check_stripe.py        read-only Stripe config verification
 scripts/build_source_dump.py   whole codebase as one annotated file
 scripts/upload_admissions_papers.py  push the official PDFs to the volume
-tests/               31 suites, ~892 assertions
+tests/               32 suites, ~987 assertions
 templates/           44 Jinja templates, including /terms and /privacy
 LICENSE              proprietary — all rights reserved
 static/              CSS, JS, fonts, PWA manifest, service worker

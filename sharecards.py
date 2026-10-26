@@ -24,6 +24,7 @@ come from telos.css through brand.css_colour, so a palette change reaches the
 cards without anyone remembering to come back here.
 """
 import os
+import threading
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -66,15 +67,21 @@ _FONT_FILES = {
     ("serif", 400): "Newsreader-Regular.ttf",
     ("serif", 600): "Newsreader-SemiBold.ttf",
 }
-_font_cache = {}
+# One cache per thread. Gunicorn runs gthread workers, and a FreeType face is
+# not safe to render from two threads at once, so two share cards drawn at the
+# same moment must not hold the same font object.
+_fonts = threading.local()
 
 
 def font(family, weight, size):
+    cache = getattr(_fonts, "cache", None)
+    if cache is None:
+        cache = _fonts.cache = {}
     key = (family, weight, size)
-    if key not in _font_cache:
+    if key not in cache:
         path = os.path.join(FONTS, _FONT_FILES[(family, weight)])
-        _font_cache[key] = ImageFont.truetype(path, size)
-    return _font_cache[key]
+        cache[key] = ImageFont.truetype(path, size)
+    return cache[key]
 
 
 def heat_colour(pct):

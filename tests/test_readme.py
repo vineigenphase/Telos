@@ -139,12 +139,14 @@ for label, pattern, actual in [
     if want is not None:
         check(f"README {label}", actual, want)
 
-# "Seven runtime dependencies" is written as a word, not a digit.
-if "Seven runtime dependencies" not in readme:
+# "Eight runtime dependencies" is written as a word, not a digit. It was seven
+# until Telos Interview added `anthropic`; moving it is a deliberate act, which
+# is why the figure is asserted rather than counted.
+if "Eight runtime dependencies" not in readme:
     fails.append("claim missing: dependencies")
-    print("FAIL  README no longer says 'Seven runtime dependencies'")
+    print("FAIL  README no longer says 'Eight runtime dependencies'")
 else:
-    check("README dependency count", deps, 7)
+    check("README dependency count", deps, 8)
 
 # ── approximate claims, checked to the precision they advertise ─────────────
 #

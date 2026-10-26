@@ -3455,6 +3455,11 @@ def _require_subject_setup():
         return None
     if request.endpoint in SETUP_EXEMPT or request.endpoint is None:
         return None
+    # Telos Interview is a sibling product with no use for A-level subjects.
+    # An applicant who signed up to practise an interview must not be sent to
+    # a subject picker first, and the streaming turn would lose its body.
+    if request.endpoint.startswith("interview."):
+        return None
     if not all_qualifications():
         return None
     if get_user_subjects(current_user.id):
@@ -3558,8 +3563,10 @@ def subjects():
 # auth.py rather than from here — importing back into app.py would be circular,
 # since this is the module that registers it.
 from exam import exam as exam_blueprint  # noqa: E402
+from interview import interview as interview_blueprint  # noqa: E402
 
 app.register_blueprint(exam_blueprint)
+app.register_blueprint(interview_blueprint)
 
 
 # ── Boot ──────────────────────────────────────────────────────────────────────
