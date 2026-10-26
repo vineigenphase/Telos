@@ -170,5 +170,13 @@
     </div>
 
   </div>
+
+  {# Said here because the £29 Interview season pass would be undercut by a
+     month of Pro if Pro included it, and a student who assumed it did would
+     find out at the paywall. #}
+  <p class="plan-smallprint" style="margin-top:18px;">
+    Pro doesn't include <a href="{{ url_for('interview.home', r='subscription') }}">Telos Interview</a>,
+    the AI mock Oxbridge interviews. That is sold separately, as one-off passes.
+  </p>
 </div>
 {% endblock %}

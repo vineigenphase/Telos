@@ -1,0 +1,63 @@
+{% extends "interview/base.html" %}
+{% block title %}Admin: Telos Interview{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+<section class="admin">
+  <h1>Telos Interview</h1>
+  {% if message %}<p class="notice notice-good" role="status">{{ message }}</p>{% endif %}
+
+  <dl class="admin-stats">
+    {% for label, value in stats %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+  </dl>
+
+  <div class="admin-grid">
+    <section class="board admin-card">
+      <div class="board-chalk" aria-hidden="true"></div>
+      <h2>Grant a pass</h2>
+      <p class="fine">For sales you take directly (bank transfer, a school). The buyer needs a Telos account first; the pass appears on it straight away.</p>
+      <form method="post" class="admin-form">
+        <input type="hidden" name="action" value="grant">
+        <label for="email">Their account email</label>
+        <input id="email" name="email" type="email" required autocomplete="off">
+        <label for="plan">Plan</label>
+        <select id="plan" name="plan">
+          {% for k, p in plans.items() %}<option value="{{ k }}" {% if k == 'season' %}selected{% endif %}>{{ p.name }} ({{ p.price }})</option>{% endfor %}
+        </select>
+        <label for="note">Note (optional)</label>
+        <input id="note" name="note" placeholder="e.g. bank transfer 23 Oct" maxlength="120">
+        <button class="btn btn-primary" type="submit">Grant pass</button>
+      </form>
+    </section>
+
+    <section class="admin-card-plain">
+      <h2>Funnel by day</h2>
+      <table class="admin-table">
+        <thead><tr><th>Day</th><th>Visits</th><th>Free starts</th><th>Pass views</th><th>Checkouts</th></tr></thead>
+        <tbody>
+          {% for d in days %}<tr><td>{{ d.day }}</td><td>{{ d.visits }}</td><td>{{ d.free_starts }}</td><td>{{ d.pricing }}</td><td>{{ d.checkouts }}</td></tr>
+          {% else %}<tr><td colspan="5">No traffic yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      <h2>Interviews by subject</h2>
+      <ul class="admin-list">
+        {% for r in by_subject %}<li><span>{{ subjects[r.subject].name if r.subject in subjects else r.subject }}</span><b>{{ r.n }}</b></li>{% else %}<li>None yet.</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <section class="admin-card-plain">
+    <h2>Recent passes</h2>
+    <table class="admin-table">
+      <thead><tr><th>Account</th><th>Scope</th><th>Paid</th><th>Source</th><th>Expires</th><th></th></tr></thead>
+      <tbody>
+        {% for p in recent %}<tr>
+          <td>{{ p.email }}</td><td>{{ p.scope }}</td><td>£{{ '%.2f'|format(p.price_pence / 100) }}</td>
+          <td>{{ 'Stripe' if p.stripe_session_id else 'Manual' }}</td>
+          <td>{{ p.expires_local.strftime('%d %b %Y %H:%M') }}</td>
+          <td>{% if p.live %}<form method="post"><input type="hidden" name="action" value="revoke"><input type="hidden" name="pass_id" value="{{ p.id }}"><input type="hidden" name="note" value="refund"><button class="btn btn-small" type="submit">Revoke</button></form>{% else %}Ended{% endif %}</td>
+        </tr>{% else %}<tr><td colspan="6">No passes yet. Your first one is coming.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+</section>
+{% endblock %}

@@ -28,6 +28,10 @@
     <span class="logo-mark">{{ icons.logo(30) }}</span>
     <div class="logo-name">Tel<span>os</span></div>
   </a>
+  <nav class="product-switch" aria-label="Telos products">
+    <a href="{{ url_for('dashboard') }}" aria-current="page">Papers</a>
+    <a href="{{ url_for('interview.home') }}">Interview</a>
+  </nav>
 
   <nav class="sidebar-nav" aria-label="Main">
     {% set ns = namespace(section=None) %}

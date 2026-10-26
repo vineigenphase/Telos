@@ -56,6 +56,10 @@
       {{ icons.logo(26) }}
       <span class="lp-logo-name">Tel<span>os</span></span>
     </a>
+    <nav class="product-switch product-switch-inline" aria-label="Telos products">
+      <a href="{{ url_for('dashboard') }}" aria-current="page">Papers</a>
+      <a href="{{ url_for('interview.home', r='landing') }}">Interview</a>
+    </nav>
     <div class="lp-nav-actions">
       <a class="lp-tiktok" href="https://www.tiktok.com/{{ tiktok_handle }}"
          target="_blank" rel="noopener">
@@ -158,6 +162,17 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  {# ── The twin ─────────────────────────────────────────────────────────── #}
+  {# Black and white, not gold: it advertises the other product, so it wears
+     that product's colours. Directly under the hero because the people most
+     likely to want it are reading this page in November. #}
+  <section class="lp-twin" aria-label="Telos Interview">
+    <div class="lp-wrap lp-twin-inner">
+      <p>Telos has a twin. Interview invitations land in November. Practise the interview with an AI tutor that keeps asking why.</p>
+      <a class="lp-twin-btn" href="{{ url_for('interview.home', r='landing') }}">Try Telos Interview</a>
     </div>
   </section>
 

@@ -132,6 +132,22 @@ try:
               rows("purchases", "mock_paper_id", uid), [bank["id"]])
 
     if not skip:
+        # A Telos Interview pass: the same footing, into access_passes.
+        n = int(time.time()) + 3
+        event = session_event(f"evt_grant_iv_{n}", f"cs_grant_iv_{n}",
+                              {"user_id": str(uid), "interview_plan": "week"})
+        post_event(event)
+        check("an Interview pass is granted from the webhook",
+              rows("access_passes", "scope", uid), ["INTERVIEW"])
+        post_event(event)
+        check("and a redelivery grants it once",
+              len(rows("access_passes", "scope", uid)), 1)
+        post_event(session_event(f"evt_grant_iv_{n + 1}", f"cs_grant_iv_{n + 1}",
+                                 {"user_id": str(uid), "interview_plan": "lifetime"}))
+        check("an unknown plan grants nothing",
+              len(rows("access_passes", "scope", uid)), 1)
+
+    if not skip:
         # An unpaid session, and a session that is nothing to do with us.
         n = int(time.time()) + 2
         before = len(rows("exam_purchases", "paper_id", uid))

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0e0e">
+  <title>{% block title %}Telos Interview: mock Oxbridge interviews with an AI tutor{% endblock %}</title>
+  <meta name="description" content="Practise Oxbridge-style interviews in maths, physics, engineering and natural sciences. An AI tutor listens while you think out loud, nudges you when you're stuck and gives honest feedback.">
+  {% block robots %}{% endblock %}
+  {% set share_base = public_url %}
+  <link rel="canonical" href="{{ share_base }}{{ request.path }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Telos Interview: mock Oxbridge interviews with an AI tutor">
+  <meta property="og:description" content="A fresh problem, a tutor who keeps asking why, and an honest report. Maths, physics, engineering and natural sciences. First interview free.">
+  <meta property="og:image" content="{{ share_base }}{{ url_for('static', filename='interview-og.png') }}">
+  <meta property="og:url" content="{{ share_base }}{{ request.path }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e0e0e'/%3E%3Cpath d='M18 44 L30 20 L34 30 L46 18' stroke='%23f3f1ec' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Caveat:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/interview.css') }}?v=3">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip" href="#main">Skip to content</a>
+  {% block header %}
+  <header class="site-header">
+    <div class="brand">
+      <a class="wordmark" href="{{ url_for('interview.home') }}" aria-label="Telos Interview home">Tel<i>os</i></a>
+      <nav class="switcher" aria-label="Telos products">
+        <a href="{{ url_for('dashboard') }}">Papers</a>
+        <a href="{{ url_for('interview.home') }}" aria-current="page">Interview</a>
+      </nav>
+    </div>
+    <nav class="site-nav">
+      {% if current_user.is_authenticated %}
+        <a class="nav-hide-sm" href="{{ url_for('interview.history') }}">Your interviews</a>
+      {% else %}
+        <a class="nav-hide-sm" href="{{ url_for('login', next=request.path) }}">Sign in</a>
+      {% endif %}
+      {% if has_access %}
+        <span class="pass-pill" title="Your pass is active">Pass active</span>
+      {% else %}
+        <a href="{{ url_for('interview.passes') }}">Pricing</a>
+      {% endif %}
+    </nav>
+  </header>
+  {% endblock %}
+
+  <main id="main">{% block main %}{% endblock %}</main>
+
+  {% block footer %}
+  <footer class="site-footer">
+    <p>Telos Interview is an independent practice tool and is not affiliated with the University of Oxford or the University of Cambridge.</p>
+    <p><a href="{{ url_for('terms') }}">Terms and refunds</a> &nbsp; <a href="{{ url_for('privacy') }}">Privacy</a>{% if support_email %} &nbsp; <a href="mailto:{{ support_email }}">Contact</a>{% endif %}</p>
+  </footer>
+  {% endblock %}
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+  <script>
+    window.renderMath = function (el) {
+      if (!window.renderMathInElement || !el) return;
+      try {
+        renderMathInElement(el, {
+          delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}],
+          throwOnError: false
+        });
+      } catch (e) {}
+    };
+    document.addEventListener("DOMContentLoaded", function () {
+      var tryRender = function () {
+        if (window.renderMathInElement) {
+          document.querySelectorAll("[data-math]").forEach(window.renderMath);
+        } else { setTimeout(tryRender, 60); }
+      };
+      tryRender();
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

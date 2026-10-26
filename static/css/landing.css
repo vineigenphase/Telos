@@ -1309,3 +1309,45 @@ html { scroll-behavior: smooth; }
 .pp-event { border-top: 1px solid var(--border); padding-top: 60px; }
 .pp-close { padding-bottom: 96px; }
 .pp-close .pp-p { margin-bottom: 26px; }
+
+/* ── Product switcher, in the landing nav ──────────────────────────────── */
+.product-switch-inline { margin: 0 auto 0 4px; align-self: center; }
+/* Below this the nav already carries TikTok, Log in and Start free; the twin
+   band under the hero is the way across on a phone. */
+@media (max-width: 560px) { .product-switch-inline { display: none; } }
+
+/* ── The twin: Telos Interview, in its own black and white ─────────────── */
+.lp-twin {
+  margin-top: 56px;
+  background: #0e0e0e;
+  border-top: 1px solid #2b2b2b;
+  border-bottom: 1px solid #2b2b2b;
+}
+.lp-twin-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 28px;
+  flex-wrap: wrap;
+  padding-top: 26px;
+  padding-bottom: 26px;
+}
+.lp-twin p {
+  margin: 0;
+  max-width: 640px;
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  line-height: 1.5;
+  color: #f3f1ec;
+}
+.lp-twin-btn {
+  flex-shrink: 0;
+  padding: 11px 22px;
+  border-radius: 999px;
+  background: #f3f1ec;
+  color: #0e0e0e;
+  font-weight: 600;
+  font-size: .92rem;
+  text-decoration: none;
+}
+.lp-twin-btn:hover { background: #fff; }

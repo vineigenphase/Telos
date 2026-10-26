@@ -63,6 +63,16 @@
   priced individually and are not reproductions of anyone else's work.
 </p>
 
+<p>
+  <strong>Telos Interview</strong>, at <a href="{{ url_for('interview.home') }}">/interview</a>,
+  is a separate practice tool inside Telos that runs mock Oxbridge-style
+  interviews. The tutor is an AI model. It is built to behave like an
+  admissions interviewer, but it can make mistakes, and its report is an
+  opinion, not a prediction of any admissions decision. Telos Interview is not
+  affiliated with, or endorsed by, the University of Oxford, the University of
+  Cambridge or any college.
+</p>
+
 <h2>3. Who can use Telos</h2>
 <p>
   You must be at least 13 years old to have an account.
@@ -99,6 +109,24 @@
   Prices include VAT where it applies. Payments are taken by Stripe. We never
   see or store your card number — see the
   <a href="{{ url_for('privacy') }}">privacy policy</a>.
+</p>
+
+<p>
+  <strong>Telos Pro does not include Telos Interview.</strong> Every account
+  gets one free interview. After that, Telos Interview is sold only as passes,
+  which are one-off payments: nothing renews, and you are never charged again
+  unless you buy another pass.
+</p>
+<ul>
+  {% for key, p in interview_passes.items() %}<li><strong>{{ p.name }}, {{ p.price }}</strong> — {{ p.note }}</li>
+  {% endfor %}
+</ul>
+<p>
+  The live mock in the "{{ interview_passes.live.name }}" pass is a 30-minute
+  video call with a human tutor, booked at a time that suits you before the
+  season pass ends. A pass is for one person, and allows up to
+  {{ interview_daily }} interviews in any 24 hours so the tutor stays fast for
+  everyone.
 </p>
 
 <h2>5. The free trial, and how it ends</h2>
@@ -147,6 +175,14 @@
   to change your mind and get a refund. If you have used Pro during that time
   we may reduce the refund in proportion to what you have used. This is in
   addition to everything above, and nothing in these terms takes it away.
+</p>
+<p>
+  <strong>Telos Interview passes: a full refund within 7 days.</strong> If
+  Telos Interview isn't useful to you, email
+  <a href="mailto:{{ legal_email }}">{{ legal_email }}</a> within 7 days of
+  buying a pass and we will refund it in full, with no questions. This is in
+  addition to your statutory right above, not instead of it. A refunded pass
+  ends when the refund is made.
 </p>
 <p>
   Cancelling your subscription does not delete your account or your logged

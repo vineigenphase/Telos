@@ -37,7 +37,7 @@ Three questions, in order:
 | Grade boundary rows | **1,001** real published boundaries |
 | Levels | A-Level, AS-Level, Higher, Advanced Higher, admissions test |
 | Components | 219 papers, modules, parts and coursework units |
-| Routes | 82 |
+| Routes | 85 |
 | Tables | 33, under 51 numbered migrations |
 | Tests | 32 suites, ~987 assertions |
 | Code | ~45,000 lines across 253 tracked files |
@@ -272,7 +272,7 @@ list. Secrets live in Railway and never in the repository.
 
 Eight runtime dependencies — the eighth is `anthropic`, for Telos Interview.
 There is no JavaScript build step, no bundler and
-no CSS framework — ~4,700 lines of hand-written CSS and 1213 of vanilla JS.
+no CSS framework — ~5,200 lines of hand-written CSS and 1839 of vanilla JS.
 
 ---
 

@@ -1,0 +1,85 @@
+{% extends "interview/base.html" %}
+{% block title %}Your report: {{ problem.title }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block body_class %}page-report{% endblock %}
+{% block main %}
+{% set labels = {'reasoning': 'Reasoning', 'communication': 'Communication', 'hint_response': 'Using hints', 'fluency': 'Fluency'} %}
+<article class="report">
+  <header class="report-head">
+    <p class="report-sub">{{ subject.name }}: {{ problem.title }}</p>
+    <h1 class="verdict-word verdict-{{ rep.verdict|lower|replace(' ', '-') }}">{{ rep.verdict }}</h1>
+    <p class="report-headline">{{ rep.headline }}</p>
+    <dl class="report-stats">
+      <div><dt>Time</dt><dd>{{ rep.duration_min }} min</dd></div>
+      <div><dt>Hints</dt><dd>{{ rep.hints_used }} of {{ hints_total }}</dd></div>
+    </dl>
+  </header>
+
+  <section class="board report-board" aria-labelledby="scores-h">
+    <div class="board-chalk" aria-hidden="true"></div>
+    <h2 id="scores-h" class="sr-only">Scores</h2>
+    <dl class="bars bars-big">
+      {% for k, v in rep.scores.items() %}
+      <div class="bar"><dt>{{ labels[k] }}</dt><dd><span style="--v:{{ v }}"></span><b>{{ v }}<small>/10</small></b></dd></div>
+      {% endfor %}
+    </dl>
+    <p class="scale-note">5 is a typical shortlisted applicant. 8 and above is genuinely strong.</p>
+  </section>
+
+  {% if rep.best_moment %}
+  <section class="moment" aria-labelledby="moment-h">
+    <h2 id="moment-h">Your best moment</h2>
+    <blockquote data-math>"{{ rep.best_moment.quote }}"</blockquote>
+    <p>{{ rep.best_moment.why }}</p>
+  </section>
+  {% endif %}
+
+  <div class="two-col">
+    <section aria-labelledby="str-h">
+      <h2 id="str-h">What worked</h2>
+      <ul class="chalk-list good">{% for s in rep.strengths %}<li data-math>{{ s }}</li>{% endfor %}</ul>
+    </section>
+    <section aria-labelledby="imp-h">
+      <h2 id="imp-h">What to fix</h2>
+      <ul class="chalk-list fix">{% for s in rep.improvements %}<li data-math>{{ s }}</li>{% endfor %}</ul>
+    </section>
+  </div>
+
+  <section class="approach" aria-labelledby="ap-h">
+    <h2 id="ap-h">How a strong candidate would approach it</h2>
+    <p data-math>{{ rep.model_approach }}</p>
+    <details class="solution">
+      <summary>Show the full solution</summary>
+      <p data-math>{{ problem.solution }}</p>
+    </details>
+  </section>
+
+  <section class="replay" aria-labelledby="rp-h">
+    <h2 id="rp-h">Replay the conversation</h2>
+    <details>
+      <summary>Show all {{ replay|length }} messages</summary>
+      <ol>
+        {% for m in replay %}
+        <li class="{{ 'r-tutor' if m.role == 'assistant' else 'r-you' }}">
+          <span class="r-who">{{ 'Tutor' if m.role == 'assistant' else 'You' }}</span>
+          <span class="r-body" data-math>{{ m.html }}{% if m.hint %}<span class="tag">Hint</span>{% endif %}{% if m.image %}<span class="tag">Scratchpad</span>{% endif %}</span>
+        </li>
+        {% endfor %}
+      </ol>
+    </details>
+  </section>
+
+  {% if rep.practise_next %}
+  <p class="practise-next"><strong>Practise next:</strong> {{ rep.practise_next }}</p>
+  {% endif %}
+
+  <div class="report-actions">
+    <a class="btn btn-primary" href="{{ url_for('interview.start', subject=iv.subject) }}">Try another {{ subject.name|lower }} problem</a>
+    <a class="btn btn-quiet" href="{{ url_for('interview.start', subject=iv.subject, problem=iv.problem_id) }}">Retry this problem</a>
+    <a class="btn btn-quiet" href="{{ url_for('interview.history') }}">All interviews</a>
+  </div>
+  {% if not has_access %}
+  <p class="upsell">That was your free interview. <a href="{{ url_for('interview.passes') }}">Get a pass</a> to keep practising until your interview day.</p>
+  {% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "interview/base.html" %}
+{% block title %}You're in: Telos Interview{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+<section class="narrow">
+  <h1>You're in.</h1>
+  <p class="lede">Your {{ plan.name|lower }} is active until {{ expires }}.</p>
+  {% if booking_url %}
+  <div class="notice notice-good">
+    <p><strong>Book your live mock.</strong> Pick a time that suits you before your interview.</p>
+    <a class="btn btn-primary" href="{{ booking_url }}" target="_blank" rel="noopener">Book my live mock</a>
+  </div>
+  {% endif %}
+  <p>The pass is on your Telos account, so it works on any phone or browser you sign in on.</p>
+  <a class="btn btn-primary" href="{{ url_for('interview.home') }}#subjects">Start an interview</a>
+</section>
+{% endblock %}

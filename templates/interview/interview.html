@@ -1,0 +1,158 @@
+{% extends "interview/base.html" %}
+{% block title %}{{ problem.title }}: {{ subject.name }} interview{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block body_class %}page-room{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block main %}
+{% set candidate_turns = messages|selectattr('role', 'equalto', 'user')|list|length %}
+<div class="room" id="room"
+     data-iid="{{ iv.id }}" data-started="{{ started_at }}" data-turns-left="{{ turns_left }}" data-turn-limit="{{ turn_limit }}"
+     data-status="{{ iv.status }}" data-hints-used="{{ iv.hints_used }}" data-hints-total="{{ problem.hints|length }}"
+     data-fresh="{{ 'true' if candidate_turns == 0 and iv.status == 'live' else 'false' }}">
+
+  <!-- Lobby: shown once, before the first reply. Sets up the mic and expectations. -->
+  <section class="lobby" id="lobby" aria-labelledby="lobby-h" hidden>
+    <div class="lobby-inner">
+      <div>
+        <p class="room-subject">{{ subject.name }} interview</p>
+        <h1 id="lobby-h">{{ problem.title }}</h1>
+        <div class="board lobby-board">
+          <div class="board-chalk" aria-hidden="true"></div>
+          <p class="board-tag">On the board</p>
+          <div class="problem-text" data-math>{{ problem.prompt }}</div>
+        </div>
+      </div>
+
+      <div class="setup">
+        <h2>How this works</h2>
+        <ul class="expect">
+          <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>About 20 minutes and {{ turn_limit }} replies. Take your time.</span></li>
+          <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h16v9H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Think out loud. The tutor cares how you reason, not just the answer.</span></li>
+          <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Stuck? Say so. You'll get a nudge, and using hints well counts in your favour.</span></li>
+          <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Work things out on the chalk scratchpad and show it to the tutor.</span></li>
+        </ul>
+
+        <div class="mic-test">
+          <div class="switch-row"><strong>Microphone</strong><button type="button" class="btn btn-small" id="micTest">Test microphone</button></div>
+          <div class="level" aria-hidden="true"><span id="micLevel"></span></div>
+          <p class="mic-state" id="micState" role="status">Optional. You can type instead.</p>
+        </div>
+
+        <label class="switch-row" for="ttsLobby">
+          <span>Read the tutor's questions aloud</span>
+          <span class="switch"><input type="checkbox" id="ttsLobby"><span></span></span>
+        </label>
+
+        <button type="button" class="btn btn-primary btn-wide" id="beginBtn">Begin interview</button>
+        <p class="fine center" style="margin:0">The timer starts when you begin.</p>
+      </div>
+    </div>
+  </section>
+
+  <header class="room-bar">
+    <a class="icon-btn" href="{{ url_for('interview.home') }}" aria-label="Leave the interview">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </a>
+    <div class="room-title">
+      <span class="room-subject">{{ subject.name }}</span>
+      <strong>{{ problem.title }}</strong>
+    </div>
+    <div class="room-meta">
+      <span class="timer" id="timer" aria-label="Time elapsed">0:00</span>
+      <span class="replies-meter" id="repliesMeter" title="Replies left" aria-hidden="true"><span></span></span>
+    </div>
+    <button class="btn btn-small" id="finishBtn" type="button">Finish</button>
+  </header>
+
+  <section class="board room-board" id="problemBoard" aria-label="The problem">
+    <div class="board-chalk" aria-hidden="true"></div>
+    <div class="problem-head">
+      <span class="board-tag">On the board</span>
+      <button class="board-toggle" id="boardToggle" type="button" aria-expanded="true" aria-controls="problemText">Hide</button>
+    </div>
+    <div class="problem-text" id="problemText" data-math>{{ problem.prompt }}</div>
+    <div class="problem-foot">
+      <span class="hint-marks" id="hintMarks" aria-label="Hints used: {{ iv.hints_used }} of {{ problem.hints|length }}">
+        {% for i in range(problem.hints|length) %}<i class="{% if i < iv.hints_used %}used{% endif %}"></i>{% endfor %}
+        <span class="hint-label">hints</span>
+      </span>
+      <span class="topic">{{ problem.topic }}</span>
+    </div>
+  </section>
+
+  <section class="transcript" id="transcript" aria-live="polite" aria-label="Conversation">
+    {% for m in messages %}
+      {% if m.role == 'assistant' %}
+        <div class="msg msg-tutor"><p class="who">Tutor{% if m.hint %}<span class="tag">Hint</span>{% endif %}</p><div class="body" data-math>{{ m.content }}</div></div>
+      {% else %}
+        <div class="msg msg-you"><p class="who">You</p><div class="body" data-math>{{ m.content }}{% if m.had_image %}<span class="shared-note">Showed the scratchpad</span>{% endif %}</div></div>
+      {% endif %}
+    {% endfor %}
+  </section>
+
+  <div class="ended-banner" id="endedBanner" {% if iv.status == 'live' %}hidden{% endif %}>
+    <p>That's the end of the interview.</p>
+    <button class="btn btn-primary" id="reportBtn" type="button">Get my report</button>
+  </div>
+
+  <footer class="dock" id="dock" {% if iv.status != 'live' %}hidden{% endif %}>
+    <div class="chips">
+      <button class="chip" type="button" data-say="I'm stuck. Could I have a nudge?">I'm stuck</button>
+      <button class="chip" type="button" data-say="Could you rephrase the question?">Rephrase</button>
+      <button class="chip" type="button" id="openPad">Scratchpad</button>
+      <button class="chip" type="button" id="ttsToggle" aria-pressed="false">Read aloud</button>
+    </div>
+    <div class="attach" id="attach" hidden>
+      <img id="attachImg" alt="Your scratchpad, ready to show the tutor">
+      <span>Scratchpad attached</span>
+      <button type="button" class="link-btn" id="attachRemove">Remove</button>
+    </div>
+    <div class="composer">
+      <label class="sr-only" for="input">Your answer</label>
+      <textarea id="input" rows="1" placeholder="Talk or type your thinking" autocomplete="off"></textarea>
+      <button class="mic-btn" id="micBtn" type="button" aria-label="Talk" aria-pressed="false">
+        <span class="mic-ring" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" fill="currentColor"/></svg>
+      </button>
+      <button class="send-btn" id="sendBtn" type="button" aria-label="Send">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <p class="dock-meta"><span id="status">Your turn</span><span class="desk-only">Hold <span class="kbd">Space</span> to talk, <span class="kbd">Enter</span> to send</span><span id="turnsLeft"></span></p>
+  </footer>
+
+  <div class="pad" id="pad" hidden role="dialog" aria-modal="true" aria-label="Scratchpad">
+    <div class="pad-bar">
+      <button type="button" class="icon-btn" id="padClose" aria-label="Close scratchpad">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="pad-title">Scratchpad</span>
+      <button type="button" class="btn btn-small btn-primary" id="padShow">Show the tutor</button>
+    </div>
+    <div class="pad-stage">
+      <canvas id="padCanvas" aria-label="Drawing area"></canvas>
+      <p class="pad-empty" id="padEmpty">Work it out here</p>
+      <div class="toolbar" role="toolbar" aria-label="Chalk tools">
+        <button type="button" class="tool active" data-tool="white" aria-pressed="true" aria-label="White chalk"><span class="swatch white"></span></button>
+        <button type="button" class="tool" data-tool="grey" aria-pressed="false" aria-label="Grey chalk"><span class="swatch grey"></span></button>
+        <button type="button" class="tool" data-tool="eraser" aria-pressed="false" aria-label="Rub out">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 20h12M5 15l8-8 6 6-6 6H9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="tool-sep" aria-hidden="true"></span>
+        <button type="button" class="tool" data-size="2.4" aria-pressed="true" aria-label="Fine chalk"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg></button>
+        <button type="button" class="tool" data-size="5" aria-pressed="false" aria-label="Thick chalk"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="5.5" fill="currentColor"/></svg></button>
+        <span class="tool-sep" aria-hidden="true"></span>
+        <button type="button" class="tool" id="padUndo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="tool" id="padRedo" aria-label="Redo" disabled><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H9a5 5 0 0 0 0 10h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="tool" id="padClear" aria-label="Clear the board"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/interview_room.js') }}?v=3" defer></script>
+{% endblock %}

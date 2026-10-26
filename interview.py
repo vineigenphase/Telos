@@ -263,7 +263,9 @@ def _inject():
                   for k, v in PASSES.items()},
         "subjects": bank.SUBJECTS,
         "mock_ai": mock_ai(),
-        "live_enabled": live_enabled(),
+        "live_enabled": plan_on_sale("live"),
+        "public_url": current_app.config.get("PUBLIC_URL") or request.url_root.rstrip("/"),
+        "support_email": current_app.config.get("LEGAL_EMAIL"),
     }
 
 
@@ -426,8 +428,193 @@ def passes():
     d = date.fromisoformat(end)
     return render_template(
         "interview/pricing.html", reason=request.args.get("reason"),
-        checkout_ready=bool(os.environ.get("STRIPE_SECRET_KEY")),
+        checkout_ready=bool(os.environ.get("STRIPE_SECRET_KEY"))
+        and all(price_id(k) for k in ("week", "season")),
         season_end=f"{d.day} {d:%B}")
+
+
+# ---------------------------------------------------------------------------
+# Payments
+# ---------------------------------------------------------------------------
+#
+# A pass is granted in two places, as the £1 papers are: here in the success
+# route, which asks Stripe rather than trusting the redirect, and in app.py's
+# _grant_one_time_purchase from the webhook, for the student who closes the tab
+# on Stripe's confirmation screen. stripe_session_id is UNIQUE in
+# access_passes, so whichever lands second writes nothing.
+
+def price_id(plan):
+    return os.environ.get(PASSES[plan]["env"], "")
+
+
+def plan_on_sale(plan):
+    return plan in PASSES and bool(price_id(plan)) and (plan != "live" or live_enabled())
+
+
+@interview.route("/pass/checkout", methods=["POST"])
+@login_required
+def checkout():
+    from app import STRIPE_ENABLED, stripe
+
+    plan = request.form.get("plan", "season")
+    if not (STRIPE_ENABLED and plan_on_sale(plan)):
+        return redirect(url_for("interview.passes"))
+    _log("interview_checkout", current_user.id, plan)
+    try:
+        customer_id = current_user.stripe_customer_id
+        if not customer_id:
+            cust = stripe.Customer.create(email=current_user.email,
+                                          metadata={"user_id": current_user.id})
+            customer_id = cust.id
+            with get_db() as db:
+                db.execute("UPDATE users SET stripe_customer_id=? WHERE id=?",
+                           (customer_id, current_user.id))
+        sess = stripe.checkout.Session.create(
+            mode="payment",
+            customer=customer_id,
+            line_items=[{"price": price_id(plan), "quantity": 1}],
+            allow_promotion_codes=True,
+            metadata={"user_id": current_user.id, "interview_plan": plan},
+            success_url=url_for("interview.pass_success", _external=True)
+                        + "?session_id={CHECKOUT_SESSION_ID}",
+            cancel_url=url_for("interview.passes", _external=True),
+        )
+    except Exception as exc:
+        current_app.logger.exception("Interview checkout failed: %s", exc)
+        return redirect(url_for("interview.passes", reason="unpaid"))
+    return redirect(sess.url, code=303)
+
+
+@interview.route("/pass/success")
+@login_required
+def pass_success():
+    """Verify the session with Stripe, then grant. The redirect is not evidence."""
+    from app import STRIPE_ENABLED, _sget, stripe
+
+    session_id = request.args.get("session_id")
+    if not (STRIPE_ENABLED and session_id):
+        return redirect(url_for("interview.passes", reason="unpaid"))
+    try:
+        sess = stripe.checkout.Session.retrieve(session_id)
+    except Exception:
+        return redirect(url_for("interview.passes", reason="unpaid"))
+
+    meta = _sget(sess, "metadata") or {}
+    plan = _sget(meta, "interview_plan")
+    paid = (_sget(sess, "status") == "complete"
+            and _sget(sess, "payment_status") == "paid")
+    mine = str(_sget(meta, "user_id")) == str(current_user.id)
+    if not (paid and mine and plan in PASSES):
+        return redirect(url_for("interview.passes", reason="unpaid"))
+
+    with get_db() as db:
+        if grant_pass(db, current_user.id, plan, session_id,
+                      _sget(sess, "amount_total")):
+            _log("interview_pass_granted", current_user.id, plan)
+        row = db.execute(
+            "SELECT expires_at AT TIME ZONE 'Europe/London' AS e FROM access_passes "
+            "WHERE user_id=? AND scope IN (?, ?) ORDER BY expires_at DESC LIMIT 1",
+            (current_user.id, *PASS_SCOPES)).fetchone()
+    e = row["e"]
+    return render_template(
+        "interview/welcome.html", plan=PASSES[plan],
+        expires=f"{e.day} {e:%B %Y}",
+        booking_url=booking_url() if plan == "live" else None)
+
+
+# ---------------------------------------------------------------------------
+# Admin
+# ---------------------------------------------------------------------------
+
+def revoke_pass(db, pass_id):
+    """End a pass now. Returns the row's user_id, or None if nothing changed.
+
+    The one exception to 045's never-shorten rule, and only ever by hand: it
+    exists for refunds. The row is kept, so the record that this person once
+    had access survives the refund.
+    """
+    row = db.execute(
+        "UPDATE access_passes SET expires_at = NOW() "
+        "WHERE id=? AND scope IN (?, ?) AND expires_at > NOW() "
+        "RETURNING user_id", (pass_id, *PASS_SCOPES)).fetchone()
+    return row["user_id"] if row else None
+
+
+@interview.route("/admin", methods=["GET", "POST"])
+@login_required
+def admin():
+    if not _is_admin(current_user):
+        abort(403)
+    message = None
+    if request.method == "POST":
+        if rate_limited("admin", 30):
+            abort(429)
+        action = request.form.get("action")
+        note = (request.form.get("note") or "").strip()[:120]
+        with get_db() as db:
+            if action == "grant":
+                plan = request.form.get("plan", "season")
+                email = (request.form.get("email") or "").strip().lower()
+                user = db.execute("SELECT id FROM users WHERE email=?",
+                                  (email,)).fetchone()
+                if plan not in PASSES:
+                    abort(400)
+                if not user:
+                    message = f"No Telos account uses {email}. Ask them to sign up first."
+                else:
+                    grant_pass(db, user["id"], plan, None, 0)
+                    _log("interview_pass_granted_admin", user["id"],
+                         f"{plan}: {note}" if note else plan)
+                    message = f"Granted a {PASSES[plan]['name'].lower()} to {email}."
+            elif action == "revoke":
+                uid = revoke_pass(db, request.form.get("pass_id", type=int))
+                if uid:
+                    _log("interview_pass_revoked", uid, note or None)
+                    message = "Pass revoked. It ended just now."
+                else:
+                    message = "That pass had already ended."
+
+    with get_db() as db:
+        def n(sql, *args):
+            return db.execute(sql, args).fetchone()["n"]
+
+        funnel = [
+            ("Landed", "interview_landed"),
+            ("Free starts", "interview_start_free"),
+            ("Pass page views", "interview_passes_view"),
+            ("Checkouts", "interview_checkout"),
+        ]
+        stats = [(label, n("SELECT COUNT(*) AS n FROM analytics_events WHERE event=?", ev))
+                 for label, ev in funnel]
+        stats.append(("Passes sold", n(
+            "SELECT COUNT(*) AS n FROM access_passes "
+            "WHERE scope IN (?, ?) AND stripe_session_id IS NOT NULL", *PASS_SCOPES)))
+        stats.append(("Interviews, last 24h", n(
+            "SELECT COUNT(*) AS n FROM interviews "
+            "WHERE created_at > NOW() - INTERVAL '24 hours'")))
+        days = db.execute(
+            "SELECT (created_at AT TIME ZONE 'Europe/London')::date AS day, "
+            "  COUNT(*) FILTER (WHERE event='interview_landed') AS visits, "
+            "  COUNT(*) FILTER (WHERE event='interview_start_free') AS free_starts, "
+            "  COUNT(*) FILTER (WHERE event='interview_passes_view') AS pricing, "
+            "  COUNT(*) FILTER (WHERE event='interview_checkout') AS checkouts "
+            "FROM analytics_events WHERE event LIKE 'interview%' "
+            "  AND created_at > NOW() - INTERVAL '14 days' "
+            "GROUP BY 1 ORDER BY 1 DESC").fetchall()
+        by_subject = db.execute(
+            "SELECT subject, COUNT(*) AS n FROM interviews "
+            "GROUP BY subject ORDER BY n DESC").fetchall()
+        recent = db.execute(
+            "SELECT p.id, p.scope, p.price_pence, p.stripe_session_id, "
+            "       p.expires_at > NOW() AS live, "
+            "       p.expires_at AT TIME ZONE 'Europe/London' AS expires_local, "
+            "       u.email "
+            "FROM access_passes p JOIN users u ON u.id = p.user_id "
+            "WHERE p.scope IN (?, ?) ORDER BY p.id DESC LIMIT 30",
+            PASS_SCOPES).fetchall()
+    return render_template("interview/admin.html", stats=stats, days=days,
+                           by_subject=by_subject, recent=recent,
+                           message=message)
 
 
 # ---------------------------------------------------------------------------
