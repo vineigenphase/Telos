@@ -1,6 +1,6 @@
 # Telos — where we left off
 
-**Last updated: 2026-10-05.** Living handoff document. Read this first, then
+**Last updated: 2026-10-26.** Living handoff document. Read this first, then
 `TELOS_V2_SPEC.md` and `TELOS_V2_ADDENDUM.md` (the addendum reorders the
 phases and adds the mobile/PWA work).
 
@@ -52,6 +52,14 @@ Pro tier = prediction and prescription.
 `STRIPE_PRICE_LEGACY`, `STRIPE_PRICE_ID` (old name for legacy),
 `TUTORING_EMAIL`, `LEGAL_NAME`, `LEGAL_EMAIL`.
 
+Telos Interview adds: `ANTHROPIC_API_KEY` (unset = mock tutor, canned
+replies), `CLAUDE_MODEL` and `REPORT_MODEL` (both default
+`claude-sonnet-5-5`), `STRIPE_PRICE_INTERVIEW_WEEK`,
+`STRIPE_PRICE_INTERVIEW_SEASON`, `STRIPE_PRICE_INTERVIEW_LIVE`,
+`INTERVIEW_BOOKING_URL` (the £59 pass is hidden until it is set),
+`INTERVIEW_SEASON_END` (default `2026-12-20`), `TUTOR_NAME` (default Vinu).
+`INTERVIEW_MOCK_AI=1` forces the mock tutor even with a key; the tests set it.
+
 `LEGAL_NAME` is the one with no sensible default — the terms name whoever is
 contracting with the student, and Telos is run by a sole trader, so it is a
 person's legal name. It is set in Railway. Unset, `/terms` and `/privacy`
@@ -102,6 +110,7 @@ Order (from the addendum): `0 → 0.4 → 0.6 → 1 → 2 → 3 → 2.5 → 5 �
 | 13 | W2 — the National Mock: event row, `/nm`, `/national-mock`, first-touch attribution, the event lock | `6aa1962` | **live** |
 | 13 | W4 — cohort ranking, percentile suppression, the release script | `02fa6af` | **built, never run on real data** |
 | 13 | `/practice-papers` — the one public, indexable page; nm1 re-dated to Sat 10 Oct | — | **live** |
+| 14 | Telos Interview — AI mock Oxbridge interviews at `/interview`, own layout, three one-off passes | `fbbae02` `728192d` | **built on branch `interview`, not merged** — migration 051 is already on prod |
 | 7, 10 | Percentile, boundary simulator | — | W4 of the launch; the National Mock is the first cohort |
 | 8 | Weekly parent report | — | **cut** (2026-08-25) |
 
@@ -270,6 +279,26 @@ paper. It runs on school timescales, so it is aimed at the January sitting
 
 ## Open items
 
+**Telos Interview launch — the owner, in this order** (the build is on
+branch `interview`, two commits ahead of `main`; full brief in
+`Documents\Interviewed\TELOS_INTERVIEW_PLAN.md`):
+
+1. Anthropic Console: an API key for Telos, with a monthly spend limit
+   (start at $40).
+2. Stripe, live mode: product "Telos Interview" with three one-off prices,
+   £9.99, £29 and £59, and the promo code `FOUNDER`.
+3. Railway variables: `ANTHROPIC_API_KEY`, `STRIPE_PRICE_INTERVIEW_WEEK`,
+   `_SEASON`, `_LIVE`, `INTERVIEW_BOOKING_URL`. Then run
+   `scripts/check_stripe.py`, which now checks the three Interview prices
+   against `interview.PASSES`. Until the week and season prices are set the
+   passes page says "Payments open soon" rather than offering a checkout.
+4. Migration 051 — **already done** 2026-10-26.
+5. Merge `interview` to `main` (auto-deploys; the Procfile change to
+   threaded gunicorn ships with it). Do one real interview on a phone,
+   including the microphone, which has only been tested in desktop Chrome.
+6. From a second account, buy one pass with a real card, refund it in
+   Stripe, and revoke it on `/interview/admin`.
+
 **Needs a human (I can't do these):**
 
 1. ~~**Time an 8-question paper one-handed.**~~ **Done** — the owner confirmed the phone flow works (2026-09-08). The airplane-mode retry banner has still not been seen on a real device, which is the part of this that remains unverified.
@@ -395,6 +424,17 @@ seven dependencies.
 **Settled — don't re-litigate.** Each line below is a decision that has
 already been argued out. The reasoning, and what it cost to find out, is in
 **`TELOS_ARCHIVE.md`** — read it before reopening any of these.
+
+*Telos Interview (2026-10-26)*
+
+- Telos Interview is a sibling product, not a tab.
+- Pro does not include Telos Interview.
+- Passes reuse `access_passes`, scope `INTERVIEW` / `INTERVIEW_LIVE`.
+- Revoking a pass is the one exception to 045's never-shorten rule.
+- Interview prices live only in `interview.PASSES`.
+- One free interview per account, and starting one needs an account.
+- Gunicorn runs threaded workers now.
+- The admin screen is `/interview/admin`, not `/admin/interview`.
 
 *The last session — trial, licence, legal pages, presentation (2026-08-28..30)*
 
@@ -625,6 +665,14 @@ user; use a Neon branch once there are real students.
 ---
 
 ## Gotchas that cost real debugging time
+
+- **`rowcount` after an INSERT means nothing through `db.py`.** The wrapper
+  appends `RETURNING id` to every INSERT for `lastrowid`, inside a savepoint,
+  and then runs `RELEASE SAVEPOINT` — so `cursor.rowcount` reports the
+  RELEASE. `INSERT ... ON CONFLICT DO NOTHING` therefore looked as if it never
+  wrote. Use `lastrowid is not None` to ask whether an INSERT wrote a row.
+  UPDATE and DELETE are untouched and their `rowcount` is real. Found when
+  `interview.grant_pass` reported failure on every successful grant.
 
 - **A test suite had been re-pricing a real paper in production.**
   `tests/test_exam_attempts.py` picked "the first published TMUA paper" to test

@@ -16,6 +16,83 @@ not superseded. If something in this file is contradicted by the code or by
 
 ---
 
+## Telos Interview (2026-10-26)
+
+**Telos Interview is a sibling product, not a tab.** It has its own public,
+indexable landing page at `/interview`, its own `og:image`, its own layout
+(`templates/interview/base.html`, which loads `interview.css` and never
+`telos.css`) and its own look: white chalk on a black slate, where Telos is
+black and gold. The only gold is the italic "os" in the wordmark, which is what
+makes it family. The reason is the buyer. Somebody shortlisted for an Oxbridge
+interview in November is not shopping for an A-level tracker, and a page that
+looked like one would lose them at the first screen. A `Papers | Interview`
+switcher sits by the wordmark on both products, so either one leads to the
+other. The design was finished and tested in the standalone reference app
+(`Documents\Interviewed`) before the port, and the port copies it rather than
+re-deriving it: the room script is the reference file with two fetch URLs
+changed.
+
+**It lives inside Telos rather than as its own service** because Stripe here
+is live with a proven webhook and payout history (a new account holds its
+first payout for 7–14 days, in the only weeks this sells), `access_passes`
+already existed for exactly this shape of purchase, and accounts are what let
+us email applicants when invitations land.
+
+**Pro does not include Telos Interview.** £4.99 for a month of Pro would
+undercut the £29 season pass, and the 7-day trial would give the whole season
+away for nothing. Said on the Interview passes page, on `/subscription`, and
+in section 4 of the terms. Admins are exempt from every Interview limit so the
+product can be checked by hand.
+
+**Passes reuse `access_passes` (045)** with scope `INTERVIEW` (week and
+season) or `INTERVIEW_LIVE` (season plus the live mock). Entitlement is any
+row in either scope whose `expires_at` is still ahead. Buying again extends
+from whichever is later, now or the current expiry, so a week bought with
+three days left adds seven rather than throwing three away. A new row per
+purchase, never an UPDATE: the rows are the purchase history. Expiry is
+computed in SQL, season end included (`INTERVIEW_SEASON_END` at 23:59
+Europe/London, converted by Postgres), because two clocks were already one
+too many in Exam Mode.
+
+**Revoking a pass is the one exception to 045's never-shorten rule.** 045
+says a pass is never shortened, because a student who paid for thirty days
+must get thirty days. A refund is the case that rule did not foresee: the
+money goes back, so the access has to stop. `/interview/admin` sets
+`expires_at = NOW()` on the row and logs `interview_pass_revoked`. The row
+stays, so the record that this person once had access survives. It is only
+ever done by hand, from the admin screen, after a refund.
+
+**Interview prices live only in `interview.PASSES`.** The same rule as
+`PRICING` for Pro: templates, the terms and `check_stripe.py` read from it,
+and nothing else writes a price down. The reference app hard-coded £29, £9.99
+and £59 in its pricing template; the port reads them from the dict.
+
+**One free interview per account, and starting one needs an account.** The
+reference app gave an anonymous free interview per browser, tracked by a
+cookie and a hashed IP. Accounts replace both: the allowance is counted from
+`interviews.free`, which is stored on the row so a pass bought later cannot
+turn a free interview into a paid one retroactively. The landing page stays
+public; the subject links send a signed-out visitor through sign-up and back
+to the subject they chose, skipping the subject picker, which is for the
+past-paper tracker. Free is 10 candidate replies; paid is 30 replies and 8
+interviews in any rolling 24 hours.
+
+**Gunicorn runs threaded workers now** (`--worker-class gthread --workers 2
+--threads 8 --timeout 120`). The Procfile used to run bare gunicorn, which is
+one sync worker, so one streamed tutor reply would have frozen the whole site
+for its length. Two consequences were dealt with in the same change. The
+streaming turn holds no database connection while Claude talks: it reads the
+row, returns the connection, and borrows a fresh one to write the reply once
+streaming ends, because a held connection would pin one of the pool's five for
+every reply. And `sharecards.py` caches fonts per thread, because a FreeType
+face is not safe to render from two threads at once.
+
+**The admin screen is `/interview/admin`, not `/admin/interview`** as the
+brief asked. A blueprint can only add routes under its own prefix, and
+registering one view on the app from outside the blueprint would have split
+the module for the sake of a URL. It is still under `/interview`, which the
+service worker never caches.
+
 ## The last session — trial, licence, legal pages, presentation (2026-08-28..30)
 
 **The 7-day free trial shipped 2026-08-28** (`e703cfd`). Checkout opens with
