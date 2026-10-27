@@ -133,6 +133,40 @@ for key, plan in PRICING.items():
 if checked == 0:
     problem("no sellable price could be read at all")
 
+# ── Telos Interview passes ───────────────────────────────────────────────────
+#
+# One-off prices, checked against interview.PASSES, the only place an
+# Interview price is written down. They are not on the Pro product and need
+# not be: nothing switches between a pass and a subscription.
+from interview import PASSES  # noqa: E402
+
+for key, p in PASSES.items():
+    var = p["env"]
+    pid = os.environ.get(var, "")
+    if not pid:
+        (note if key == "live" else problem)(
+            "%s is not set — the %s cannot be bought" % (var, p["name"].lower()))
+        continue
+    try:
+        price = stripe.Price.retrieve(pid)
+    except Exception as exc:
+        problem("%s (%s) does not exist in this mode: %s" % (var, pid, exc))
+        continue
+    ok = (price.unit_amount == p["price_pence"] and price.recurring is None
+          and (price.currency or "").lower() == "gbp" and price.active)
+    print("%-30s £%-8.2f %-4s one-off=%s active=%s  %s"
+          % (var, (price.unit_amount or 0) / 100, (price.currency or "").upper(),
+             price.recurring is None, price.active, "OK" if ok else "MISMATCH"))
+    if price.unit_amount != p["price_pence"]:
+        problem("%s is £%.2f in Stripe but PASSES says £%.2f"
+                % (var, (price.unit_amount or 0) / 100, p["price_pence"] / 100))
+    if price.recurring is not None:
+        problem("%s is a recurring price; a pass must be one-off" % var)
+    if (price.currency or "").lower() != "gbp":
+        problem("%s is in %s, not GBP" % (var, (price.currency or "?").upper()))
+    if not price.active:
+        problem("%s is archived in Stripe" % var)
+
 # Plan switching in the billing portal only works within one product.
 if len(products) > 1:
     problem("the sellable prices sit on different products (%s) — the billing "

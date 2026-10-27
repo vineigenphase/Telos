@@ -1,0 +1,626 @@
+(function () {
+  "use strict";
+
+  var room = document.getElementById("room");
+  if (!room) return;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var iid = room.dataset.iid;
+  var turnLimit = parseInt(room.dataset.turnLimit, 10) || 30;
+  var turnsLeft = parseInt(room.dataset.turnsLeft, 10);
+  var hintsUsed = parseInt(room.dataset.hintsUsed, 10) || 0;
+  var live = room.dataset.status === "live";
+  var fresh = room.dataset.fresh === "true";
+
+  var transcript = $("transcript"), input = $("input"), sendBtn = $("sendBtn"), micBtn = $("micBtn");
+  var statusEl = $("status"), turnsEl = $("turnsLeft"), toastEl = $("toast");
+  var dock = $("dock"), ended = $("endedBanner"), lobby = $("lobby");
+
+  var busy = false, attachedImage = null;
+  var isTouch = window.matchMedia("(pointer: coarse)").matches;
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    sget: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    sset: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  // ------------------------------------------------------------ helpers
+  var toastTimer;
+  function toast(msg, ms) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, ms || 3200);
+  }
+  function setStatus(text, isLive) { statusEl.textContent = text; statusEl.classList.toggle("live", !!isLive); }
+  function updateTurns() {
+    if (isNaN(turnsLeft)) return;
+    turnsEl.textContent = turnsLeft <= 5 ? (turnsLeft === 1 ? "1 reply left" : turnsLeft + " replies left") : "";
+    var meter = document.querySelector("#repliesMeter span");
+    if (meter) meter.style.setProperty("--left", Math.max(0, Math.min(100, (turnsLeft / turnLimit) * 100)) + "%");
+    $("repliesMeter").title = turnsLeft + " of " + turnLimit + " replies left";
+  }
+  function scrollDown() { transcript.scrollTop = transcript.scrollHeight; }
+  function setHints(n) {
+    hintsUsed = n;
+    document.querySelectorAll("#hintMarks i").forEach(function (m, i) { m.classList.toggle("used", i < n); });
+    $("hintMarks").setAttribute("aria-label", "Hints used: " + n + " of " + room.dataset.hintsTotal);
+  }
+
+  function addMessage(role, text, opts) {
+    opts = opts || {};
+    var wrap = document.createElement("div");
+    wrap.className = "msg " + (role === "tutor" ? "msg-tutor" : role === "error" ? "msg-tutor msg-error" : "msg-you");
+    var who = document.createElement("p");
+    who.className = "who";
+    who.textContent = role === "you" ? "You" : "Tutor";
+    var body = document.createElement("div");
+    body.className = "body";
+    body.textContent = text || "";
+    if (opts.image) {
+      var note = document.createElement("span");
+      note.className = "shared-note";
+      note.textContent = "Showed the scratchpad";
+      body.appendChild(note);
+    }
+    wrap.appendChild(who);
+    wrap.appendChild(body);
+    transcript.appendChild(wrap);
+    if (text) window.renderMath && window.renderMath(body);
+    scrollDown();
+    return { wrap: wrap, who: who, body: body };
+  }
+
+  function addTag(whoEl, label) {
+    var t = document.createElement("span");
+    t.className = "tag";
+    t.textContent = label;
+    whoEl.appendChild(t);
+  }
+
+  function addPlay(whoEl, text) {
+    if (!("speechSynthesis" in window)) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "play-btn";
+    b.textContent = "Play";
+    b.setAttribute("aria-label", "Read this question aloud");
+    b.addEventListener("click", function () { speak(text, true); });
+    whoEl.appendChild(b);
+  }
+
+  function endInterview() {
+    live = false;
+    dock.hidden = true;
+    ended.hidden = false;
+    stopListening(false);
+    setTimeout(scrollDown, 50);
+  }
+
+  // ------------------------------------------------------------ timer
+  var startKey = "iv_begun_" + iid;
+  var startedAt = null;
+  function startTimer(ts) {
+    startedAt = ts;
+    tick();
+    setInterval(tick, 1000);
+  }
+  function tick() {
+    if (!startedAt) return;
+    var s = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+    $("timer").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  // ------------------------------------------------------------ board toggle
+  var board = $("problemBoard"), toggle = $("boardToggle");
+  toggle.addEventListener("click", function () {
+    var collapsed = board.classList.toggle("collapsed");
+    toggle.textContent = collapsed ? "Show problem" : "Hide";
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+  });
+
+  // ------------------------------------------------------------ composer
+  function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 160) + "px"; }
+  input.addEventListener("input", autosize);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && !isTouch) { e.preventDefault(); send(); }
+  });
+  sendBtn.addEventListener("click", function () { send(); });
+  document.querySelectorAll("[data-say]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      input.value = (input.value ? input.value.trim() + " " : "") + b.dataset.say;
+      autosize();
+      send();
+    });
+  });
+
+  // ------------------------------------------------------------ sending + streaming
+  function send(textOverride, imageOverride) {
+    if (busy || !live) return;
+    var text = (textOverride != null ? textOverride : input.value).trim();
+    var image = imageOverride !== undefined ? imageOverride : attachedImage;
+    if (!text && !image) { input.focus(); return; }
+
+    busy = true;
+    sendBtn.disabled = true;
+    micBtn.disabled = true;
+    stopSpeaking();
+    addMessage("you", text, { image: !!image });
+    // On phones the board folds away after the first reply so the conversation has room.
+    if (!desk.matches && !board.classList.contains("collapsed") && !board.dataset.autoFolded) {
+      board.dataset.autoFolded = "1";
+      board.classList.add("collapsed");
+      toggle.textContent = "Show problem";
+      toggle.setAttribute("aria-expanded", "false");
+    }
+    input.value = "";
+    autosize();
+    clearAttachment();
+
+    var tutor = addMessage("tutor", "");
+    tutor.wrap.classList.add("thinking");
+    setStatus("Tutor is thinking", true);
+    var hintsBefore = hintsUsed;
+    var full = "";
+
+    fetch("/interview/api/" + encodeURIComponent(iid) + "/turn", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text, image: image })
+    }).then(function (res) {
+      if (!res.ok || !res.body) {
+        return res.json().catch(function () { return {}; }).then(function (j) {
+          var err = new Error(j.error || "Something went wrong.");
+          err.final = res.status === 409;
+          throw err;
+        });
+      }
+      var reader = res.body.getReader(), decoder = new TextDecoder(), buf = "", finished = false;
+
+      function handle(block) {
+        var ev = "message", data = "";
+        block.split("\n").forEach(function (line) {
+          if (line.indexOf("event:") === 0) ev = line.slice(6).trim();
+          else if (line.indexOf("data:") === 0) data += line.slice(5).trim();
+        });
+        if (!data) return;
+        var payload = JSON.parse(data);
+        if (ev === "delta") {
+          full += payload.t;
+          tutor.body.textContent = full;
+          scrollDown();
+        } else if (ev === "done") {
+          finished = true;
+          tutor.wrap.classList.remove("thinking");
+          window.renderMath && window.renderMath(tutor.body);
+          if (payload.hints_used > hintsBefore) addTag(tutor.who, "Hint");
+          addPlay(tutor.who, full);
+          setHints(payload.hints_used);
+          turnsLeft = payload.turns_left;
+          updateTurns();
+          speak(full);
+          if (payload.ended) endInterview();
+        } else if (ev === "error") {
+          throw new Error(payload.message);
+        }
+      }
+      function pump() {
+        return reader.read().then(function (r) {
+          if (r.done) {
+            if (buf.trim()) handle(buf);
+            if (!finished) throw new Error("The connection dropped.");
+            return;
+          }
+          buf += decoder.decode(r.value, { stream: true });
+          var parts = buf.split("\n\n");
+          buf = parts.pop();
+          parts.forEach(handle);
+          return pump();
+        });
+      }
+      return pump();
+    }).catch(function (err) {
+      tutor.wrap.remove();
+      // The failed message is shown with a one-tap retry rather than silently refilled.
+      var sent = transcript.lastElementChild;
+      if (sent && sent.classList.contains("msg-you")) sent.remove();
+      var e = addMessage("error", err.message);
+      if (!err.final) {
+        var retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "btn btn-small retry";
+        retry.textContent = "Send again";
+        retry.addEventListener("click", function () { e.wrap.remove(); send(text, image || null); });
+        e.body.appendChild(document.createElement("br"));
+        e.body.appendChild(retry);
+      }
+      if (err.final) endInterview();
+    }).finally(function () {
+      busy = false;
+      sendBtn.disabled = false;
+      micBtn.disabled = false;
+      if (live) setStatus("Your turn");
+    });
+  }
+
+  // ------------------------------------------------------------ voice in
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null, listening = false, baseText = "", sendOnStop = false;
+
+  function startListening() {
+    if (!Rec) { toast("Voice input isn't available in this browser. Use Chrome, Edge or Safari, or type.", 4500); return false; }
+    if (listening || busy || !live) return false;
+    stopSpeaking();
+    rec = new Rec();
+    rec.lang = "en-GB";
+    rec.continuous = true;
+    rec.interimResults = true;
+    baseText = input.value ? input.value.trim() + " " : "";
+    rec.onresult = function (e) {
+      var finalText = "", interim = "";
+      for (var i = 0; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
+        else interim += e.results[i][0].transcript;
+      }
+      input.value = baseText + finalText + interim;
+      autosize();
+    };
+    rec.onerror = function (e) {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        toast("Microphone access is blocked. Allow it in your browser's site settings, or type.", 4500);
+      }
+    };
+    rec.onend = function () {
+      listening = false;
+      micBtn.setAttribute("aria-pressed", "false");
+      micBtn.setAttribute("aria-label", "Talk");
+      if (live && !busy) setStatus("Your turn");
+      if (sendOnStop && input.value.trim()) send();
+      sendOnStop = false;
+    };
+    try {
+      rec.start();
+      listening = true;
+      micBtn.setAttribute("aria-pressed", "true");
+      micBtn.setAttribute("aria-label", "Stop and send");
+      setStatus("Listening", true);
+      return true;
+    } catch (err) { toast("Couldn't start the microphone. Try again."); return false; }
+  }
+  function stopListening(andSend) {
+    if (!rec || !listening) return;
+    sendOnStop = !!andSend;
+    rec.stop();
+  }
+  micBtn.addEventListener("click", function () { if (listening) stopListening(true); else startListening(); });
+
+  // Hold Space to talk (desktop), unless typing or using a control.
+  var ptt = false;
+  document.addEventListener("keydown", function (e) {
+    if (e.code !== "Space" || e.repeat || isTouch) return;
+    var t = document.activeElement;
+    if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.tagName === "BUTTON" || t.tagName === "A" || t.isContentEditable)) return;
+    if (!lobby.hidden) return;
+    e.preventDefault();
+    if (startListening()) ptt = true;
+  });
+  document.addEventListener("keyup", function (e) {
+    if (e.code !== "Space" || !ptt) return;
+    e.preventDefault();
+    ptt = false;
+    stopListening(true);
+  });
+
+  // ------------------------------------------------------------ voice out
+  var ttsBtn = $("ttsToggle"), ttsLobby = $("ttsLobby");
+  var ttsOn = store.get("iv_tts") === "1";
+  function syncTts() {
+    ttsBtn.setAttribute("aria-pressed", String(ttsOn));
+    if (ttsLobby) ttsLobby.checked = ttsOn;
+  }
+  function setTts(on) { ttsOn = on; store.set("iv_tts", on ? "1" : "0"); syncTts(); if (!on) stopSpeaking(); }
+  if (!("speechSynthesis" in window)) {
+    ttsBtn.hidden = true;
+    if (ttsLobby) ttsLobby.closest(".switch-row").hidden = true;
+  } else { syncTts(); }
+  ttsBtn.addEventListener("click", function () { setTts(!ttsOn); });
+  if (ttsLobby) ttsLobby.addEventListener("change", function () { setTts(ttsLobby.checked); });
+
+  function speakable(text) {
+    return text
+      .replace(/\\d?frac\{([^}]*)\}\{([^}]*)\}/g, "$1 over $2")
+      .replace(/\^\{?2\}?/g, " squared")
+      .replace(/\^\{?3\}?/g, " cubed")
+      .replace(/\^\{?([^}\s]+)\}?/g, " to the power $1")
+      .replace(/_\{?([^}\s]+)\}?/g, " $1")
+      .replace(/\\sqrt\{([^}]*)\}/g, "root $1")
+      .replace(/\\(le|leq)\b/g, " less than or equal to ")
+      .replace(/\\(ge|geq)\b/g, " greater than or equal to ")
+      .replace(/\\times/g, " times ")
+      .replace(/\\pi/g, " pi ")
+      .replace(/\\[a-zA-Z]+/g, " ")
+      .replace(/[${}]/g, "")
+      .replace(/\s+/g, " ");
+  }
+  var voice = null;
+  function pickVoice() {
+    var vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    voice = vs.find(function (v) { return /en-GB/i.test(v.lang) && /Daniel|Google UK English Male|Arthur|Oliver/i.test(v.name); })
+      || vs.find(function (v) { return /en-GB/i.test(v.lang); }) || null;
+  }
+  if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function speak(text, force) {
+    if ((!ttsOn && !force) || !window.speechSynthesis || !text) return;
+    stopSpeaking();
+    var u = new SpeechSynthesisUtterance(speakable(text));
+    if (voice) u.voice = voice;
+    u.lang = "en-GB";
+    u.rate = 1.02;
+    speechSynthesis.speak(u);
+  }
+  function stopSpeaking() { if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+  // Play buttons on tutor messages already on the page
+  document.querySelectorAll(".msg-tutor .who").forEach(function (w) {
+    addPlay(w, w.nextElementSibling ? w.nextElementSibling.textContent : "");
+  });
+
+  // ------------------------------------------------------------ lobby + mic test
+  var micStream = null, micRaf = null, audioCtx = null;
+  function stopMicTest() {
+    if (micRaf) cancelAnimationFrame(micRaf);
+    if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
+    if (audioCtx) audioCtx.close().catch(function () {});
+    micStream = null; micRaf = null; audioCtx = null;
+    var lvl = $("micLevel"); if (lvl) lvl.style.width = "0";
+  }
+  function micMessage(text, cls) {
+    var el = $("micState");
+    el.textContent = text;
+    el.className = "mic-state" + (cls ? " " + cls : "");
+  }
+  function runMicTest() {
+    if (!Rec) micMessage("Voice input isn't supported in this browser, so you'll type. Chrome, Edge and Safari support it.", "bad");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (Rec) micMessage("Your browser can't run a mic test here, but voice input should still work.");
+      return;
+    }
+    stopMicTest();
+    micMessage("Asking for microphone access…");
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      micStream = stream;
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+      var src = audioCtx.createMediaStreamSource(stream);
+      var an = audioCtx.createAnalyser();
+      an.fftSize = 512;
+      src.connect(an);
+      var data = new Uint8Array(an.fftSize), heard = false;
+      micMessage(Rec ? "Say something. The bar should move." : "Your mic works, but this browser can't turn speech into text, so type your answers.", Rec ? "" : "bad");
+      (function loop() {
+        an.getByteTimeDomainData(data);
+        var peak = 0;
+        for (var i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i] - 128));
+        var pct = Math.min(100, peak / 64 * 100);
+        $("micLevel").style.width = pct + "%";
+        if (pct > 18 && !heard && Rec) { heard = true; micMessage("Working. You're ready.", "ok"); }
+        micRaf = requestAnimationFrame(loop);
+      })();
+      setTimeout(stopMicTest, 15000);
+    }).catch(function () {
+      micMessage("Microphone blocked. Allow it in your browser's site settings, or just type.", "bad");
+    });
+  }
+  $("micTest").addEventListener("click", runMicTest);
+
+  function begin() {
+    stopMicTest();
+    lobby.hidden = true;
+    var ts = Date.now();
+    store.sset(startKey, String(ts));
+    startTimer(ts);
+    var opener = document.querySelector(".msg-tutor .body");
+    if (opener) speak(opener.textContent);
+    if (!isTouch) input.focus();
+  }
+  $("beginBtn").addEventListener("click", begin);
+
+  if (fresh && !store.sget(startKey)) {
+    lobby.hidden = false;
+    if (!isTouch) $("beginBtn").focus();
+  } else {
+    var saved = parseInt(store.sget(startKey), 10);
+    var server = new Date(room.dataset.started).getTime();
+    startTimer(!isNaN(saved) ? saved : (!isNaN(server) ? server : Date.now()));
+  }
+
+  // ------------------------------------------------------------ scratchpad
+  // Strokes are kept as vectors so undo, redo and resizing redraw exactly.
+  var pad = $("pad"), canvas = $("padCanvas"), ctx = canvas.getContext("2d");
+  var desk = window.matchMedia("(min-width: 900px)");
+  var tool = "white", size = 2.4, strokes = [], undone = [], current = null;
+  var COLORS = { white: "243,241,236", grey: "150,147,141" };
+
+  function rand(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+
+  function drawSegment(s, a, b, r) {
+    if (s.tool === "eraser") {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.strokeStyle = "rgba(0,0,0,1)";
+      ctx.lineWidth = s.size * 9;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.globalCompositeOperation = "source-over";
+      return;
+    }
+    var c = COLORS[s.tool] || COLORS.white;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(" + c + ",0.92)";
+    ctx.lineWidth = s.size + (b.p || 0.5) * s.size * 0.4;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    for (var i = 0; i < 3; i++) {
+      var j = function () { return (r() - 0.5) * s.size; };
+      ctx.strokeStyle = "rgba(" + c + ",0.16)";
+      ctx.lineWidth = Math.max(1, s.size * 0.45);
+      ctx.beginPath(); ctx.moveTo(a.x + j(), a.y + j()); ctx.lineTo(b.x + j(), b.y + j()); ctx.stroke();
+    }
+  }
+  function drawStroke(s) {
+    var r = rand(s.seed);
+    for (var i = 1; i < s.pts.length; i++) drawSegment(s, s.pts[i - 1], s.pts[i], r);
+    if (s.pts.length === 1) drawSegment(s, s.pts[0], s.pts[0], r);
+  }
+  function redraw() {
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore();
+    strokes.forEach(drawStroke);
+    syncPadUi();
+  }
+  function hasInk() { return strokes.some(function (s) { return s.tool !== "eraser"; }); }
+  function syncPadUi() {
+    $("padUndo").disabled = !strokes.length;
+    $("padRedo").disabled = !undone.length;
+    $("padEmpty").hidden = hasInk();
+  }
+  function sizeCanvas() {
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redraw();
+  }
+  function padVisible() { return desk.matches || !pad.hidden; }
+  function syncPadMode() {
+    if (desk.matches) { pad.removeAttribute("role"); pad.removeAttribute("aria-modal"); }
+    else { pad.setAttribute("role", "dialog"); pad.setAttribute("aria-modal", "true"); }
+    requestAnimationFrame(sizeCanvas);
+  }
+  function openPad() { pad.hidden = false; requestAnimationFrame(sizeCanvas); stopListening(false); }
+  function closePad() { pad.hidden = true; }
+  $("openPad").addEventListener("click", openPad);
+  $("padClose").addEventListener("click", closePad);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !pad.hidden && !desk.matches) closePad();
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && padVisible() && document.activeElement !== input) {
+      e.preventDefault();
+      if (e.shiftKey) redo(); else undo();
+    }
+  });
+  window.addEventListener("resize", function () { if (padVisible()) sizeCanvas(); });
+  if (desk.addEventListener) desk.addEventListener("change", syncPadMode);
+  syncPadMode();
+
+  document.querySelectorAll(".tool[data-tool]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      tool = b.dataset.tool;
+      document.querySelectorAll(".tool[data-tool]").forEach(function (o) {
+        o.classList.toggle("active", o === b);
+        o.setAttribute("aria-pressed", String(o === b));
+      });
+    });
+  });
+  document.querySelectorAll(".tool[data-size]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      size = parseFloat(b.dataset.size);
+      document.querySelectorAll(".tool[data-size]").forEach(function (o) {
+        o.setAttribute("aria-pressed", String(o === b));
+      });
+    });
+  });
+  function undo() { if (strokes.length) { undone.push(strokes.pop()); redraw(); } }
+  function redo() { if (undone.length) { strokes.push(undone.pop()); redraw(); } }
+  $("padUndo").addEventListener("click", undo);
+  $("padRedo").addEventListener("click", redo);
+  $("padClear").addEventListener("click", function () {
+    if (!strokes.length) return;
+    // Clearing is undoable: it is recorded as one stroke-set swap.
+    undone = strokes.slice().reverse();
+    strokes = [];
+    redraw();
+    toast("Board cleared. Undo brings it back.");
+  });
+
+  function pos(e) {
+    var r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top, p: e.pressure || 0.5 };
+  }
+  canvas.addEventListener("pointerdown", function (e) {
+    canvas.setPointerCapture(e.pointerId);
+    current = { tool: tool, size: size, seed: Math.floor(Math.random() * 2147483646) + 1, pts: [pos(e)] };
+    undone = [];
+    drawStroke(current);
+    $("padEmpty").hidden = true;
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!current) return;
+    var p = pos(e), prev = current.pts[current.pts.length - 1];
+    current.pts.push(p);
+    drawSegment(current, prev, p, rand(current.seed + current.pts.length));
+  });
+  ["pointerup", "pointercancel"].forEach(function (t) {
+    canvas.addEventListener(t, function () {
+      if (!current) return;
+      strokes.push(current);
+      current = null;
+      redraw();
+    });
+  });
+
+  function exportPad() {
+    var scale = Math.min(1, 1100 / canvas.width);
+    var out = document.createElement("canvas");
+    out.width = Math.round(canvas.width * scale);
+    out.height = Math.round(canvas.height * scale);
+    var o = out.getContext("2d");
+    o.fillStyle = "#151515";
+    o.fillRect(0, 0, out.width, out.height);
+    o.drawImage(canvas, 0, 0, out.width, out.height);
+    var q = 0.72, url = out.toDataURL("image/jpeg", q);
+    while (url.length > 1100000 && q > 0.3) { q -= 0.12; url = out.toDataURL("image/jpeg", q); }
+    return url;
+  }
+  function setAttachment(url) { attachedImage = url; $("attachImg").src = url; $("attach").hidden = false; }
+  function clearAttachment() { attachedImage = null; $("attach").hidden = true; }
+  $("attachRemove").addEventListener("click", clearAttachment);
+  $("padShow").addEventListener("click", function () {
+    if (!hasInk()) { toast("Draw something first."); return; }
+    setAttachment(exportPad());
+    if (!desk.matches) closePad();
+    toast("Attached. Explain it, then send.");
+    input.focus();
+  });
+
+  // ------------------------------------------------------------ finishing
+  function finish() {
+    var btns = [$("finishBtn"), $("reportBtn")];
+    btns.forEach(function (b) { b.disabled = true; });
+    $("reportBtn").textContent = "Writing your report…";
+    $("finishBtn").textContent = "Writing…";
+    stopSpeaking();
+    fetch("/interview/api/" + encodeURIComponent(iid) + "/finish", { method: "POST" })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.j.error || "The report didn't generate. Try again.");
+        window.location.href = res.j.url;
+      })
+      .catch(function (err) {
+        toast(err.message, 4500);
+        btns.forEach(function (b) { b.disabled = false; });
+        $("reportBtn").textContent = "Get my report";
+        $("finishBtn").textContent = "Finish";
+      });
+  }
+  $("reportBtn").addEventListener("click", finish);
+  $("finishBtn").addEventListener("click", function () {
+    if (live && !window.confirm("End the interview now and get your report?")) return;
+    stopListening(false);
+    finish();
+  });
+
+  // ------------------------------------------------------------ start
+  updateTurns();
+  scrollDown();
+  if (!live) { dock.hidden = true; ended.hidden = false; }
+})();

@@ -23,6 +23,6 @@
 
 {% block auth_footer %}
 <div class="auth-foot">
-  No account yet? <a href="{{ url_for('register') }}" class="auth-link">Create one</a>
+  No account yet? <a href="{{ url_for('register', next=request.args.get('next')) }}" class="auth-link">Create one</a>
 </div>
 {% endblock %}

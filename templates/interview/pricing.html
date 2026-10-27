@@ -1,0 +1,60 @@
+{% extends "interview/base.html" %}
+{% block title %}Passes: Telos Interview{% endblock %}
+{% block body_class %}page-pricing{% endblock %}
+{% block main %}
+<section class="paywall">
+  {% if reason == 'free_used' %}
+    <p class="notice">You've used your free interview. Pick a pass to keep going.</p>
+  {% elif reason == 'unpaid' %}
+    <p class="notice">That payment didn't go through, so you haven't been charged. Try again below.</p>
+  {% endif %}
+  <h1>Keep practising until interview day</h1>
+  <p class="lede">Unlimited mock interviews across all four subjects, each with a full report.</p>
+
+  <form method="post" action="{{ url_for('interview.checkout') }}" class="plan-form">
+    <fieldset>
+      <legend class="sr-only">Choose a pass</legend>
+      <label class="plan-option">
+        <input type="radio" name="plan" value="season" checked>
+        <span class="plan-body">
+          <span class="plan-top"><span class="plan-name">{{ plans.season.name }}</span><span class="plan-flag">Best value</span></span>
+          <span class="plan-price">{{ plans.season.price }} <small>once</small></span>
+          <span class="plan-note">Unlimited until {{ season_end }}, after interviews finish.</span>
+        </span>
+      </label>
+      {% if live_enabled %}
+      <label class="plan-option">
+        <input type="radio" name="plan" value="live">
+        <span class="plan-body">
+          <span class="plan-top"><span class="plan-name">{{ plans.live.name }}</span><span class="plan-flag plan-flag-quiet">Limited slots</span></span>
+          <span class="plan-price">{{ plans.live.price }} <small>once</small></span>
+          <span class="plan-note">{{ plans.live.note }}</span>
+        </span>
+      </label>
+      {% endif %}
+      <label class="plan-option">
+        <input type="radio" name="plan" value="week">
+        <span class="plan-body">
+          <span class="plan-top"><span class="plan-name">7-day pass</span></span>
+          <span class="plan-price">{{ plans.week.price }} <small>once</small></span>
+          <span class="plan-note">Unlimited for a week. Good for a final push.</span>
+        </span>
+      </label>
+    </fieldset>
+    {% if not checkout_ready %}
+      <button class="btn btn-primary btn-wide" type="button" disabled>Payments open soon</button>
+    {% elif current_user.is_authenticated %}
+      <button class="btn btn-primary btn-wide" type="submit">Continue to payment</button>
+    {% else %}
+      <a class="btn btn-primary btn-wide" href="{{ url_for('register', next=url_for('interview.passes')) }}">Create an account to continue</a>
+    {% endif %}
+    <ul class="reassure">
+      <li>Not useful? Full refund within 7 days, no argument.</li>
+      <li>One payment. No subscription, nothing renews.</li>
+      <li>Secure checkout by Stripe. Apple Pay and Google Pay work.</li>
+      <li>Every interview includes scores, written feedback and the full solution.</li>
+    </ul>
+  </form>
+  <p class="fine center">Telos Pro covers the past-paper tracker. It doesn't include Telos Interview, which is sold only as these passes.</p>
+</section>
+{% endblock %}

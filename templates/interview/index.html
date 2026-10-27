@@ -1,0 +1,117 @@
+{% extends "interview/base.html" %}
+{% block body_class %}page-home{% endblock %}
+{% block main %}
+
+{% if request.args.get('notice') == 'daily_limit' %}
+  <div class="notice">You've done a lot of interviews today. Your pass has a daily cap so the tutor stays fast for everyone. It resets within 24 hours.</div>
+{% endif %}
+
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Practise the interview, not just the questions.</h1>
+    <p class="lede">An AI tutor puts a problem you haven't seen on the board, listens while you think out loud, nudges you when you're stuck and tells you honestly how it went. Maths, physics, engineering and natural sciences.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#subjects">{% if has_access or free_left %}Start a free interview{% else %}Choose a subject{% endif %}</a>
+      <a class="btn btn-quiet" href="#how">How it works</a>
+    </div>
+    {% if not has_access %}<p class="fine">Your first interview is free{% if not current_user.is_authenticated %} with a Telos account{% endif %}.</p>{% endif %}
+  </div>
+
+  <div class="board hero-board" aria-label="Example interview">
+    <div class="board-chalk" aria-hidden="true"></div>
+    <p class="board-tag">On the board</p>
+    <p class="chalk-write" id="heroProblem">You throw a wrench forwards from the space station. Where is it one orbit later?</p>
+    <div class="tutor-line" id="heroTutor">
+      <span class="tutor-dot" aria-hidden="true"></span>
+      <p>Most people say "ahead". Before you commit, what does a little extra speed do to the size of an orbit?</p>
+    </div>
+    <div class="hero-mic" id="heroMic" aria-hidden="true">
+      <span class="mic-ring"></span>
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" fill="currentColor"/></svg>
+    </div>
+  </div>
+</section>
+
+<section class="subjects" id="subjects" aria-labelledby="subjects-h">
+  <h2 id="subjects-h">Pick your subject</h2>
+  <p class="section-sub">Each interview is one problem, about 20 minutes, with a tutor who keeps asking "why?"</p>
+  <ul class="subject-list">
+    {% for key, s in subjects.items() %}
+    <li class="subject-row">
+      {% set start_url = url_for('interview.start', subject=key) %}
+      <a href="{{ start_url if current_user.is_authenticated else url_for('register', next=start_url) }}" class="subject-link">
+        <span class="subject-name">{{ s.name }}</span>
+        <span class="subject-blurb">{{ s.blurb }}</span>
+        <span class="subject-teaser" data-math>{{ s.teaser }}</span>
+        <span class="subject-meta">{{ counts[key] }} original problems</span>
+        <span class="subject-go">Start</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-h">
+  <h2 id="how-h">How an interview runs</h2>
+  <ol class="steps">
+    <li>
+      <h3>A fresh problem goes on the board</h3>
+      <p>Written for this app, not lifted from a past paper you've already memorised. Real interviewers want to see you meet something new.</p>
+    </li>
+    <li>
+      <h3>You think out loud</h3>
+      <p>Talk with your microphone or type. Sketch on the chalk scratchpad and show it to the tutor. The tutor asks "why?", catches slips and gives a hint only when you're genuinely stuck.</p>
+    </li>
+    <li>
+      <h3>You get an honest report</h3>
+      <p>Scores for reasoning, communication, how you used hints and technical fluency, plus your best moment, what to fix, and how a strong candidate would have approached it.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="report-preview" aria-labelledby="rp-h">
+  <h2 id="rp-h">What you get at the end</h2>
+  <div class="board mini-report">
+    <div class="board-chalk" aria-hidden="true"></div>
+    <p class="verdict-word">Promising</p>
+    <p class="mini-headline">You found the key substitution quickly but needed a nudge to justify why it always works.</p>
+    <dl class="bars">
+      <div class="bar"><dt>Reasoning</dt><dd><span style="--v:7"></span><b>7</b></dd></div>
+      <div class="bar"><dt>Communication</dt><dd><span style="--v:8"></span><b>8</b></dd></div>
+      <div class="bar"><dt>Using hints</dt><dd><span style="--v:6"></span><b>6</b></dd></div>
+      <div class="bar"><dt>Fluency</dt><dd><span style="--v:6"></span><b>6</b></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="pricing-teaser" aria-labelledby="pt-h">
+  <h2 id="pt-h">One free interview, then a pass</h2>
+  <p class="section-sub">A single human mock interview usually costs £60 or more. A pass gives you as many as you want.</p>
+  <div class="plan-summary">
+    {% for key, p in plans.items() %}
+    <div class="plan-line"><span class="plan-name">{{ p.name }}</span><span class="plan-price">{{ p.price }}</span><span class="plan-note">{{ p.note }}</span></div>
+    {% endfor %}
+  </div>
+  <a class="btn btn-quiet" href="{{ url_for('interview.passes') }}">See passes</a>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var el = document.getElementById("heroProblem");
+  var tutor = document.getElementById("heroTutor");
+  var mic = document.getElementById("heroMic");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !el) { tutor && tutor.classList.add("show"); mic && mic.classList.add("show"); return; }
+  var text = el.textContent; el.textContent = ""; el.classList.add("writing");
+  var i = 0;
+  (function step() {
+    el.textContent = text.slice(0, i);
+    if (i++ < text.length) { setTimeout(step, 28 + Math.random() * 40); }
+    else { el.classList.remove("writing"); setTimeout(function(){ tutor.classList.add("show"); }, 350); setTimeout(function(){ mic.classList.add("show"); }, 1100); }
+  })();
+})();
+</script>
+{% endblock %}

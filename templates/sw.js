@@ -38,7 +38,12 @@ const NEVER_CACHE_PREFIXES = ["/admin", "/subscription", "/stripe", "/logout",
                               // frozen at whenever it was stored, or offer
                               // "Register free" an hour after the window
                               // opened.
-                              "/national-mock", "/nm"];
+                              "/national-mock", "/nm",
+                              // Telos Interview. The API is POSTs and a
+                              // streamed reply, and a cached room is a room
+                              // whose transcript and clock are both stale. The
+                              // pass page, like /mocks, changes on purchase.
+                              "/interview"];
 
 // How long a navigation waits for the network before falling back to the copy
 // we already have. This is the fix for the cold open: Railway may be starting a

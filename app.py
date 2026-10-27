@@ -148,7 +148,7 @@ LEGAL_EMAIL = os.environ.get("LEGAL_EMAIL", TUTORING_EMAIL)
 # not when the page was rendered. A policy that redates itself every morning
 # tells a reader nothing and quietly destroys the audit trail of what they
 # agreed to. Change it by hand, in the same commit that changes the wording.
-LEGAL_UPDATED = "1 October 2026"
+LEGAL_UPDATED = "26 October 2026"
 
 STORAGE_DIR   = os.environ.get("STORAGE_DIR", os.path.join(os.path.dirname(__file__), "storage"))
 UPLOAD_FOLDER = os.path.join(STORAGE_DIR, "uploads")   # question-bank files
@@ -222,6 +222,13 @@ NAV_ITEMS = [
     {"endpoint": "boundaries",    "label": "Boundaries",     "short": "Bounds",
      "icon": "pulse",    "primary": False, "section": "Analyse", "admin": True,
      "match": ("boundaries",)},
+    # ── Interview ──
+    # A sibling product with its own layout, so this is a door rather than a
+    # tab: the item leaves the sidebar behind. Not primary on phones; the four
+    # tabs there stay as they are.
+    {"endpoint": "interview.home", "label": "Telos Interview", "short": "Interview",
+     "icon": "mic",      "primary": False, "section": "Interview",
+     "match": ("interview.home",)},
     # ── Admissions ──
     # Its own section rather than an entry under Exam. An admissions test is a
     # different thing from an A-level paper: no grade, scored per module, and
@@ -355,7 +362,7 @@ def sitemap_xml():
     # Public pages only — everything else is behind @login_required, so listing
     # it would just feed crawlers a wall of redirects.
     pages = ["/", "/login", "/register", "/subscription", "/national-mock",
-             "/practice-papers"]
+             "/practice-papers", "/interview"]
     urls = "".join(f"<url><loc>{canonical_url(p)}</loc></url>" for p in pages)
     body = ('<?xml version="1.0" encoding="UTF-8"?>'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
@@ -376,9 +383,14 @@ def terms():
     somebody deciding whether to sign up has to be able to read what they would
     be agreeing to. Prices are passed in from PRICING rather than written into
     the template, so a repricing cannot leave this page lying."""
+    import interview
     return render_template("terms.html", pricing=PRICING, trial_days=TRIAL_DAYS,
                            legal_name=LEGAL_NAME, legal_email=LEGAL_EMAIL,
-                           legal_updated=LEGAL_UPDATED)
+                           legal_updated=LEGAL_UPDATED,
+                           interview_passes={
+                               k: dict(p, price=interview.fmt_price(p["price_pence"]))
+                               for k, p in interview.PASSES.items()},
+                           interview_daily=interview.PAID_DAILY_INTERVIEWS)
 
 
 @app.route("/privacy")
@@ -683,6 +695,12 @@ def register():
             login_user(User(row), remember=True)
             log_event("registered", uid, signup_source or "direct")
             flash("Account created.", "success")
+            # Someone who signed up to practise an interview goes straight
+            # back to it. The subject picker is for the past-paper tracker,
+            # and _require_subject_setup still offers it the first time they
+            # open that side of Telos.
+            if (session.get(AFTER_SETUP) or "").startswith("/interview"):
+                return redirect(session.pop(AFTER_SETUP))
             return redirect(url_for("onboarding"))
         except psycopg.errors.UniqueViolation:
             flash("That email is already registered.", "error")
@@ -2423,6 +2441,12 @@ def _grant_one_time_purchase(db, sess):
             "VALUES (?,?,?) ON CONFLICT (user_id, mock_paper_id) DO NOTHING",
             (int(user_id), int(mock_paper_id), session_id))
         log_event("mock_paper_granted_webhook", int(user_id), str(mock_paper_id))
+    elif _sget(meta, "interview_plan"):
+        import interview
+        plan = _sget(meta, "interview_plan")
+        if plan in interview.PASSES and interview.grant_pass(
+                db, int(user_id), plan, session_id, _sget(sess, "amount_total")):
+            log_event("interview_pass_granted_webhook", int(user_id), plan)
 
 
 def _apply_subscription(db, customer_id, sub):
@@ -3455,6 +3479,11 @@ def _require_subject_setup():
         return None
     if request.endpoint in SETUP_EXEMPT or request.endpoint is None:
         return None
+    # Telos Interview is a sibling product with no use for A-level subjects.
+    # An applicant who signed up to practise an interview must not be sent to
+    # a subject picker first, and the streaming turn would lose its body.
+    if request.endpoint.startswith("interview."):
+        return None
     if not all_qualifications():
         return None
     if get_user_subjects(current_user.id):
@@ -3558,8 +3587,16 @@ def subjects():
 # auth.py rather than from here — importing back into app.py would be circular,
 # since this is the module that registers it.
 from exam import exam as exam_blueprint  # noqa: E402
+from interview import interview as interview_blueprint  # noqa: E402
 
 app.register_blueprint(exam_blueprint)
+app.register_blueprint(interview_blueprint)
+
+# Read by the Interview layout through current_app.config: importing these
+# from app.py inside the blueprint would load this module a second time when
+# it runs as __main__ (the dev server).
+app.config["PUBLIC_URL"] = f"https://{CANONICAL_HOST}" if CANONICAL_HOST else None
+app.config["LEGAL_EMAIL"] = LEGAL_EMAIL
 
 
 # ── Boot ──────────────────────────────────────────────────────────────────────
