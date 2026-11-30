@@ -868,6 +868,8 @@ def dashboard():
                         (f"£{min(prices) / 100:.2f}" if len(prices) == 1 else None)),
             exam_spec_version=(exam_papers[0]["spec_version"]
                                if exam_papers else "current"),
+            coverage=landing_coverage(len(exam_papers)),
+            interview_from=interview_from_price(),
         )
 
     # Telos 2.0 "Today" (2026-11-30). One question above the fold: what to do
@@ -896,6 +898,34 @@ def dashboard():
         where=where_you_are(current_user.id, predictions),
         interview_prompt=interview_teaser(),
         shareable=share_options(current_user.id, predictions, total))
+
+
+# ── Landing: figures the page states as fact ─────────────────────────────────
+
+def landing_coverage(mock_count):
+    """The coverage strip under the landing hero. Counted, never typed: the
+    README states the same figures and test_readme recounts them, so the page
+    and the README cannot drift apart from the catalogue."""
+    def read():
+        with get_db() as db:
+            return db.execute("SELECT COUNT(*) AS n FROM grade_boundaries").fetchone()["n"]
+    boards = sorted({b for b, subs in TEMPLATES.items() for s_ in subs if is_graded(b, s_)})
+    return {
+        "qualifications": sum(len(subs) for subs in TEMPLATES.values()),
+        "boundaries": int(_memo(("boundary_count",), read)),
+        "boards": boards,
+        "mocks": mock_count,
+    }
+
+
+def interview_from_price():
+    """'£9.99' — the cheapest Telos Interview pass, read from interview.PASSES,
+    which is the only place Interview prices live."""
+    try:
+        import interview as _iv
+        return _iv.fmt_price(min(p["price_pence"] for p in _iv.PASSES.values()))
+    except Exception:
+        return None
 
 
 # ── Today: the pieces ─────────────────────────────────────────────────────────
