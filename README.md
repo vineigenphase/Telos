@@ -37,7 +37,7 @@ Three questions, in order:
 | Grade boundary rows | **1,001** real published boundaries |
 | Levels | A-Level, AS-Level, Higher, Advanced Higher, admissions test |
 | Components | 219 papers, modules, parts and coursework units |
-| Routes | 85 |
+| Routes | 86 |
 | Tables | 33, under 51 numbered migrations |
 | Tests | 32 suites, ~987 assertions |
 | Code | ~48,000 lines across 280 tracked files |

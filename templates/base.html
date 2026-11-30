@@ -24,7 +24,7 @@
 
 <!-- ── Sidebar (≥640px) ── -->
 <aside class="sidebar">
-  <a class="sidebar-logo" href="{{ url_for('dashboard') }}">
+  <a class="sidebar-logo" href="{{ url_for('landing') }}" aria-label="Telos home page">
     <span class="logo-mark">{{ icons.logo(30) }}</span>
     <div class="logo-name">Tel<span>os</span></div>
   </a>
@@ -77,7 +77,7 @@
      wordmark, the Papers/Interview switcher (the only door to Interview) and
      the menu that holds everything outside the four tabs. #}
   <header class="mobile-top">
-    <a class="mobile-wordmark" href="{{ url_for('dashboard') }}">Tel<i>os</i></a>
+    <a class="mobile-wordmark" href="{{ url_for('landing') }}" aria-label="Telos home page">Tel<i>os</i></a>
     <nav class="product-switch" aria-label="Telos products">
       <a href="{{ url_for('dashboard') }}" aria-current="page">Papers</a>
       <a href="{{ url_for('interview.home') }}">Interview</a>
