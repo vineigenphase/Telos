@@ -1,5 +1,5 @@
 import os, io, json, secrets, hashlib
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 from functools import wraps
 from flask import (Flask, render_template, request, redirect, url_for,
                    flash, jsonify, session, send_from_directory, send_file,
@@ -22,7 +22,7 @@ import revision
 from prescription import WEAK_THRESHOLD
 from mailer import send_email, MAIL_ENABLED
 from prediction import predict as predict_grade
-from prescription import (prescribe, topic_stats,
+from prescription import (prescribe, topic_stats, rank_topics,
                           RECENCY_WINDOW as PRESCRIPTION_RECENCY_WINDOW)
 from auth import requires_admin, requires_pro, user_is_pro
 import sharecards
@@ -870,60 +870,204 @@ def dashboard():
                                if exam_papers else "current"),
         )
 
-    with get_db() as db:
-        recent = db.execute(
-            "SELECT * FROM papers WHERE user_id=? ORDER BY created_at DESC LIMIT 8",
-            (current_user.id,)
-        ).fetchall()
-        counts = db.execute(
-            "SELECT subject, board, COUNT(*) as n, AVG(score/max_marks*100) as avg_pct "
-            "FROM papers WHERE user_id=? AND score IS NOT NULL GROUP BY subject, board",
-            (current_user.id,)
-        ).fetchall()
-        total = paper_count(current_user.id)
-        boundaries = {
-            (b["subject"], b["board"], b["paper_code"], b["year"]): b
-            for b in boundary_rows_for(db, current_user.id)
-        }
-
-    stats = {}
-    for row in counts:
-        key = (row["subject"], row["board"])
-        stats[key] = {"n": row["n"], "avg": round(row["avg_pct"] or 0, 1)}
-
-    recent_enriched = []
-    for p in recent:
-        bnd = boundaries.get((p["subject"], p["board"], p["paper_code"], p["year"]))
-        grade, color = get_grade(
-            p["score"], p["max_marks"],
-            bnd["a_star"] if bnd else None,
-            bnd["a_boundary"] if bnd else None,
-            bnd["b_boundary"] if bnd else None,
-            bnd["c_boundary"] if bnd else None,
-            top=top_grade(qualification_level(p["board"], p["subject"])),
-        ) if p["score"] else (None, None)
-        pct = round(p["score"] / p["max_marks"] * 100, 1) if p["score"] else None
-        recent_enriched.append({**dict(p), "grade": grade, "grade_color": color, "pct": pct})
-
-    # Read from the cache — predictions are recomputed on write, never here.
+    # Telos 2.0 "Today" (2026-11-30). One question above the fold: what to do
+    # tonight. Everything else on the page explains why those three.
     is_pro = user_is_pro(current_user)
+    total = paper_count(current_user.id)
+    # Read from the cache — predictions are recomputed on write, never here.
     predictions = get_predictions(current_user.id) if is_pro else []
-
     # Prediction and prescription are the Pro half of the split: free gets
     # diagnosis, Pro gets prediction and prescription.
     prescriptions = build_prescriptions(current_user.id) if is_pro else None
-    due_count = revision_due_count(current_user.id) if is_pro else 0
-    headline = dashboard_stats(current_user.id)
+    weak = weak_topics(current_user.id, limit=4)
 
-    return render_template("dashboard.html", recent=recent_enriched,
-                           stats=stats, total=total, templates=TEMPLATES,
-                           predictions=predictions, papers_logged=total,
-                           prescriptions=prescriptions, due_count=due_count,
-                           headline=headline, is_pro=is_pro,
-                           subjects=subject_progress(current_user.id),
-                           activity=recent_activity(current_user.id),
-                           shareable=share_options(current_user.id,
-                                                   predictions, total))
+    if prescriptions and prescriptions["ready"]:
+        tonight = [_tonight_row(q) for q in prescriptions["picks"]]
+    else:
+        tonight = []
+    minutes = sum(r["minutes"] for r in tonight if r["minutes"])
+
+    return render_template(
+        "dashboard.html",
+        is_pro=is_pro, papers_logged=total,
+        today=today_header(current_user.id, current_user.username),
+        tonight=tonight, minutes=minutes, prescriptions=prescriptions,
+        weak=weak, week=week_strip(current_user.id),
+        where=where_you_are(current_user.id, predictions),
+        interview_prompt=interview_teaser(),
+        shareable=share_options(current_user.id, predictions, total))
+
+
+# ── Today: the pieces ─────────────────────────────────────────────────────────
+
+# No per-question timing exists (papers.time_taken is whole-paper only), so the
+# estimate is exam pace: A-level papers run at about 1.2 minutes a mark, and
+# 1.5 leaves room to check. The brief suggested 4, which put three ordinary
+# questions at over two hours — a headline that talks a student out of
+# starting. Rounded to 5 minutes, because "about 37 minutes" is false precision.
+MINUTES_PER_MARK = 1.5
+WEEKLY_PAPER_TARGET = 4
+
+
+def _tonight_row(q):
+    try:
+        marks = float(q.get("max_marks") or 0)
+    except (TypeError, ValueError):
+        marks = 0
+    return {
+        "title": q["topic"],
+        "source": q.get("source") or "",
+        "why": q.get("why") or "",
+        "kind": q.get("kind"),
+        "minutes": max(5, int(5 * round(marks * MINUTES_PER_MARK / 5))) if marks else None,
+        "href": (url_for("enter_marks", pid=q["paper_id"]) if q.get("kind") == "redo"
+                 else url_for("bank", topic=q["topic"])),
+    }
+
+
+def _tagged_marks(user_id):
+    """Every topic-tagged question this student has marked. Memoised: the
+    prescription engine and the weak-topic list both read it."""
+    def read():
+        with get_db() as db:
+            return [dict(m) for m in db.execute(
+                "SELECT q.topic, q.q_num, q.obtained, q.max_marks, q.paper_id, "
+                "       p.year, p.paper_code, p.board, p.subject "
+                "FROM question_marks q JOIN papers p ON p.id = q.paper_id "
+                "WHERE p.user_id=? AND q.topic IS NOT NULL AND q.topic <> ''",
+                (user_id,)
+            ).fetchall()]
+    return _memo(("tagged_marks", user_id), read)
+
+
+def _recent_paper_ids(user_id):
+    # Recency is measured in papers, newest first — same ordering as
+    # recompute_predictions so the engines agree on what "recent" means.
+    def read():
+        with get_db() as db:
+            return [r["id"] for r in db.execute(
+                "SELECT id FROM papers WHERE user_id=? "
+                "ORDER BY date_completed DESC, id DESC LIMIT ?",
+                (user_id, PRESCRIPTION_RECENCY_WINDOW)
+            ).fetchall()]
+    return _memo(("recent_paper_ids", user_id), read)
+
+
+def weak_topics(user_id, limit=4):
+    """Where marks are going: the same ranking the prescription engine uses,
+    so the list and Tonight's three never disagree about what matters. Free
+    as well as Pro — this is diagnosis, and diagnosis is the free half."""
+    out = []
+    for t in rank_topics(_tagged_marks(user_id), _recent_paper_ids(user_id),
+                         limit=limit):
+        pct = int(t["pct"])
+        out.append({
+            "topic": t["topic"], "pct": pct,
+            "lost": t["marks_lost"], "questions": t["questions_seen"],
+            # rust under half, gold under three quarters, sage above
+            "tone": "low" if pct < 50 else ("mid" if pct < 75 else "high"),
+        })
+    return out
+
+
+def today_header(user_id, username):
+    """Greeting and date in UK time. Read from Postgres, not Python: Windows
+    has no IANA zone database and requirements.txt does not carry tzdata."""
+    def read():
+        with get_db() as db:
+            return db.execute(
+                "SELECT NOW() AT TIME ZONE 'Europe/London' AS now_local").fetchone()["now_local"]
+    now = _memo(("now_local",), read)
+    part = ("Morning" if now.hour < 12 else "Afternoon" if now.hour < 18 else "Evening")
+    return {"greeting": f"{part}, {username}.",
+            "date": now.strftime("%A ") + str(now.day) + now.strftime(" %B")}
+
+
+def week_strip(user_id):
+    """Monday-to-Sunday ticks for the days a paper was logged, papers this
+    week against the target, and the run of consecutive days up to today.
+
+    A real streak, computed from papers.created_at — the share card's note
+    that "nothing tracks consecutive days" was about a stored field, and this
+    needs none. A day with no paper yet today does not break the run until
+    the day is over."""
+    with get_db() as db:
+        row = db.execute(
+            "SELECT (NOW() AT TIME ZONE 'Europe/London')::date AS today, "
+            # papers.created_at is TEXT (it came across from SQLite), so it
+            # is cast before it can be put into UK time.
+            "  ARRAY(SELECT DISTINCT (created_at::timestamptz AT TIME ZONE 'Europe/London')::date "
+            "        FROM papers WHERE user_id=? "
+            "        AND created_at::timestamptz >= NOW() - INTERVAL '120 days') AS days, "
+            "  (SELECT COUNT(*) FROM papers WHERE user_id=? AND "
+            "   (created_at::timestamptz AT TIME ZONE 'Europe/London')::date >= "
+            "   date_trunc('week', NOW() AT TIME ZONE 'Europe/London')::date) AS this_week",
+            (user_id, user_id)).fetchone()
+    today = row["today"]
+    days = set(row["days"] or [])
+    monday = today - timedelta(days=today.weekday())
+    strip = []
+    for i, label in enumerate("MTWTFSS"):
+        d = monday + timedelta(days=i)
+        strip.append({"label": label, "done": d in days, "future": d > today,
+                      "today": d == today, "name": d.strftime("%A")})
+    streak = 0
+    d = today if today in days else today - timedelta(days=1)
+    while d in days:
+        streak += 1
+        d -= timedelta(days=1)
+    n = int(row["this_week"] or 0)
+    return {"days": strip, "count": n, "target": WEEKLY_PAPER_TARGET,
+            "pct": min(100, round(n / WEEKLY_PAPER_TARGET * 100)),
+            "streak": streak, "marked_today": today in days}
+
+
+def where_you_are(user_id, predictions):
+    """One card per subject. With a prediction (Pro), the grade and a marker
+    on a C-to-top ruler; without one, the card says what is missing rather
+    than drawing a marker at an invented position."""
+    by_key = {(p["subject"], p["board"]): p for p in predictions}
+    out = []
+    for s_ in subject_progress(user_id):
+        # Admissions tests are tracked, never graded — a ruler would be a
+        # grade by another name. They live on the Admissions tab.
+        if not is_graded(s_["board"], s_["key"]):
+            continue
+        top = top_grade(qualification_level(s_["board"], s_["key"]))
+        ticks = ["C", "B", "A", "A*"] if top == "A*" else ["C", "B", "A"]
+        p = by_key.get((s_["key"], s_["board"]))
+        card = {"subject": s_["subject"], "board": s_["board"], "level": s_["level"],
+                "papers": s_["logged"], "ticks": ticks, "prediction": None}
+        if p and p["predicted_grade"]:
+            # grade_score runs C=3, B=4, A=5, A*=6 (prediction.boundary_ladder);
+            # the ruler spans C to the top grade, so normalise across that.
+            span = len(ticks) - 1
+            pos = (float(p["grade_score"]) - 3.0) / span
+            card["prediction"] = {
+                "grade": p["predicted_grade"],
+                "pos": round(max(0.0, min(1.0, pos)) * 100, 1),
+                "next_grade": p["next_grade"],
+                "marks_to_next": p["marks_to_next"],
+                "confidence": p["confidence"],
+                "estimated": p.get("estimated") if hasattr(p, "get") else None,
+            }
+        out.append(card)
+    return out
+
+
+def interview_teaser():
+    """One real Telos Interview problem, rotating by day. Only plain-text
+    prompts qualify: the card sets it in handwriting, which cannot carry LaTeX."""
+    try:
+        from interview_problems import PROBLEMS
+    except Exception:
+        return None
+    plain = [q["prompt"] for q in PROBLEMS
+             if "$" not in q.get("prompt", "") and len(q.get("prompt", "")) <= 140]
+    if not plain:
+        return None
+    return plain[date.today().toordinal() % len(plain)]
+
 
 # ── Papers matrix ─────────────────────────────────────────────────────────────
 
@@ -1143,6 +1287,8 @@ def recompute_predictions(user_id):
     is entered rather than whenever someone next opens Revise.
     """
     _forget(("paper_count", user_id))
+    _forget(("tagged_marks", user_id))
+    _forget(("recent_paper_ids", user_id))
     try:
         sync_revision_queue(user_id)
     except Exception:
@@ -1252,21 +1398,9 @@ def build_prescriptions(user_id, limit=3):
     more places to forget than the work is worth. If the dashboard ever gets
     slow, cache it the way recompute_predictions() does.
     """
+    marks = _tagged_marks(user_id)
+    recent_ids = _recent_paper_ids(user_id)
     with get_db() as db:
-        marks = db.execute(
-            "SELECT q.topic, q.q_num, q.obtained, q.max_marks, q.paper_id, "
-            "       p.year, p.paper_code, p.board, p.subject "
-            "FROM question_marks q JOIN papers p ON p.id = q.paper_id "
-            "WHERE p.user_id=? AND q.topic IS NOT NULL AND q.topic <> ''",
-            (user_id,)
-        ).fetchall()
-        # Recency is measured in papers, newest first — same ordering as
-        # recompute_predictions so the two engines agree on what "recent" means.
-        recent = db.execute(
-            "SELECT id FROM papers WHERE user_id=? "
-            "ORDER BY date_completed DESC, id DESC LIMIT ?",
-            (user_id, PRESCRIPTION_RECENCY_WINDOW)
-        ).fetchall()
         bank = db.execute(
             "SELECT q.id, q.q_num, q.topics, q.max_marks, q.upload_id, "
             "       u.year, u.paper_code, u.board, u.subject "
@@ -1290,7 +1424,7 @@ def build_prescriptions(user_id, limit=3):
     return prescribe(
         [dict(m) for m in marks],
         bank=bank_rows,
-        recent_paper_ids=[r["id"] for r in recent],
+        recent_paper_ids=recent_ids,
         limit=limit,
     )
 
@@ -1471,6 +1605,7 @@ def subject_progress(user_id):
                      if code in codes for t in topics}
             out.append({
                 "subject": data.get("name", subject),
+                "key": subject,
                 "board": board,
                 "level": data.get("level", DEFAULT_LEVEL),
                 "colour": data["color"],
