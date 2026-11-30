@@ -56,7 +56,7 @@
 
 <header class="lx-nav" id="lp-nav">
   <div class="lx-wrap lx-nav-in">
-    <a class="lx-logo" href="{{ url_for('dashboard') }}" aria-label="Telos home">
+    <a class="lx-logo" href="{{ url_for('landing') if current_user.is_authenticated else url_for('dashboard') }}" aria-label="Telos home">
       {{ icons.logo(26) }}<span>Tel<i>os</i></span>
     </a>
     <nav class="lx-links" aria-label="Main">
@@ -66,8 +66,13 @@
       <a href="#pricing">Pricing</a>
       <a href="#tutoring">Tutoring</a>
     </nav>
+    {% if current_user.is_authenticated %}
+    {# Reached from the logo while signed in: the way back is one tap. #}
+    <a class="lx-btn-gold lx-btn-sm" href="{{ url_for('dashboard') }}">Open Telos</a>
+    {% else %}
     <a class="lx-login" href="{{ url_for('login') }}">Log in</a>
     <a class="lx-btn-gold lx-btn-sm" href="{{ url_for('register') }}">Start free</a>
+    {% endif %}
   </div>
 </header>
 
@@ -352,8 +357,9 @@ Thanks,
   <div class="lx-wrap lx-footer-in">
     <a class="lx-logo lx-logo-sm" href="{{ url_for('dashboard') }}"><span>Tel<i>os</i></span></a>
     <nav class="lx-footer-links" aria-label="Footer">
-      <a href="{{ url_for('login') }}">Log in</a>
-      <a href="{{ url_for('register') }}">Sign up</a>
+      {% if current_user.is_authenticated %}<a href="{{ url_for('dashboard') }}">Open Telos</a>
+      {% else %}<a href="{{ url_for('login') }}">Log in</a>{% endif %}
+      {% if not current_user.is_authenticated %}<a href="{{ url_for('register') }}">Sign up</a>{% endif %}
       <a href="{{ url_for('terms') }}">Terms</a>
       <a href="{{ url_for('privacy') }}">Privacy</a>
       <a href="mailto:{{ tutoring_email }}?subject=Telos">Contact</a>

@@ -831,16 +831,27 @@ def logout():
 
 # ── Dashboard ─────────────────────────────────────────────────────────────────
 
+@app.route("/home")
+def landing():
+    """The landing page for everyone, signed in or not: where the Telos logo
+    goes from the app and from Interview. Its canonical URL is "/", so search
+    engines see one page."""
+    return dashboard(force_landing=True)
+
+
 @app.route("/")
-def dashboard():
+def dashboard(force_landing=False):
     """The app for a signed-in student; the landing page for everyone else.
+
+    `force_landing` is set only by /home, so the logo can take a signed-in
+    student back to the landing page; "/" itself still opens Today.
 
     Not @login_required any more. "/" was already listed as a public page in
     sitemap.xml, and it answered crawlers and first-time visitors with a
     redirect to /login — a front door that asks who you are before telling you
     what the building is.
     """
-    if not current_user.is_authenticated:
+    if force_landing or not current_user.is_authenticated:
         # Exam Mode is advertised with real papers and a real price, read from
         # the database rather than typed into the template. A landing page that
         # states a price the checkout does not charge is the specific mistake
