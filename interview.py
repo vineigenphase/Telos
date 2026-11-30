@@ -454,21 +454,14 @@ def plan_on_sale(plan):
 @interview.route("/pass/checkout", methods=["POST"])
 @login_required
 def checkout():
-    from app import STRIPE_ENABLED, stripe
+    from app import STRIPE_ENABLED, stripe, stripe_customer_for
 
     plan = request.form.get("plan", "season")
     if not (STRIPE_ENABLED and plan_on_sale(plan)):
         return redirect(url_for("interview.passes"))
     _log("interview_checkout", current_user.id, plan)
     try:
-        customer_id = current_user.stripe_customer_id
-        if not customer_id:
-            cust = stripe.Customer.create(email=current_user.email,
-                                          metadata={"user_id": current_user.id})
-            customer_id = cust.id
-            with get_db() as db:
-                db.execute("UPDATE users SET stripe_customer_id=? WHERE id=?",
-                           (customer_id, current_user.id))
+        customer_id = stripe_customer_for(current_user)
         sess = stripe.checkout.Session.create(
             mode="payment",
             customer=customer_id,
