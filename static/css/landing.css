@@ -1181,3 +1181,80 @@ html { scroll-behavior: smooth; }
   .lx-btn-gold:hover { transform: none; }
   .lx-card, .lx-paper { transition: none; }
 }
+
+/* ── Telos Interview season banner ─────────────────────────────────────────
+   The first thing under the nav while the season runs. A chalkboard band
+   (the Interview product's own look) rather than a gold wash: the button is
+   ivory paper so the hero keeps the page's one gold CTA. */
+.lx-ivb {
+  position: relative; overflow: hidden;
+  border-bottom: 1px solid #2A2D29;
+  background:
+    radial-gradient(90% 120% at 85% 0%, rgba(var(--accent-rgb),.10) 0%, transparent 55%),
+    radial-gradient(140% 140% at 10% 100%, #161917 0%, #0F1110 60%, var(--bg) 100%);
+}
+.lx-ivb-in { display: flex; flex-direction: column; gap: 28px; padding-top: 36px; padding-bottom: 40px; }
+.lx-ivb-copy { min-width: 0; }
+.lx-ivb-k {
+  margin: 0; display: flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .14em; color: var(--accent-2);
+}
+.lx-ivb-live {
+  flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb),.18);
+}
+.lx-ivb-h {
+  margin: 16px 0 0; font-family: var(--serif); font-weight: 400;
+  font-size: 2.35rem; line-height: 1.02; letter-spacing: -.02em; color: var(--text);
+  max-width: 14ch;
+}
+.lx-ivb-h i { color: var(--gold); }
+.lx-ivb-p { margin: 18px 0 0; font-size: 1.02rem; line-height: 1.55; color: #CFCCC4; max-width: 560px; }
+.lx-ivb-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 26px; }
+.lx-ivb-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 56px; padding: 0 28px; border-radius: var(--pill);
+  background: var(--paper); color: var(--paper-ink);
+  font-family: var(--sans); font-weight: 600; font-size: 1.05rem; text-decoration: none;
+  box-shadow: 0 10px 30px -12px rgba(0,0,0,.6);
+  transition: transform .2s var(--ease), background-color .2s var(--ease);
+}
+.lx-ivb-btn:hover { background: #FFFDF6; transform: translateY(-1px); }
+.lx-ivb-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.lx-ivb-count { margin: 0; font-size: .9rem; color: var(--muted-2); }
+.lx-ivb-count b { font-family: var(--mono); font-weight: 500; color: var(--accent-2); font-size: 1.05rem; }
+.lx-ivb-fine { margin: 14px 0 0; font-size: .82rem; color: var(--muted); }
+
+.lx-ivb-board {
+  min-width: 0; border-radius: var(--radius); padding: 20px;
+  background: #141614; border: 1px solid #2A2D29; box-shadow: inset 0 0 80px rgba(0,0,0,.5);
+}
+.lx-ivb-board-k { margin: 0; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: #8E948B; }
+.lx-ivb-chalk { margin: 12px 0 0; font-family: var(--ink); font-size: 1.7rem; line-height: 1.15; color: #ECEDE6; }
+.lx-ivb-mic { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+.lx-ivb-mic-dot {
+  flex: none; width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid var(--gold); color: var(--gold); display: grid; place-items: center;
+}
+.lx-ivb-wave { display: flex; gap: 3px; align-items: center; height: 30px; overflow: hidden; min-width: 0; }
+.lx-ivb-wave span { flex: none; width: 3px; border-radius: 2px; background: #6E6A58; }
+.lx-ivb-think { font-size: .8rem; color: #8E948B; white-space: nowrap; }
+
+@media (min-width: 640px) {
+  .lx-ivb-h { font-size: 3rem; max-width: 16ch; }
+  .lx-ivb-cta { flex-direction: row; align-items: center; gap: 20px; }
+}
+@media (min-width: 1024px) {
+  .lx-ivb-in { flex-direction: row; align-items: center; gap: 56px; padding-top: 56px; padding-bottom: 56px; }
+  .lx-ivb-copy { flex: 1 1 58%; }
+  .lx-ivb-board { flex: 1 1 42%; padding: 26px; }
+  .lx-ivb-h { font-size: 3.6rem; }
+  .lx-ivb-chalk { font-size: 2rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lx-ivb-live { animation: lx-ivb-pulse 1.8s var(--ease) infinite; }
+}
+@keyframes lx-ivb-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(var(--accent-rgb),.18); }
+  50%      { box-shadow: 0 0 0 8px rgba(var(--accent-rgb),.05); }
+}

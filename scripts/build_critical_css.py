@@ -36,6 +36,11 @@ CRITICAL_CLASSES = {
     "lx-script-rows", "lx-script-score", "lx-script-title", "lx-script-verdict",
     "lx-verdict-g", "lx-verdict-top", "gold", "on", "in",
     "lx-coverage", "lx-coverage-in",   # peeks in at the bottom of a laptop screen
+    # The Interview season banner sits between the nav and the hero.
+    "lx-ivb", "lx-ivb-in", "lx-ivb-copy", "lx-ivb-k", "lx-ivb-live", "lx-ivb-h",
+    "lx-ivb-p", "lx-ivb-cta", "lx-ivb-btn", "lx-ivb-count", "lx-ivb-fine",
+    "lx-ivb-board", "lx-ivb-board-k", "lx-ivb-chalk", "lx-ivb-mic", "lx-ivb-mic-dot",
+    "lx-ivb-wave", "lx-ivb-think",
     "logo-mark", "skip",
 }
 
