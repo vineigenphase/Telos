@@ -109,7 +109,15 @@
             {% else %}<b>{{ iv_banner.days }}</b> day{{ 's' if iv_banner.days != 1 }} left · season pass runs to {{ iv_banner.end }}{% endif %}
           </p>
         </div>
-        <p class="lx-ivb-fine">First interview free, no card.{% if iv_banner.from_price %} Then passes from {{ iv_banner.from_price }}, one payment, nothing renews.{% endif %}</p>
+        {% if iv_banner.trial_days %}
+        {# Option (c): a two-step offer. Copy only; Pro does not include
+           Interview, so the fine print says the two are separate. #}
+        <ol class="lx-ivb-steps" aria-label="The offer">
+          <li><span class="lx-ivb-n">1</span><span><b>Your first interview, free.</b> No card.</span></li>
+          <li><span class="lx-ivb-n">2</span><span><b>Then Telos Pro, free for {{ iv_banner.trial_days }} days</b> — predicted grades and your next three questions for every subject. <a href="{{ iv_banner.trial_url }}">Start the trial</a></span></li>
+        </ol>
+        {% endif %}
+        <p class="lx-ivb-fine">First interview free, no card.{% if iv_banner.from_price %} Interview passes from {{ iv_banner.from_price }}, one payment, nothing renews{% if iv_banner.trial_days %} — separate from Pro, whose trial needs a card and renews unless cancelled before day {{ iv_banner.trial_days }}{% endif %}.{% endif %}</p>
       </div>
       <div class="lx-ivb-board" aria-hidden="true">
         <p class="lx-ivb-board-k">ON THE BOARD · PHYSICS</p>
@@ -207,7 +215,7 @@
   <section class="lx-bank" id="question-bank">
     <div class="lx-wrap lx-bank-in reveal">
       <div>
-        <p class="lx-eyebrow gold">CAME FROM {{ tiktok_handle|upper }}?</p>
+        <p class="lx-eyebrow gold">CAME FROM {{ tiktok_handle|upper }}</p>
         <h2 class="lx-h3">{{ banks[0].title }}{% if bank_from %} — from {{ bank_from }}{% endif %}</h2>
         <p class="lx-p">
           {% if banks[0].description %}{{ banks[0].description }}{% else %}The question bank from the videos, written to stretch you past the standard past-paper question.{% endif %}

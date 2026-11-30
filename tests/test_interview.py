@@ -17,6 +17,7 @@ on rendered HTML.
 import json
 import os
 import sys
+from markupsafe import escape  # noqa: E402
 
 os.environ["INTERVIEW_MOCK_AI"] = "1"
 # As test_national_mock.py does: with CANONICAL_HOST set, every GET from the
@@ -182,7 +183,8 @@ try:
     check("the room renders the scratchpad's glass question panel",
           'id="padQ"' in room_html and 'id="padQMin"' in room_html, True)
     check("...carrying the problem text, so it stays readable full-screen",
-          bank.get_problem(first["problem_id"])["prompt"][:40] in room_html.split('id="padQText"', 1)[-1], True)
+          str(escape(bank.get_problem(first["problem_id"])["prompt"]))[:40]
+          in room_html.split('id="padQText"', 1)[-1], True)   # autoescaped, so compare escaped
 
     r = c.get("/interview/start/physics")
     check("the second free start goes to the pass page",
