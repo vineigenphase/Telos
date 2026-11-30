@@ -86,6 +86,8 @@ def _parse(s, i=0):
 
 
 def _critical_selector(sel):
+    if "data-theme" in sel:                  # light mode: the landing page stays dark
+        return False
     classes = re.findall(r"\.([A-Za-z0-9_-]+)", sel)
     if "#" in re.sub(r"\[.*?\]", "", sel):   # id selectors: none above the fold
         return False

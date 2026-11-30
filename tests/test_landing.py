@@ -231,6 +231,19 @@ if _saved_end is None:
 else:
     os.environ["INTERVIEW_SEASON_END"] = _saved_end
 
+# ── Light mode ───────────────────────────────────────────────────────────────
+# The app carries the switch and applies a saved choice before first paint;
+# the landing page deliberately stays dark.
+app_html = user.get("/").get_data(as_text=True)
+check("the app has a light-mode switch", "data-theme-toggle" in app_html, True)
+check("...and applies a saved light choice in <head>, before the stylesheet",
+      app_html.find('localStorage.getItem("telos-theme")') < app_html.find("css/telos.css")
+      and 'localStorage.getItem("telos-theme")' in app_html, True)
+login_html = app.test_client().get("/login").get_data(as_text=True)
+check("the sign-in page has the switch too", "data-theme-toggle" in login_html, True)
+check("the landing page stays dark (no theme script)",
+      'getItem("telos-theme")' in app.test_client().get("/").get_data(as_text=True), False)
+
 # ── Critical CSS ─────────────────────────────────────────────────────────────
 # The first screen paints from an inline <style> generated out of telos.css and
 # landing.css. If either stylesheet changes and the generated file is not
