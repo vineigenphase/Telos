@@ -357,6 +357,14 @@ def _force_canonical_host():
     )
 
 
+@app.route("/favicon.ico")
+def favicon():
+    """Browsers ask for /favicon.ico whether or not a page links one; without
+    this every first visit logged a 404 (Lighthouse best-practices)."""
+    return send_from_directory(app.static_folder, "favicon.ico",
+                               mimetype="image/vnd.microsoft.icon", max_age=604800)
+
+
 @app.route("/robots.txt")
 def robots_txt():
     body = "\n".join([
@@ -3645,6 +3653,7 @@ SETUP_EXEMPT = {
     "onboarding", "subjects", "logout", "login", "register",
     "forgot_password", "reset_password", "static", "service_worker",
     "offline", "robots_txt", "sitemap_xml", "share_card", "share_card_png",
+    "favicon", "landing",
     "api_templates", "api_template_info",
     # The National Mock pages. A visitor arriving from a video may well be
     # signed in with no subjects picked, and bouncing them from the event page
