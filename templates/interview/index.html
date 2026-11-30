@@ -2,116 +2,148 @@
 {% block body_class %}page-home{% endblock %}
 {% block main %}
 
+{#  Telos 2.0 (design/telos-2/Interview.dc.html). The chalkboard is this
+    product's one "paper": everything else is the desk. Prices come only from
+    interview.PASSES (via `plans`), and the live mock appears only when
+    INTERVIEW_BOOKING_URL is set (`live_enabled`). #}
+
 {% if request.args.get('notice') == 'daily_limit' %}
   <div class="notice">You've done a lot of interviews today. Your pass has a daily cap so the tutor stays fast for everyone. It resets within 24 hours.</div>
 {% endif %}
 
-<section class="hero">
-  <div class="hero-copy">
-    <h1>Practise the interview, not just the questions.</h1>
-    <p class="lede">An AI tutor puts a problem you haven't seen on the board, listens while you think out loud, nudges you when you're stuck and tells you honestly how it went. Maths, physics, engineering and natural sciences.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#subjects">{% if has_access or free_left %}Start a free interview{% else %}Choose a subject{% endif %}</a>
-      <a class="btn btn-quiet" href="#how">How it works</a>
-    </div>
-    {% if not has_access %}<p class="fine">Your first interview is free{% if not current_user.is_authenticated %} with a Telos account{% endif %}.</p>{% endif %}
+<section class="iv2-hero">
+  <p class="iv2-kicker">TELOS INTERVIEW</p>
+  <h1 class="iv2-h1">Think out <i>loud.</i></h1>
+  <p class="iv2-lede">The Oxbridge interview is a conversation, not a test. Now you can practise having one — with a tutor that listens, pushes back and tells you honestly how it went.</p>
+  <div class="iv2-actions">
+    <a class="iv2-btn-gold" href="#subjects">{% if has_access %}Start an interview{% elif free_left %}Start your free interview{% else %}Choose a subject{% endif %}</a>
+    <a class="iv2-btn-line" href="#how">Watch how it runs</a>
   </div>
+  <p class="iv2-fine">Maths · Physics · Engineering · Natural Sciences</p>
+</section>
 
-  <div class="board hero-board" aria-label="Example interview">
-    <div class="board-chalk" aria-hidden="true"></div>
-    <p class="board-tag">On the board</p>
-    <p class="chalk-write" id="heroProblem">You throw a wrench forwards from the space station. Where is it one orbit later?</p>
-    <div class="tutor-line" id="heroTutor">
-      <span class="tutor-dot" aria-hidden="true"></span>
-      <p>Most people say "ahead". Before you commit, what does a little extra speed do to the size of an orbit?</p>
-    </div>
-    <div class="hero-mic" id="heroMic" aria-hidden="true">
-      <span class="mic-ring"></span>
-      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" fill="currentColor"/></svg>
+{# The demo board. A real problem from the bank (p-iss-wrench) and its real
+   first nudge. The chalk writes itself in; reduced motion shows it written. #}
+<section class="iv2-demo" aria-label="Example interview">
+  <div class="iv2-frame">
+    <div class="iv2-board">
+      <div class="iv2-board-main">
+        <p class="iv2-board-k">ON THE BOARD · PHYSICS · 04:12</p>
+        <p class="iv2-chalk">You throw a wrench forwards from the space station. Where is it one orbit later?</p>
+        <svg class="iv2-sketch" viewBox="0 0 320 120" aria-hidden="true">
+          <circle cx="110" cy="60" r="10" class="c"/>
+          <ellipse cx="110" cy="60" rx="80" ry="46" class="c dash"/>
+          <ellipse cx="128" cy="60" rx="98" ry="52" class="g"/>
+          <path d="M190 60l40 0" class="g"/><path d="M224 54l8 6-8 6" class="g"/>
+          <text x="240" y="64">+Δv</text>
+        </svg>
+      </div>
+      <div class="iv2-board-side">
+        <div class="iv2-student">It's moving faster, so… it ends up ahead of the station?</div>
+        <div class="iv2-tutor"><span></span><p>Most people say that. Before you commit — what does a little extra speed do to the <i>size</i> of the orbit, and so to its period?</p></div>
+        <div class="iv2-mic-row" aria-hidden="true">
+          <span class="iv2-mic"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" fill="currentColor"/></svg></span>
+          <span class="iv2-wave">{% for h in [8,14,22,12,28,18,30,14,24,10,26,30,12,20,8,16,28,18,12,24,10,16,6,12,20,14,8,6] %}<span style="height:{{ h }}px"></span>{% endfor %}</span>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="subjects" id="subjects" aria-labelledby="subjects-h">
-  <h2 id="subjects-h">Pick your subject</h2>
-  <p class="section-sub">Each interview is one problem, about 20 minutes, with a tutor who keeps asking "why?"</p>
-  <ul class="subject-list">
+<section class="iv2-purpose" id="how">
+  <p class="iv2-statement">Interviewers aren't checking if you know the answer. <span>They're watching how you get there.</span></p>
+  <p class="iv2-lede">You've practised the questions. You haven't practised the room — saying half-formed ideas out loud, taking a hint gracefully, recovering from a wrong turn. That's the part Telos Interview trains.</p>
+</section>
+
+<section class="iv2-beats" aria-label="How an interview runs">
+  {% for t, d in [
+    ("A problem you haven’t seen.", "Written for Telos, not lifted from a past paper you’ve memorised. Real interviewers want to watch you meet something new."),
+    ("A tutor that asks “why?”", "Talk with your microphone or type. Sketch on the scratchpad. The tutor catches slips and only gives a hint when you’re genuinely stuck."),
+    ("An honest report.", "Four scores, your best moment, what to fix next time, and how a strong candidate would have gone about it.")] %}
+  <article class="iv2-beat">
+    <span class="iv2-n">{{ loop.index }}</span>
+    <h3>{{ t }}</h3>
+    <p>{{ d }}</p>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="iv2-report" aria-labelledby="rep-h">
+  <div>
+    <p class="iv2-kicker">THE REPORT</p>
+    <h2 id="rep-h" class="iv2-h2">Honest, the way a good tutor is.</h2>
+    <p class="iv2-lede">Scores for reasoning, communication, how you used hints and technical fluency. Your best moment, the one thing to fix, and how a strong candidate would have approached it.</p>
+  </div>
+  <div class="iv2-report-card">
+    <p class="iv2-verdict">Promising</p>
+    <p class="iv2-headline">You found the key idea quickly but needed a nudge to explain why the bigger orbit is slower.</p>
+    <dl class="iv2-scores">
+      {% for k, v in [("Reasoning", 7), ("Communication", 8), ("Using hints", 6), ("Fluency", 6)] %}
+      <div><dt>{{ k }}</dt><dd><span class="iv2-track"><span style="width:{{ v * 10 }}%"></span></span><b>{{ v }}</b></dd></div>
+      {% endfor %}
+    </dl>
+  </div>
+</section>
+
+<section class="iv2-subjects" id="subjects" aria-labelledby="subjects-h">
+  <h2 id="subjects-h" class="iv2-h2 iv2-center">Pick a subject. <i>Meet a problem.</i></h2>
+  <p class="iv2-sub">Each interview is one original problem, about 20 minutes.</p>
+  <ul class="iv2-subject-grid">
     {% for key, s in subjects.items() %}
-    <li class="subject-row">
-      {% set start_url = url_for('interview.start', subject=key) %}
-      <a href="{{ start_url if current_user.is_authenticated else url_for('register', next=start_url) }}" class="subject-link">
-        <span class="subject-name">{{ s.name }}</span>
-        <span class="subject-blurb">{{ s.blurb }}</span>
-        <span class="subject-teaser" data-math>{{ s.teaser }}</span>
-        <span class="subject-meta">{{ counts[key] }} original problems</span>
-        <span class="subject-go">Start</span>
+    {% set start_url = url_for('interview.start', subject=key) %}
+    <li>
+      <a class="iv2-subject" href="{{ start_url if current_user.is_authenticated else url_for('register', next=start_url) }}">
+        <span class="iv2-subject-name">{{ s.name }}</span>
+        <span class="iv2-subject-teaser" data-math>{{ s.teaser }}</span>
+        <span class="iv2-subject-foot"><span>{{ counts[key] }} original problems</span><span class="go">Start →</span></span>
       </a>
     </li>
     {% endfor %}
   </ul>
 </section>
 
-<section class="how" id="how" aria-labelledby="how-h">
-  <h2 id="how-h">How an interview runs</h2>
-  <ol class="steps">
-    <li>
-      <h3>A fresh problem goes on the board</h3>
-      <p>Written for this app, not lifted from a past paper you've already memorised. Real interviewers want to see you meet something new.</p>
-    </li>
-    <li>
-      <h3>You think out loud</h3>
-      <p>Talk with your microphone or type. Sketch on the chalk scratchpad and show it to the tutor. The tutor asks "why?", catches slips and gives a hint only when you're genuinely stuck.</p>
-    </li>
-    <li>
-      <h3>You get an honest report</h3>
-      <p>Scores for reasoning, communication, how you used hints and technical fluency, plus your best moment, what to fix, and how a strong candidate would have approached it.</p>
-    </li>
-  </ol>
-</section>
-
-<section class="report-preview" aria-labelledby="rp-h">
-  <h2 id="rp-h">What you get at the end</h2>
-  <div class="board mini-report">
-    <div class="board-chalk" aria-hidden="true"></div>
-    <p class="verdict-word">Promising</p>
-    <p class="mini-headline">You found the key substitution quickly but needed a nudge to justify why it always works.</p>
-    <dl class="bars">
-      <div class="bar"><dt>Reasoning</dt><dd><span style="--v:7"></span><b>7</b></dd></div>
-      <div class="bar"><dt>Communication</dt><dd><span style="--v:8"></span><b>8</b></dd></div>
-      <div class="bar"><dt>Using hints</dt><dd><span style="--v:6"></span><b>6</b></dd></div>
-      <div class="bar"><dt>Fluency</dt><dd><span style="--v:6"></span><b>6</b></dd></div>
-    </dl>
+<section class="iv2-passes" aria-labelledby="passes-h">
+  <h2 id="passes-h" class="iv2-h2 iv2-center">One free interview. <i>Then a pass.</i></h2>
+  <p class="iv2-sub">One-off payments. Nothing renews.</p>
+  <div class="iv2-pass-grid{% if live_enabled %} four{% endif %}">
+    <div class="iv2-pass">
+      <p class="iv2-pass-name">First interview</p>
+      <p class="iv2-pass-price">Free</p>
+      <p class="iv2-pass-note">One full interview and report with a Telos account.</p>
+      {% if current_user.is_authenticated %}
+        {% if free_left %}<a class="iv2-pass-btn" href="#subjects">Start free</a>
+        {% else %}<span class="iv2-pass-used">Used</span>{% endif %}
+      {% else %}
+        <a class="iv2-pass-btn" href="{{ url_for('register', next=url_for('interview.home')) }}">Start free</a>
+      {% endif %}
+    </div>
+    <div class="iv2-pass">
+      <p class="iv2-pass-name">7-day pass</p>
+      <p class="iv2-pass-price">{{ plans.week.price }}</p>
+      <p class="iv2-pass-note">{{ plans.week.note }}</p>
+      <a class="iv2-pass-btn" href="{{ url_for('interview.passes') }}">Get 7 days</a>
+    </div>
+    <div class="iv2-pass iv2-pass-best">
+      <p class="iv2-pass-name">Season pass <span class="iv2-flag">BEST FOR DECEMBER</span></p>
+      <p class="iv2-pass-price">{{ plans.season.price }}</p>
+      <p class="iv2-pass-note">{{ plans.season.note }}</p>
+      <a class="iv2-pass-btn gold" href="{{ url_for('interview.passes') }}">Get the season</a>
+    </div>
+    {% if live_enabled %}
+    <div class="iv2-pass">
+      <p class="iv2-pass-name">Season + live mock</p>
+      <p class="iv2-pass-price">{{ plans.live.price }}</p>
+      <p class="iv2-pass-note">{{ plans.live.note }}</p>
+      <a class="iv2-pass-btn" href="{{ url_for('interview.passes') }}">Book the live mock</a>
+    </div>
+    {% endif %}
   </div>
 </section>
 
-<section class="pricing-teaser" aria-labelledby="pt-h">
-  <h2 id="pt-h">One free interview, then a pass</h2>
-  <p class="section-sub">A single human mock interview usually costs £60 or more. A pass gives you as many as you want.</p>
-  <div class="plan-summary">
-    {% for key, p in plans.items() %}
-    <div class="plan-line"><span class="plan-name">{{ p.name }}</span><span class="plan-price">{{ p.price }}</span><span class="plan-note">{{ p.note }}</span></div>
-    {% endfor %}
-  </div>
-  <a class="btn btn-quiet" href="{{ url_for('interview.passes') }}">See passes</a>
+<section class="iv2-close">
+  <h2 class="iv2-close-h">Walk in having <i>done it before.</i></h2>
+  <p class="iv2-lede">Interviews run through December. Your first practice takes twenty minutes and costs nothing.</p>
+  <a class="iv2-btn-gold" href="#subjects">{% if has_access %}Start an interview{% elif free_left %}Start your free interview{% else %}Choose a subject{% endif %}</a>
 </section>
 
-{% endblock %}
-
-{% block scripts %}
-<script>
-(function () {
-  var el = document.getElementById("heroProblem");
-  var tutor = document.getElementById("heroTutor");
-  var mic = document.getElementById("heroMic");
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce || !el) { tutor && tutor.classList.add("show"); mic && mic.classList.add("show"); return; }
-  var text = el.textContent; el.textContent = ""; el.classList.add("writing");
-  var i = 0;
-  (function step() {
-    el.textContent = text.slice(0, i);
-    if (i++ < text.length) { setTimeout(step, 28 + Math.random() * 40); }
-    else { el.classList.remove("writing"); setTimeout(function(){ tutor.classList.add("show"); }, 350); setTimeout(function(){ mic.classList.add("show"); }, 1100); }
-  })();
-})();
-</script>
 {% endblock %}
