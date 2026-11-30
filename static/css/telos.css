@@ -3533,6 +3533,74 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 .pick-nomatch { color: var(--muted); font-size: 0.85rem; margin: 10px 0 0; }
 .pick-grid [hidden] { display: none !important; }
 
+/* ── Subject picker, easier to read and to tap (owner feedback 2026-11-30) ──
+   Subject names were 1.05rem and the level labels small grey caps, so a list
+   of 61 options read as one undifferentiated column. Now three clear tiers:
+   big serif subject, bold level, roomy board cards with a clear ticked state. */
+.pick-subject {
+  font-size: 1.55rem; font-weight: 600; letter-spacing: -0.01em;
+  color: var(--text); margin: 34px 0 4px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-2);
+}
+.pick-subject:first-child { margin-top: 10px; }
+.pick-level-head {
+  margin: 16px 0 2px; align-items: center; gap: 10px;
+  font-size: 0.92rem; font-weight: 700; letter-spacing: 0.05em;
+  color: var(--text);
+}
+.pick-level-head::before {
+  content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+}
+.pick-level-top {
+  font-size: 0.8rem; font-weight: 500; letter-spacing: 0;
+  color: var(--muted-2);
+}
+.pick-option {
+  min-height: 58px; padding: 14px 16px; gap: 14px;
+  border-width: 1.5px;
+}
+.pick-option:active { background: var(--card-hover); }
+.pick-option.on {
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), .08);
+}
+.pick-check { width: 24px; height: 24px; border-radius: 7px; border-width: 1.5px; }
+.pick-check svg { width: 14px; height: 14px; }
+.pick-board { font-size: 1.02rem; font-weight: 600; }
+.pick-meta  { font-size: 0.8rem; color: var(--muted-2); }
+.pick-option.on .pick-board { color: var(--accent-2); }
+@media (hover: hover) {
+  .pick-option:hover { border-color: var(--border-2); background: var(--card-hover); }
+  .pick-option.on:hover { border-color: var(--accent); background: rgba(var(--accent-rgb), .11); }
+}
+@media (min-width: 640px) {
+  .pick-subject { font-size: 1.75rem; }
+  .pick-grid { gap: 10px; }
+}
+
+/* ── Onboarding: Telos Pro, free for 7 days ─────────────────────────────── */
+.trial-card {
+  margin-top: 30px; padding: 22px 20px;
+  border: 1.5px solid rgba(var(--accent-rgb), .55); border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), .10), rgba(var(--accent-rgb), .03));
+}
+.trial-k { margin: 0; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; color: var(--muted-2); }
+.trial-k b { color: var(--accent-2); font-weight: 500; }
+.trial-h {
+  margin: 10px 0 0; font-family: var(--serif); font-weight: 500;
+  font-size: 1.9rem; line-height: 1.05; letter-spacing: -.015em; color: var(--text);
+}
+.trial-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 9px; }
+.trial-list li { display: flex; align-items: center; gap: 10px; font-size: .95rem; color: var(--text); }
+.trial-btn { width: 100%; margin-top: 20px; }
+.trial-fine { margin: 10px 0 0; font-size: .8rem; line-height: 1.5; color: var(--muted-2); }
+@media (min-width: 640px) {
+  .trial-card { padding: 28px; }
+  .trial-h { font-size: 2.2rem; }
+  .trial-list { grid-template-columns: 1fr 1fr; }
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    Installed to a home screen — must stay LAST in this file.
    ═══════════════════════════════════════════════════════════════════════════

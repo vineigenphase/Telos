@@ -497,7 +497,7 @@
     else { pad.setAttribute("role", "dialog"); pad.setAttribute("aria-modal", "true"); }
     requestAnimationFrame(sizeCanvas);
   }
-  function openPad() { pad.hidden = false; requestAnimationFrame(sizeCanvas); stopListening(false); }
+  function openPad() { pad.hidden = false; requestAnimationFrame(sizeCanvas); requestAnimationFrame(placeQ); stopListening(false); }
   function closePad() { pad.hidden = true; }
   $("openPad").addEventListener("click", openPad);
   $("padClose").addEventListener("click", closePad);
@@ -511,6 +511,94 @@
   window.addEventListener("resize", function () { if (padVisible()) sizeCanvas(); });
   if (desk.addEventListener) desk.addEventListener("change", syncPadMode);
   syncPadMode();
+
+  // ------------------------------------------------- the glass question panel
+  // Pointer events cover finger, mouse and pen alike. Position is kept as a
+  // fraction of the stage, so it survives rotation, and is remembered for the
+  // rest of this interview. A tap on the bar (no drag) collapses or expands.
+  var padQ = $("padQ"), padQBar = $("padQBar"), padQMin = $("padQMin");
+  var stage = padQ ? padQ.parentNode : null;
+  var Q_KEY = "padQ:" + location.pathname;
+  var Q_BOTTOM = 76;                     // keep clear of the chalk toolbar
+  var qPos = null;
+  try { qPos = JSON.parse(sessionStorage.getItem(Q_KEY) || "null"); } catch (e) { qPos = null; }
+
+  function qBounds() {
+    return { maxX: Math.max(8, stage.clientWidth - padQ.offsetWidth - 8),
+             maxY: Math.max(8, stage.clientHeight - padQ.offsetHeight - Q_BOTTOM) };
+  }
+  function saveQ() { try { sessionStorage.setItem(Q_KEY, JSON.stringify(qPos)); } catch (e) {} }
+  function placeQ() {
+    if (!padQ || !stage.clientWidth) return;
+    var b = qBounds();
+    var fx = qPos ? Math.min(1, Math.max(0, qPos.x)) : 0;
+    var fy = qPos ? Math.min(1, Math.max(0, qPos.y)) : 0;
+    padQ.style.left = Math.round(8 + fx * (b.maxX - 8)) + "px";
+    padQ.style.top = Math.round(8 + fy * (b.maxY - 8)) + "px";
+  }
+  function setQMin(min) {
+    padQ.classList.toggle("is-min", min);
+    padQMin.setAttribute("aria-expanded", String(!min));
+    padQMin.setAttribute("aria-label", min ? "Show the question" : "Hide the question");
+    // Keep the panel where it is (top-left stays put), only pulling it back
+    // inside the stage if expanding would push it past an edge.
+    requestAnimationFrame(function () { clampQ(min); });
+  }
+  function clampQ(min) {
+    if (!stage.clientWidth) return;
+    var b = qBounds();
+    var x = Math.min(b.maxX, Math.max(8, padQ.offsetLeft));
+    var y = Math.min(b.maxY, Math.max(8, padQ.offsetTop));
+    padQ.style.left = x + "px";
+    padQ.style.top = y + "px";
+    qPos = { x: b.maxX > 8 ? (x - 8) / (b.maxX - 8) : 0, y: b.maxY > 8 ? (y - 8) / (b.maxY - 8) : 0,
+             min: min };
+    saveQ();
+  }
+  if (padQ) {
+    if (qPos && qPos.min) setQMin(true);
+    padQMin.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setQMin(!padQ.classList.contains("is-min"));
+    });
+    var drag = null;
+    padQBar.addEventListener("pointerdown", function (e) {
+      if (e.target.closest && e.target.closest("button")) return;
+      drag = { id: e.pointerId, dx: e.clientX - padQ.offsetLeft, dy: e.clientY - padQ.offsetTop,
+               sx: e.clientX, sy: e.clientY, moved: false };
+      padQBar.setPointerCapture(e.pointerId);
+      padQ.classList.add("is-dragging");
+      e.preventDefault();
+    });
+    padQBar.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) < 6) return;
+      drag.moved = true;
+      var b = qBounds();
+      var x = Math.min(b.maxX, Math.max(8, e.clientX - drag.dx));
+      var y = Math.min(b.maxY, Math.max(8, e.clientY - drag.dy));
+      padQ.style.left = x + "px";
+      padQ.style.top = y + "px";
+      qPos = { x: b.maxX > 8 ? (x - 8) / (b.maxX - 8) : 0, y: b.maxY > 8 ? (y - 8) / (b.maxY - 8) : 0,
+               min: padQ.classList.contains("is-min") };
+    });
+    function endDrag(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var tapped = !drag.moved;
+      drag = null;
+      padQ.classList.remove("is-dragging");
+      if (tapped) { setQMin(!padQ.classList.contains("is-min")); return; }
+      saveQ();
+    }
+    padQBar.addEventListener("pointerup", endDrag);
+    padQBar.addEventListener("pointercancel", endDrag);
+    // See-through while writing, so ink under the panel stays visible.
+    canvas.addEventListener("pointerdown", function () { padQ.classList.add("is-faded"); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (t) {
+      canvas.addEventListener(t, function () { padQ.classList.remove("is-faded"); });
+    });
+    window.addEventListener("resize", function () { if (!pad.hidden) placeQ(); });
+  }
 
   document.querySelectorAll(".tool[data-tool]").forEach(function (b) {
     b.addEventListener("click", function () {

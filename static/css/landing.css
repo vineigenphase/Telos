@@ -1258,3 +1258,68 @@ html { scroll-behavior: smooth; }
   0%, 100% { box-shadow: 0 0 0 4px rgba(var(--accent-rgb),.18); }
   50%      { box-shadow: 0 0 0 8px rgba(var(--accent-rgb),.05); }
 }
+
+/* ── The Pro trial, said loudly (hero + pricing) ───────────────────────────── */
+.lx-trial {
+  display: flex; align-items: center; gap: 14px; margin-top: 18px; max-width: 520px;
+  padding: 14px 16px; border-radius: var(--radius);
+  border: 1.5px solid rgba(var(--accent-rgb), .5);
+  background: rgba(var(--accent-rgb), .08);
+  color: var(--text); text-decoration: none;
+  transition: background-color .2s var(--ease), border-color .2s var(--ease);
+}
+.lx-trial:hover { background: rgba(var(--accent-rgb), .13); border-color: var(--gold); }
+.lx-trial:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.lx-trial-pill {
+  flex: none; padding: 8px 10px; border-radius: 10px; text-align: center;
+  font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: .06em; line-height: 1.2;
+  background: var(--gold); color: var(--bg); max-width: 76px;
+}
+.lx-trial-copy { font-size: .95rem; line-height: 1.45; color: #DAD6CC; }
+.lx-trial-copy b { color: var(--text); font-weight: 600; }
+.lx-trial-copy small { display: block; margin-top: 4px; font-size: .78rem; color: var(--muted); }
+.lx-trial-band {
+  margin: 18px 0 0; padding: 14px 18px; border-radius: var(--radius);
+  border: 1px solid rgba(var(--accent-rgb), .4); background: rgba(var(--accent-rgb), .07);
+  font-size: .98rem; color: #DAD6CC; max-width: 760px;
+}
+.lx-trial-band b { color: var(--accent-2); }
+
+/* ── Interview banner, "limited time" colourway (owner, 2026-11-30) ─────────
+   Deliberately off-palette: purple and pink so the season offer reads as a
+   different product moment from the gold-ink marking app around it. */
+.lx-ivb {
+  border-bottom: 1px solid #4A2466;
+  background:
+    radial-gradient(70% 120% at 90% 0%, rgba(236,72,153,.35) 0%, transparent 60%),
+    radial-gradient(90% 140% at 0% 100%, rgba(124,58,237,.45) 0%, transparent 65%),
+    linear-gradient(135deg, #1E0B33 0%, #2A0F3F 50%, #1A0A2A 100%);
+}
+.lx-ivb-k { color: #F5D0FE; flex-wrap: wrap; row-gap: 8px; }
+.lx-ivb-flag {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 10px 5px 8px; border-radius: var(--pill);
+  background: #EC4899; color: #1A0614; font-weight: 500; letter-spacing: .12em;
+}
+.lx-ivb-flag .lx-ivb-live { background: #1A0614; box-shadow: 0 0 0 3px rgba(26,6,20,.25); }
+.lx-ivb-h i { color: #F9A8D4; }
+.lx-ivb-p { color: #E9DDF5; }
+.lx-ivb-btn {
+  background: #F472B6; color: #1A0614;
+  box-shadow: 0 12px 34px -12px rgba(236,72,153,.75);
+}
+.lx-ivb-btn:hover { background: #F9A8D4; }
+.lx-ivb-btn:focus-visible { outline-color: #F9A8D4; }
+.lx-ivb-count { color: #E9DDF5; }
+.lx-ivb-count b { color: #F9A8D4; }
+.lx-ivb-fine { color: #C4B5D9; }
+.lx-ivb-board { background: rgba(14,6,22,.65); border-color: #4A2466; }
+.lx-ivb-mic-dot { border-color: #F472B6; color: #F472B6; }
+.lx-ivb-wave span { background: #8B5CF6; }
+@media (prefers-reduced-motion: no-preference) {
+  .lx-ivb-flag .lx-ivb-live { animation: lx-ivb-pulse-dark 1.6s var(--ease) infinite; }
+}
+@keyframes lx-ivb-pulse-dark {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(26,6,20,.25); }
+  50%      { box-shadow: 0 0 0 6px rgba(26,6,20,.05); }
+}

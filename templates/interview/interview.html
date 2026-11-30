@@ -133,6 +133,20 @@
     <div class="pad-stage">
       <canvas id="padCanvas" aria-label="Drawing area"></canvas>
       <p class="pad-empty" id="padEmpty">Work it out here</p>
+      {# The question on a glass panel, so it stays in view on the full-screen
+         phone scratchpad. Drag it by its bar (finger, mouse or pen); tap the
+         bar or the arrow to collapse it; it goes see-through while you write.
+         Desktop shows the problem beside the pad, so it is phone-only (CSS). #}
+      <div class="pad-q" id="padQ">
+        <div class="pad-q-bar" id="padQBar">
+          <span class="pad-q-grip" aria-hidden="true"></span>
+          <span class="pad-q-label">The question</span>
+          <button type="button" class="pad-q-min" id="padQMin" aria-expanded="true" aria-controls="padQText" aria-label="Hide the question">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="pad-q-text" id="padQText" data-math>{{ problem.prompt }}</div>
+      </div>
       <div class="toolbar" role="toolbar" aria-label="Chalk tools">
         <button type="button" class="tool active" data-tool="white" aria-pressed="true" aria-label="White chalk"><span class="swatch white"></span></button>
         <button type="button" class="tool" data-tool="grey" aria-pressed="false" aria-label="Grey chalk"><span class="swatch grey"></span></button>
@@ -154,5 +168,5 @@
 </div>
 {% endblock %}
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/interview_room.js') }}?v=3" defer></script>
+<script src="{{ url_for('static', filename='js/interview_room.js') }}?v=4" defer></script>
 {% endblock %}

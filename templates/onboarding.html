@@ -48,8 +48,24 @@
   <form method="post" class="onboard-form">
     {{ picker.subject_picker(qualifications, chosen, levels, chosen_papers) }}
 
+    {% if show_trial %}
+    {# Telos Pro, free for 7 days. The gold button saves the subjects above
+       and then opens the trial, so it can never be a way to skip setup.
+       The terms sit right under the offer: card required, renews unless
+       cancelled before day {{ trial_days }}. #}
+    <section class="trial-card" aria-labelledby="trial-h">
+      <p class="trial-k">TELOS PRO · <b>FREE FOR {{ trial_days }} DAYS</b></p>
+      <h2 id="trial-h" class="trial-h">Try everything free for {{ trial_days }} days.</h2>
+      <ul class="trial-list">
+        {% for f in pro_features %}<li>{{ icons.tick(16) }}<span>{{ f }}</span></li>{% endfor %}
+      </ul>
+      <button class="btn btn-gold btn-lg trial-btn" type="submit" name="then" value="trial">Save and start my {{ trial_days }} free days</button>
+      <p class="trial-fine">Card required. After day {{ trial_days }} it's {{ yearly.label }} a year or {{ monthly.label }} a month — cancel before then and you pay nothing.</p>
+    </section>
+    {% endif %}
+
     <div class="onboard-actions">
-      <button class="btn btn-primary btn-lg" type="submit">Continue</button>
+      <button class="btn {{ 'btn-ghost' if show_trial else 'btn-primary' }} btn-lg" type="submit">{{ 'Continue free' if show_trial else 'Continue' }}</button>
       <p class="onboard-note">
         More subjects, boards and qualification levels are being added. If yours
         isn't here yet, pick what is — nothing you log is lost when it arrives.
