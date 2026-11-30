@@ -48,598 +48,272 @@
   <meta name="twitter:description" content="Past-paper tracking that finds the topics costing you marks, and a prediction engine built on ten years of real grade boundaries.">
   <meta name="twitter:image" content="{{ canonical_url(url_for('static', filename='og-preview.png')) }}">
 </head>
-<body class="lp">
+<body class="lp lx">
 
-<header class="lp-nav" id="lp-nav">
-  <div class="lp-wrap" style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
-    <a class="lp-logo" href="{{ url_for('dashboard') }}">
-      {{ icons.logo(26) }}
-      <span class="lp-logo-name">Tel<span>os</span></span>
+{# Telos 2.0, "the marked script" (design/telos-2/Main.dc.html). One paper
+   card — the tilted script in the hero — and gold used as ink: the ticks, the
+   ruler marker, the handwritten score. #}
+
+<header class="lx-nav" id="lp-nav">
+  <div class="lx-wrap lx-nav-in">
+    <a class="lx-logo" href="{{ url_for('dashboard') }}" aria-label="Telos home">
+      {{ icons.logo(26) }}<span>Tel<i>os</i></span>
     </a>
-    <nav class="product-switch product-switch-inline" aria-label="Telos products">
-      <a href="{{ url_for('dashboard') }}" aria-current="page">Papers</a>
-      <a href="{{ url_for('interview.home', r='landing') }}">Interview</a>
+    <nav class="lx-links" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="{{ url_for('interview.home', r='landing') }}">Interview <span class="lx-new">NEW</span></a>
+      <a href="#exam-mode">Mock papers</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#tutoring">Tutoring</a>
     </nav>
-    <div class="lp-nav-actions">
-      <a class="lp-tiktok" href="https://www.tiktok.com/{{ tiktok_handle }}"
-         target="_blank" rel="noopener">
-        <span class="lp-tiktok-label">TikTok:</span> {{ tiktok_handle }}
-      </a>
-      <a class="btn btn-ghost btn-sm" href="{{ url_for('login') }}">Log in</a>
-      <a class="btn btn-primary btn-sm" href="{{ url_for('register') }}">Start free</a>
-    </div>
+    <a class="lx-login" href="{{ url_for('login') }}">Log in</a>
+    <a class="lx-btn-gold lx-btn-sm" href="{{ url_for('register') }}">Start free</a>
   </div>
 </header>
 
 <main>
 
   {# ── Hero ─────────────────────────────────────────────────────────────── #}
-  <section class="lp-hero">
-    <div class="lp-wrap">
-      {# Every level Telos actually covers. It read "A-level past papers" while
-         the catalogue carried AS, Higher and Advanced Higher — telling a
-         Scottish or AS student, in the line above the headline, that this was
-         not for them. #}
-      <p class="lp-eyebrow">A-Level · AS · Higher · Advanced Higher</p>
-      <h1 class="lp-title">The marks between you<br>and the <em>next grade</em>.</h1>
-      <p class="lp-lede">
-        Mark a past paper question by question. Telos finds the topics bleeding
-        marks, ranks them by what they actually cost you across a paper, and
-        hands you the three questions to do next. Its AI prediction engine
-        weighs every attempt against ten years of real grade boundaries — so
-        the number you are chasing is the number the examiner will use.
-      </p>
-      <div class="lp-cta">
-        <a class="btn btn-primary btn-lg" href="{{ url_for('register') }}">Start free</a>
-        <a class="btn btn-ghost btn-lg" href="{{ url_for('login') }}">I have an account</a>
+  <section class="lp-hero lx-hero">
+    <div class="lx-wrap lx-hero-in">
+      <div class="lx-hero-copy reveal">
+        {# Every level Telos covers, and the two admissions tests. #}
+        <p class="lx-eyebrow">A-LEVEL · AS · HIGHER · ADV HIGHER · TMUA · ESAT</p>
+        <h1 class="lx-h1">The marks between you and the <i>next grade.</i></h1>
+        <p class="lx-lede">
+          Mark a past paper question by question. Telos reads it against that
+          paper's real grade boundaries, finds the topics costing you marks, and
+          tells you what to do tonight.
+        </p>
+        <div class="lx-cta">
+          <a class="lx-btn-gold" href="{{ url_for('register') }}">Start free
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+          <a class="lx-btn-line" href="#how">See how it works</a>
+        </div>
+        {# Two different things, and conflating them would be the dishonest
+           version: tracking is free with no card; Pro's trial takes one. #}
+        <p class="lx-note">Free for tracking, no card. Pro is free for {{ trial_days }} days.</p>
       </div>
-      {# Two different things, and conflating them would be the dishonest
-         version: tracking really is free forever with no card, and Pro has a
-         {{ trial_days }}-day trial that does take one. #}
-      <p class="lp-cta-note">
-        Free forever for tracking, no card. Pro is free for {{ trial_days }} days.
-      </p>
-    </div>
 
-    {# The first sight of the product. Rises and flattens out of its tilt as
-       you scroll — driven by scroll position, not a timer, so it tracks your
-       own movement. #}
-    <div class="lp-stage">
-      <div class="lp-wrap">
-        <div class="lp-device">
-          <div class="lp-device-bar">
-            <span class="lp-dot"></span><span class="lp-dot"></span><span class="lp-dot"></span>
-            <span class="lp-device-title">Dashboard</span>
+      {# The marked script. Illustrative, and built from markup rather than an
+         image so it cannot go stale against the palette. The ticks draw in;
+         reduced motion gets them already drawn. #}
+      {% set rows = [
+        ("1", "Complex numbers — loci", 5, 5), ("2", "Matrices — invariant lines", 6, 6),
+        ("3", "Proof by induction", 5, 3), ("4", "Volumes of revolution", 7, 7),
+        ("5", "Differential equations", 9, 4), ("6", "Polar coordinates", 8, 8)] %}
+      <figure class="lx-script reveal" aria-label="A marked past paper: 33 out of 40, working at an A, four marks off an A-star">
+        <div class="lx-script-head">
+          <div><p class="lx-script-board">EDEXCEL · 9FM0</p><p class="lx-script-title">Core Pure 1 · June 2023</p></div>
+          <p class="lx-script-score">33<span>/40</span></p>
+        </div>
+        <div class="lx-script-rows">
+          {% for q, topic, mx, got in rows %}
+          <div class="lx-script-row">
+            <span class="lx-q">{{ q }}</span>
+            <span class="lx-topic">{{ topic }}</span>
+            <span class="lx-max">({{ mx }} marks)</span>
+            <span class="lx-mark">
+              {% if got == mx %}<svg viewBox="0 0 22 18" aria-hidden="true"><path class="lx-tick" style="animation-delay:{{ 0.3 + loop.index0 * 0.15 }}s" d="M2 10l6 6L20 2"/></svg>
+              {% else %}<span class="lx-part">{{ got }}</span>{% endif %}
+            </span>
           </div>
-          <div class="lp-shot" style="padding:20px;">
-            <div class="mk-statrow">
-              <div class="mk-stat">
-                <div class="mk-stat-label">Predicted grade</div>
-                <div class="mk-stat-value" style="color:var(--accent-2);">A*</div>
-                <div class="mk-stat-sub">Further Maths</div>
-              </div>
-              <div class="mk-stat">
-                <div class="mk-stat-label">Papers completed</div>
-                <div class="mk-stat-value">24</div>
-                <div class="mk-stat-sub"><span class="mk-up">+3</span> this week</div>
-              </div>
-              <div class="mk-stat">
-                <div class="mk-stat-label">Questions answered</div>
-                <div class="mk-stat-value">312</div>
-                <div class="mk-stat-sub"><span class="mk-up">+41</span> this week</div>
-              </div>
-              <div class="mk-stat">
-                <div class="mk-stat-label">Accuracy</div>
-                <div class="mk-stat-value">81%</div>
-                <div class="mk-stat-sub"><span class="mk-up">↑4%</span> vs last week</div>
-              </div>
-            </div>
-
-            <hr class="mk-rule">
-
-            <div class="mk-section-title">Predicted grades</div>
-            <div class="mk-row">
-              <div>
-                <div class="mk-row-main">Further Maths <span style="color:var(--muted);font-size:0.68rem;letter-spacing:0.12em;">EDEXCEL</span></div>
-                <div class="mk-row-sub" style="color:var(--accent-2);">4 marks off an A* →</div>
-              </div>
-              <div class="mk-grade">A*</div>
-            </div>
-            <div class="mk-row">
-              <div>
-                <div class="mk-row-main">Mathematics <span style="color:var(--muted);font-size:0.68rem;letter-spacing:0.12em;">EDEXCEL</span></div>
-                <div class="mk-row-sub" style="color:var(--accent-2);">9 marks off an A* →</div>
-              </div>
-              <div class="mk-grade">A</div>
-            </div>
-            <div class="mk-row">
-              <div>
-                <div class="mk-row-main">Physics <span style="color:var(--muted);font-size:0.68rem;letter-spacing:0.12em;">AQA</span></div>
-                <div class="mk-row-sub" style="color:var(--accent-2);">6 marks off an A →</div>
-              </div>
-              <div class="mk-grade">B</div>
-            </div>
+          {% endfor %}
+        </div>
+        <div class="lx-script-verdict">
+          <div class="lx-verdict-top"><p>On this paper you're working at</p><p class="lx-verdict-g">A <span>· 4 marks off A*</span></p></div>
+          <div class="lx-ruler" aria-hidden="true">
+            <span class="lx-ruler-track"></span><span class="lx-ruler-fill" style="width:78%"></span>
+            <span class="lx-ruler-mark" style="left:78%"></span>
+            <span class="lx-ruler-ticks"><span>E</span><span>D</span><span>C</span><span>B</span><span class="on">A</span><span class="gold">A*</span></span>
           </div>
         </div>
-      </div>
+      </figure>
     </div>
   </section>
 
-  {# ── The twin ─────────────────────────────────────────────────────────── #}
-  {# Black and white, not gold: it advertises the other product, so it wears
-     that product's colours. Directly under the hero because the people most
-     likely to want it are reading this page in November. #}
-  <section class="lp-twin" aria-label="Telos Interview">
-    <div class="lp-wrap lp-twin-inner">
-      <p>Telos has a twin. Interview invitations land in November. Practise the interview with an AI tutor that keeps asking why.</p>
-      <a class="lp-twin-btn" href="{{ url_for('interview.home', r='landing') }}">Try Telos Interview</a>
+  {# ── Coverage — counted from the catalogue and the database ───────────── #}
+  <section class="lx-coverage" aria-label="Coverage">
+    <div class="lx-wrap lx-coverage-in">
+      <span><b>{{ coverage.qualifications }}</b>qualifications</span>
+      <span><b>{{ '{:,}'.format(coverage.boundaries) }}</b>real published boundaries</span>
+      <span><b>{{ coverage.boards|length }}</b>boards — {{ coverage.boards|join(', ') }}</span>
+      {% if coverage.mocks %}<span><b>{{ coverage.mocks }}</b>original TMUA &amp; ESAT mocks</span>{% endif %}
     </div>
   </section>
 
   {# ── From TikTok ──────────────────────────────────────────────────────── #}
-  {# Placed directly under the hero on purpose. Someone arriving from a video
-     is looking for one specific thing, and every section they have to scroll
-     past first is a chance to leave. The two steps are stated as two steps,
-     because an account is genuinely required before anything can be bought
-     and pretending otherwise just moves the surprise later. #}
+  {# Someone arriving from a video is looking for one thing, so it sits high.
+     The two steps are stated as two steps: an account is genuinely required
+     before anything can be bought. #}
   {% if banks %}
-  <section class="lp-section lp-bank" id="question-bank">
-    <div class="lp-wrap">
-      <div class="lp-section-head reveal">
-        <p class="lp-eyebrow">Came from {{ tiktok_handle }}?</p>
-        <h2 class="lp-title">
-          {{ banks[0].title }}{% if bank_from %} — from {{ bank_from }}{% endif %}
-        </h2>
-        <p class="lp-lede">
-          {% if banks[0].description %}{{ banks[0].description }}{% else %}
-          The question bank from the videos, written to stretch you past the
-          standard past-paper question.{% endif %}
+  <section class="lx-bank" id="question-bank">
+    <div class="lx-wrap lx-bank-in reveal">
+      <div>
+        <p class="lx-eyebrow gold">CAME FROM {{ tiktok_handle|upper }}?</p>
+        <h2 class="lx-h3">{{ banks[0].title }}{% if bank_from %} — from {{ bank_from }}{% endif %}</h2>
+        <p class="lx-p">
+          {% if banks[0].description %}{{ banks[0].description }}{% else %}The question bank from the videos, written to stretch you past the standard past-paper question.{% endif %}
+          Start a free {{ trial_days }}-day trial, then buy it from your Mock Papers page — a one-off payment, not the subscription.
         </p>
       </div>
-
-      <div class="lp-bank-steps reveal">
-        <div class="lp-bank-step">
-          <span class="lp-bank-n">1</span>
-          <div>
-            <div class="lp-bank-step-title">Start your free trial</div>
-            <div class="lp-bank-step-body">
-              {{ trial_days }} days, free. It takes an email and a password —
-              you need an account before anything can be bought.
-            </div>
-          </div>
-        </div>
-        <div class="lp-bank-step">
-          <span class="lp-bank-n">2</span>
-          <div>
-            <div class="lp-bank-step-title">
-              Buy the question bank{% if bank_from %} for {{ bank_from }}{% endif %}
-            </div>
-            <div class="lp-bank-step-body">
-              It is waiting on your Mock Papers page the moment you land.
-              A one-off payment — it is yours, and it is not the subscription.
-            </div>
-          </div>
-        </div>
+      <div class="lx-cta">
+        <a class="lx-btn-line" href="{{ url_for('register', next=url_for('mocks')) }}">Start free trial{% if bank_from %} — then {{ bank_from }}{% endif %}</a>
+        <a class="lx-link" href="{{ url_for('login', next=url_for('mocks')) }}">Already have an account</a>
       </div>
-
-      <div class="lp-cta reveal">
-        <a class="btn btn-primary btn-lg"
-           href="{{ url_for('register', next=url_for('mocks')) }}">
-          Start free trial{% if bank_from %} — then {{ bank_from }}{% endif %}
-        </a>
-        <a class="btn btn-ghost btn-lg" href="{{ url_for('login', next=url_for('mocks')) }}">
-          Already have an account
-        </a>
-      </div>
-      <p class="lp-bank-note reveal">
-        Both links take you straight to the question bank once you are in.
-      </p>
     </div>
   </section>
   {% endif %}
 
-  {# ── Diagnosis ────────────────────────────────────────────────────────── #}
-  <section class="lp-section">
-    <div class="lp-wrap">
-      <div class="lp-split">
-        <div class="lp-section-head reveal">
-          <p class="lp-kicker">Diagnosis</p>
-          <h2 class="lp-h2">A percentage tells you nothing. A topic tells you what to do tonight.</h2>
-          <p class="lp-p">
-            Telos records every question separately, so "68%" becomes something
-            useful: integration is fine, capacitance is not, and the marks you
-            keep dropping are in three topics rather than everywhere.
-          </p>
-        </div>
+  {# ── How it works: diagnosis, prescription, prediction ────────────────── #}
+  <section class="lx-section" id="how">
+    <div class="lx-wrap">
+      <p class="lx-eyebrow gold reveal">HOW IT WORKS</p>
+      <h2 class="lx-h2 reveal">A percentage tells you nothing. <i>A topic tells you what to do tonight.</i></h2>
+      <div class="lx-three">
+        <article class="lx-card reveal">
+          <p class="lx-card-k">01 — DIAGNOSIS</p>
+          <h3 class="lx-card-h">Which topics are bleeding marks.</h3>
+          <div class="lx-bars">
+            {% for name, pct in [("Capacitance", 31), ("Differential equations", 54), ("Polar coordinates", 71), ("Complex numbers", 92)] %}
+            {% set tone = 'low' if pct < 50 else ('mid' if pct < 75 else 'high') %}
+            <div><div class="lx-bar-label"><span>{{ name }}</span><span class="tone-{{ tone }}">{{ pct }}%</span></div>
+              <div class="lx-bar"><span class="tone-{{ tone }}" style="width:{{ pct }}%"></span></div></div>
+            {% endfor %}
+          </div>
+        </article>
+        <article class="lx-card reveal">
+          <p class="lx-card-k">02 — PRESCRIPTION</p>
+          <h3 class="lx-card-h">The three questions to do next.</h3>
+          <ol class="lx-slips">
+            {% for q, why in [("Integration by substitution — Q7, 2022", "You score 25% on this skill"),
+                             ("Roots of polynomials — Q3, 2023", "Dropped 5 of 12 marks last time"),
+                             ("Capacitor discharge — Q11, 2021", "Weakest topic, high mark weight")] %}
+            <li><span class="lx-slip-n">{{ loop.index }}</span><span><span class="lx-slip-q">{{ q }}</span><span class="lx-slip-why">{{ why }}</span></span></li>
+            {% endfor %}
+          </ol>
+        </article>
+        <article class="lx-card reveal">
+          <p class="lx-card-k">03 — PREDICTION</p>
+          <h3 class="lx-card-h">How far you are from the next grade.</h3>
+          <div class="lx-pred"><span class="lx-pred-g">A*</span><span>high confidence<br>from 24 papers</span></div>
+          <div class="lx-trend" aria-hidden="true">
+            {% for h in [38, 44, 41, 52, 58, 61, 70, 82] %}<span{% if loop.last %} class="now"{% endif %} style="height:{{ h }}%"></span>{% endfor %}
+          </div>
+          <p class="lx-card-foot">Scored against the real boundary — <b>63 on Edexcel CP1 2023</b>, not a guess.</p>
+        </article>
+      </div>
+    </div>
+  </section>
 
-        <div class="lp-panel reveal">
-          <div class="mk-section-title">Topic accuracy</div>
-          <p class="mk-row-sub" style="margin-bottom:14px;">Further Maths · 24 papers</p>
-          <div class="mk-heat">
-            {# The same colour ladder as the product's heatmap, driven by the
-               --hm-* tokens rather than hexes restated here. #}
-            <span class="mk-cell mk-c90"></span><span class="mk-cell mk-c90"></span>
-            <span class="mk-cell mk-c80"></span><span class="mk-cell mk-c70"></span>
-            <span class="mk-cell mk-c90"></span><span class="mk-cell mk-c60"></span>
-            <span class="mk-cell mk-c80"></span><span class="mk-cell mk-c50"></span>
-            <span class="mk-cell mk-c90"></span><span class="mk-cell mk-c70"></span>
-            <span class="mk-cell mk-c80"></span><span class="mk-cell mk-cnull"></span>
-            <span class="mk-cell mk-c70"></span><span class="mk-cell mk-c80"></span>
-            <span class="mk-cell mk-c0"></span><span class="mk-cell mk-c60"></span>
-            <span class="mk-cell mk-c90"></span><span class="mk-cell mk-c80"></span>
-            <span class="mk-cell mk-c50"></span><span class="mk-cell mk-c70"></span>
-            <span class="mk-cell mk-c90"></span><span class="mk-cell mk-c60"></span>
-            <span class="mk-cell mk-c80"></span><span class="mk-cell mk-c90"></span>
-            <span class="mk-cell mk-c70"></span><span class="mk-cell mk-c0"></span>
-            <span class="mk-cell mk-c80"></span><span class="mk-cell mk-c90"></span>
-            <span class="mk-cell mk-c60"></span><span class="mk-cell mk-c80"></span>
-            <span class="mk-cell mk-c90"></span><span class="mk-cell mk-c70"></span>
-            <span class="mk-cell mk-cnull"></span><span class="mk-cell mk-c80"></span>
-            <span class="mk-cell mk-c90"></span><span class="mk-cell mk-c50"></span>
+  {# ── Telos Interview — the chalkboard panel ───────────────────────────── #}
+  <section class="lx-section lx-section-tight" aria-labelledby="iv-h">
+    <div class="lx-wrap">
+      <div class="lx-iv reveal">
+        <div class="lx-iv-copy">
+          <p class="lx-eyebrow gold"><span class="lx-dot"></span>NEW · TELOS INTERVIEW</p>
+          <h2 id="iv-h" class="lx-h2">Practise the interview, <i class="gold">not just the questions.</i></h2>
+          <p class="lx-p">An AI tutor puts a problem you've never seen on the board, listens while you think out loud, nudges you when you're stuck, and tells you honestly how it went. Maths, physics, engineering and natural sciences.</p>
+          <div class="lx-cta">
+            <a class="lx-btn-line lx-btn-gold-line" href="{{ url_for('interview.home', r='landing') }}">Try a free interview</a>
+            <a class="lx-link" href="{{ url_for('interview.home', r='landing') }}#how">How it runs</a>
           </div>
-          <hr class="mk-rule">
-          <div class="mk-row">
-            <div class="mk-row-main">Capacitance</div>
-            <div style="color:var(--hm-0);font-size:0.8rem;">31%</div>
-          </div>
-          <div class="mk-row">
-            <div class="mk-row-main">Differential equations</div>
-            <div style="color:var(--hm-50);font-size:0.8rem;">54%</div>
-          </div>
-          <div class="mk-row">
-            <div class="mk-row-main">Complex numbers</div>
-            <div style="color:var(--hm-90);font-size:0.8rem;">92%</div>
+          <p class="lx-note">First interview free.{% if interview_from %} Passes from {{ interview_from }}{% endif %} — Pro doesn't include Interview.</p>
+        </div>
+        {# A real problem from the Interview bank (p-iss-wrench), and its real
+           first nudge — not a line written for the advert. #}
+        <div class="lx-board">
+          <p class="lx-board-k">ON THE BOARD · PHYSICS</p>
+          <p class="lx-board-q">You throw a wrench forwards from the space station. Where is it one orbit later?</p>
+          <div class="lx-nudge"><span></span><p>Most people say "ahead". Before you commit — what does a little extra speed do to the size of an orbit?</p></div>
+          <div class="lx-mic-row">
+            <span class="lx-mic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" fill="currentColor"/></svg></span>
+            <span class="lx-wave" aria-hidden="true">{% for h in [6,10,16,9,22,14,26,12,18,8,20,24,10,16,6,12,22,14,9,18,7,13,5,9] %}<span style="height:{{ h }}px"></span>{% endfor %}</span>
+            <span class="lx-thinking">Thinking out loud…</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  {# ── Prescription ─────────────────────────────────────────────────────── #}
-  <section class="lp-section">
-    <div class="lp-wrap">
-      <div class="lp-split">
-        <div class="lp-panel reveal" style="order:2;">
-          <div class="mk-section-title">Next up</div>
-          <p class="mk-row-sub" style="margin-bottom:14px;">Three questions, chosen from your own marks</p>
-
-          <div style="border:1px solid var(--border);border-radius:8px;padding:15px;background:var(--bg);">
-            <div class="mk-row-main" style="font-weight:600;">Integration by substitution</div>
-            <div class="mk-row-sub">2021 CP3 Q5 · worth ~6 marks/paper</div>
-            <div class="mk-bar"><span style="width:25%;"></span></div>
-            <div class="mk-row-sub" style="margin-top:7px;">25% accuracy · 9 marks</div>
-          </div>
-
-          <div class="mk-row" style="margin-top:6px;">
-            <div>
-              <div class="mk-row-main">Complex numbers</div>
-              <div class="mk-row-sub">2021 CP3 Q7 · 12 marks</div>
-            </div>
-          </div>
-          <div class="mk-row">
-            <div>
-              <div class="mk-row-main">Roots of polynomials</div>
-              <div class="mk-row-sub">2023 CP1 Q4 · scored 7/12</div>
-            </div>
-          </div>
+  {# ── Exam Mode — every published paper, prices read from the rows ─────── #}
+  <section class="lx-section" id="exam-mode">
+    <div class="lx-wrap">
+      <div class="lx-split-head reveal">
+        <div>
+          <p class="lx-eyebrow gold">EXAM MODE</p>
+          <h2 class="lx-h2 lx-h2-sm">Full TMUA and ESAT mocks, sat like the real thing.</h2>
         </div>
-
-        <div class="lp-section-head reveal" style="order:1;">
-          <p class="lp-kicker">Prescription</p>
-          <h2 class="lp-h2">Then it tells you which three questions to do next.</h2>
-          <p class="lp-p">
-            Not a revision plan you will abandon by Wednesday. Three specific
-            questions, picked from the topics costing you the most marks, each
-            with the reason it was chosen. Do them, log them, and the list
-            changes.
-          </p>
-        </div>
+        <p class="lx-p lx-aside">Original papers to the {{ exam_spec_version }} spec. A clock that won't pause, flag-for-review, a navigator — then worked solutions and a 1–9 estimate.</p>
       </div>
-    </div>
-  </section>
-
-  {# ── Prediction ───────────────────────────────────────────────────────── #}
-  <section class="lp-section">
-    <div class="lp-wrap">
-      <div class="lp-section-head reveal">
-        <p class="lp-kicker">Prediction</p>
-        <h2 class="lp-h2">And how many marks stand between you and the next grade.</h2>
-        <p class="lp-p">
-          Every prediction is built from real grade boundaries and weighted
-          toward your recent papers, with its confidence stated plainly. A grade
-          never appears on its own — always with the marks that would move it,
-          because a prediction you cannot act on is just anxiety.
-        </p>
-      </div>
-
-      <div class="lp-panel reveal" style="margin-top:26px;">
-        <div class="mk-statrow">
-          <div class="mk-stat">
-            <div class="mk-stat-label">Predicted</div>
-            <div class="mk-stat-value" style="color:var(--accent-2);">A*</div>
-            <div class="mk-stat-sub">High confidence · 24 papers</div>
-          </div>
-          <div class="mk-stat">
-            <div class="mk-stat-label">Marks to next</div>
-            <div class="mk-stat-value">4</div>
-            <div class="mk-stat-sub">to hold an A*</div>
-          </div>
-          <div class="mk-stat">
-            <div class="mk-stat-label">Boundary used</div>
-            <div class="mk-stat-value">63</div>
-            <div class="mk-stat-sub">Edexcel CP1, 2023</div>
-          </div>
-          <div class="mk-stat">
-            <div class="mk-stat-label">Trend</div>
-            <div class="mk-stat-value">↑1</div>
-            <div class="mk-stat-sub">grade, 4 weeks</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  {# ── Exam Mode ────────────────────────────────────────────────────────── #}
-  {#
-     Above pricing deliberately: a visitor should know what the paid thing is
-     before they are shown what it costs. Prices and paper counts come from the
-     route, never typed here — the same rule the plan cards follow.
-  #}
-  <section class="lp-section lp-exam" id="exam-mode">
-    <div class="lp-wrap">
-      <div class="lp-section-head reveal">
-        <p class="lp-kicker">Exam Mode</p>
-        <h2 class="lp-h2">Full TMUA and ESAT mocks,<br>sat like the real thing.</h2>
-        <p class="lp-p">
-          Original papers written to the {{ exam_spec_version }} specification,
-          in a timed test player built to match the screen you will face at the
-          test centre. One question at a time, a clock that does not pause, flag
-          for review, and a navigator — then a marked paper with a worked
-          solution for every question.
-        </p>
-      </div>
-
-      <div class="lp-exam-grid reveal">
+      <div class="lx-papers reveal">
         {% for p in exam_papers %}
-        <div class="lp-exam-card">
-          {# The series is load-bearing here, not decoration: Mock A and Mock B
-             share a family, a module and a title, so without it the grid reads
-             as five cards accidentally printed twice. #}
-          <div class="lp-exam-test">{{ p.family }} · {{ p.module }}</div>
-          <h3 class="lp-exam-h">{{ p.title }}</h3>
-          <div class="lp-exam-meta">
-            {{ p.question_count }} questions · {{ p.duration_sec // 60 }} minutes
-            {%- if p.series %}<br>{{ p.series }}{% endif %}
-          </div>
-        </div>
+        {# The series is load-bearing: Mock A and Mock B share a family, a
+           module and a title, so without it the grid reads as a misprint. #}
+        <a class="lx-paper" href="{{ url_for('register') }}?next=/mocks">
+          <span class="lx-paper-k"><span>{{ p.family }}</span>{% if not p.price_pence %}<span class="free">FREE</span>{% endif %}</span>
+          <span class="lx-paper-t">{{ p.title }}</span>
+          <span class="lx-paper-s">{% if p.series %}{{ p.series }} · {% endif %}{{ p.question_count }} questions · {{ p.duration_sec // 60 }} min</span>
+        </a>
         {% endfor %}
       </div>
-
-      <div class="lp-exam-points reveal">
-        <div>
-          <h3>Marked the moment you finish</h3>
-          <p>
-            Every question with your answer against the key, a worked solution,
-            and — where you got it wrong — why the option you picked was the
-            wrong one.
-          </p>
-        </div>
-        <div>
-          <h3>A score on the 1–9 scale</h3>
-          <p>
-            With the marks between you and the next whole grade, and the marks
-            to a 7.0. An estimate, and labelled as one: UAT-UK equates each real
-            sitting against that year's candidates and publishes no raw-to-score
-            table.
-          </p>
-        </div>
-        <div>
-          <h3>Where the time went</h3>
-          <p>
-            Time on every question, the slow ones flagged against your own pace,
-            and a breakdown by topic and specification point.
-          </p>
-        </div>
-      </div>
-
-      <p class="lp-exam-price reveal">
-        {# Three states, all read from the rows rather than typed. Mock A is
-           free and Mock B is £1, so the page has to say both — quoting one
-           price for ten papers was how this line became wrong the moment the
-           lead magnet shipped. #}
+      <p class="lx-exam-price reveal">
+        {# Three states, all read from the rows rather than typed. #}
         {% if free_paper_count and paid_price %}
-        <strong>{{ free_paper_count }} papers free.</strong> The rest are
-        {{ paid_price }} each, with no subscription — buy the one you want.
-        Telos Pro includes every paper.
-        {% elif free_paper_count %}
-        <strong>Free</strong> — you only need an account.
-        {% elif paid_price %}
-        <strong>{{ paid_price }} a paper.</strong> No subscription — buy the one
-        you want. Telos Pro includes every paper.
-        {% else %}
-        Included with Telos Pro.
-        {% endif %}
+        <strong>{{ free_paper_count }} papers free.</strong> The rest are {{ paid_price }} each, with no subscription. Telos Pro includes every paper.
+        {% elif free_paper_count %}<strong>Free</strong> — you only need an account.
+        {% elif paid_price %}<strong>{{ paid_price }} a paper.</strong> No subscription. Telos Pro includes every paper.
+        {% else %}Included with Telos Pro.{% endif %}
       </p>
     </div>
   </section>
 
-  {# ── Pricing ──────────────────────────────────────────────────────────── #}
-  <section class="lp-section" id="pricing">
-    <div class="lp-wrap">
-      <div class="lp-section-head reveal">
-        <p class="lp-kicker">Pricing</p>
-        <h2 class="lp-h2">Free covers diagnosis. Pro adds prediction.</h2>
-        <p class="lp-p">
-          Tracking papers and finding your weak topics is free, permanently and
-          without a card. Pro is for when you want the grade and the plan.
-        </p>
-      </div>
-
+  {# ── Pricing — every figure from PRICING ──────────────────────────────── #}
+  <section class="lx-section" id="pricing">
+    <div class="lx-wrap">
+      <p class="lx-eyebrow gold reveal">PRICING</p>
+      <h2 class="lx-h2 lx-h2-sm reveal">Free covers diagnosis. <i>Pro adds prediction.</i></h2>
       {% set monthly = pricing["month"] %}
       {% set yearly  = pricing["year"] %}
-      <div class="lp-plans three reveal">
-
-        <div class="lp-plan">
-          <div class="lp-plan-name">Free</div>
-          <div class="lp-plan-price">£0</div>
-          <div class="lp-plan-period">forever</div>
-          <div class="lp-plan-sub">No card. Nothing expires.</div>
-          <div class="lp-plan-features">
-            {% for f in pricing_features.free %}
-            <div class="lp-feature">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
-              {{ f.label }}
-            </div>
-            {% endfor %}
-          </div>
-          <a class="btn btn-ghost" href="{{ url_for('register') }}">Start free</a>
+      {% set tick %}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>{% endset %}
+      <div class="lx-plans reveal">
+        <div class="lx-plan">
+          <p class="lx-plan-name">Free</p>
+          <p class="lx-plan-price">£0<span>forever</span></p>
+          <ul class="lx-feats">{% for f in pricing_features.free %}<li>{{ tick }}{{ f.label }}</li>{% endfor %}</ul>
+          <a class="lx-plan-btn" href="{{ url_for('register') }}">Start free</a>
         </div>
-
-        {# Monthly does not repeat the Pro list — it is the same product, and
-           nine identical ticks either side of the recommended plan buries the
-           one line that differs: the price. #}
-        <div class="lp-plan">
-          <div class="lp-plan-name">Pro Monthly</div>
-          <div class="lp-plan-price">{{ monthly.label }}</div>
-          <div class="lp-plan-period">{{ monthly.period }}</div>
-          <div class="lp-plan-sub">{{ monthly.sub }}</div>
-          <div class="lp-plan-features">
-            <div class="lp-feature">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
-              Everything in Telos Pro
-            </div>
-            <div class="lp-feature">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
-              Cancel any time
-            </div>
-            <p class="lp-plan-note">
-              £{{ monthly.amount_pence * 12 // 100 }}.{{ '%02d' % (monthly.amount_pence * 12 % 100) }}
-              a year at this rate.
-            </p>
-          </div>
-          {# Opens the comparison below rather than going straight to sign-up:
-             at this price the yearly plan is better for almost everyone, and
-             saying so once is worth more than a quiet default. #}
-          <button type="button" class="btn btn-ghost" id="lp-monthly-cta">
-            Start {{ trial_days }}-day free trial
-          </button>
-          <p class="lp-plan-note">
-            Then {{ monthly.label }} a month automatically. Card required.
-            Cancel before day {{ trial_days }} and you are not charged.
-          </p>
+        <div class="lx-plan lx-plan-pro">
+          <p class="lx-plan-name">Pro · Yearly <span class="lx-flag">BEST VALUE</span></p>
+          <p class="lx-plan-price">{{ yearly.label }}<span>{{ yearly.period }}</span></p>
+          <ul class="lx-feats">{% for f in pricing_features.pro %}<li>{{ tick }}{{ f.label }}{% if f.coming_soon %} <em>soon</em>{% endif %}</li>{% endfor %}</ul>
+          <a class="lx-btn-gold lx-plan-btn" href="{{ url_for('register') }}?plan=year">Start {{ trial_days }}-day free trial</a>
+          <p class="lx-plan-note">{{ yearly.sub }} Then {{ yearly.label }} a year automatically. Card required; cancel before day {{ trial_days }} and you are not charged.</p>
         </div>
-
-        <div class="lp-plan pro">
-          <div class="lp-plan-name">
-            Pro Yearly
-            <span class="lp-plan-flag">Best value</span>
-          </div>
-          {# Price, period and saving all read from PRICING. #}
-          <div class="lp-plan-price">{{ yearly.label }}</div>
-          <div class="lp-plan-period">{{ yearly.period }}</div>
-          <div class="lp-plan-sub">{{ yearly.sub }}</div>
-          <div class="lp-plan-features">
-            {% for f in pricing_features.pro %}
-            <div class="lp-feature{{ ' soon' if f.coming_soon }}">
-              {% if f.coming_soon %}
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              {% else %}
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
-              {% endif %}
-              {{ f.label }}
-              {% if f.coming_soon %}<span class="lp-soon-tag">soon</span>{% endif %}
-            </div>
-            {% endfor %}
-          </div>
-          <a class="btn btn-primary" href="{{ url_for('register') }}?plan=year">
-            Start {{ trial_days }}-day free trial
-          </a>
-          <p class="lp-plan-note">
-            Then {{ yearly.label }} a year automatically. Card required.
-            Cancel before day {{ trial_days }} and you are not charged.
-          </p>
+        <div class="lx-plan">
+          <p class="lx-plan-name">Pro · Monthly</p>
+          <p class="lx-plan-price">{{ monthly.label }}<span>{{ monthly.period }}</span></p>
+          <ul class="lx-feats"><li>{{ tick }}Everything in Pro</li><li>{{ tick }}Cancel any time</li></ul>
+          {# Opens the yearly comparison rather than going straight to sign-up:
+             at this price yearly is better for almost everyone, and saying so
+             once is worth more than a quiet default. #}
+          <button type="button" class="lx-plan-btn" id="lp-monthly-cta">Start {{ trial_days }}-day free trial</button>
+          <p class="lx-plan-note">Then {{ monthly.label }} a month automatically — £{{ monthly.amount_pence * 12 // 100 }}.{{ '%02d' % (monthly.amount_pence * 12 % 100) }} a year at this rate.</p>
         </div>
       </div>
-
-      {# The monthly second thought. Hidden until asked for, so it reads as an
-         answer to a decision the student has just made rather than as a popup
-         thrown at them. Both routes out are real: nothing here traps anyone on
-         the yearly plan. #}
-      <div class="lp-upsell" id="lp-upsell" hidden>
+      <div class="lp-upsell lx-upsell" id="lp-upsell" hidden>
         <p class="lp-upsell-q">Are you sure?</p>
-        <p class="lp-upsell-p">
-          Yearly is <strong>{{ yearly.label }}</strong> — {{ yearly.sub }}
-          Same features, same cancel-any-time, one payment.
-        </p>
+        <p class="lp-upsell-p">Yearly is <strong>{{ yearly.label }}</strong> — {{ yearly.sub }} Same features, same cancel-any-time, one payment.</p>
         <div class="lp-upsell-actions">
-          <a class="btn btn-primary" href="{{ url_for('register') }}?plan=year">Switch to yearly</a>
-          <a class="btn btn-ghost" href="{{ url_for('register') }}?plan=month">Continue monthly</a>
+          <a class="lx-btn-gold lx-btn-sm" href="{{ url_for('register') }}?plan=year">Switch to yearly</a>
+          <a class="lx-btn-line lx-btn-sm" href="{{ url_for('register') }}?plan=month">Continue monthly</a>
         </div>
       </div>
     </div>
   </section>
 
-  {# ── Close ────────────────────────────────────────────────────────────── #}
-  {# ── Tutoring ─────────────────────────────────────────────────────────
-     A separate offer from the product, and framed as one. Telos is the tool;
-     this is a person. Kept below the pricing so it reads as "and if you want
-     more help" rather than as an upsell competing with Pro. #}
-  <section class="lp-section lp-tutor" id="tutoring">
-    <div class="lp-wrap">
-      <div class="lp-section-head reveal">
-        <p class="lp-kicker">Tutoring</p>
-        <h2 class="lp-h2">When the software isn't enough.</h2>
-        <p class="lp-p">
-          Telos will tell you which topics are costing you marks. Sometimes what
-          you need next is someone to sit down and teach the topic properly, to
-          read the thing you have written twenty times and can no longer see, or
-          to turn a page of weak topics into a plan for the next fortnight.
-        </p>
-      </div>
-
-      <div class="lp-tutor-grid reveal">
-        <div class="lp-tutor-card">
-          <h3 class="lp-tutor-h">One-to-one tutoring</h3>
-          <p class="lp-tutor-p">
-            Mathematics, Further Mathematics and Physics, at A-Level and AS.
-            Sessions built around your own logged papers — the weak topics are
-            already on the board before we start.
-          </p>
-          <ul class="lp-tutor-list">
-            <li>Mathematics</li>
-            <li>Further Mathematics</li>
-            <li>Physics</li>
-          </ul>
-        </div>
-
-        <div class="lp-tutor-card">
-          <h3 class="lp-tutor-h">Personal statement review</h3>
-          <p class="lp-tutor-p">
-            A line-by-line read of your UCAS statement: what an admissions tutor
-            will actually take from it, what is doing no work, and what your
-            subject choice needs you to have said and you have not.
-          </p>
-        </div>
-
-        <div class="lp-tutor-card">
-          <h3 class="lp-tutor-h">Revision mentoring</h3>
-          <p class="lp-tutor-p">
-            Your full analytics, read with you: what the heatmap is actually
-            saying once you look past the red, which topics are worth the next
-            fortnight, and a plan built around the papers you have already sat.
-          </p>
-          <ul class="lp-tutor-list">
-            <li>Full analytics review</li>
-            <li>A plan for the next fortnight</li>
-            <li>Regular check-ins</li>
-          </ul>
-        </div>
-
-        {# The draft is written out here rather than assembled in JavaScript so
-           that it works with the link disabled, copies correctly, and can be
-           read in the page source. `urlencode` handles the newlines and the
-           brackets; writing the body flush-left matters, because anything
-           indented inside a {% raw %}{% set %}{% endraw %} block is indentation in the email. #}
+  {# ── Tutoring — a person, not the product. The draft is flush-left because
+     anything indented inside the set block is indentation in the email. ── #}
 {% set tutor_body %}Hi,
 
 I am reaching out for (one-to-one tutoring / personal statement review / revision mentoring / other) — delete whichever do not apply.
@@ -649,74 +323,45 @@ Where I am up to:
 
 Thanks,
 {% endset %}
-        <div class="lp-tutor-card lp-tutor-cta-card">
-          <h3 class="lp-tutor-h">Send an email</h3>
-          <p class="lp-tutor-p">
-            Tell me what you are after and roughly where you are up to. A first
-            conversation is twenty minutes, no charge and no obligation.
-          </p>
-          <a class="btn btn-primary"
-             href="mailto:{{ tutoring_email }}?subject={{ 'Telos — tutoring enquiry'|urlencode }}&amp;body={{ tutor_body|urlencode }}">
-            Send an email
-          </a>
-          <p class="lp-tutor-note">
-            Opens your email app with a draft ready — pick the one you want from
-            the brackets and send it. Or write to
-            <a href="mailto:{{ tutoring_email }}">{{ tutoring_email }}</a>
-            yourself.
-          </p>
+  <section class="lx-section lx-section-tight" id="tutoring">
+    <div class="lx-wrap">
+      <div class="lx-tutor reveal">
+        <div>
+          <h2 class="lx-h3">When the software isn't enough.</h2>
+          <p class="lx-p">One-to-one tutoring in Maths, Further Maths and Physics, built around the papers you've logged. Personal statement reviews. Revision mentoring.</p>
+        </div>
+        <div>
+          <a class="lx-btn-line lx-btn-sm" href="mailto:{{ tutoring_email }}?subject={{ 'Telos — tutoring enquiry'|urlencode }}&amp;body={{ tutor_body|urlencode }}">Email to book</a>
+          <p class="lx-note">The first 20-minute conversation is free. Or write to <a href="mailto:{{ tutoring_email }}">{{ tutoring_email }}</a>.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="lp-close">
-    <div class="lp-wrap">
-      <h2 class="lp-title reveal" style="font-size:clamp(2.1rem,5.4vw,3.6rem);">
-        Start with one paper.
-      </h2>
-      <p class="lp-lede reveal">
-        Log a paper you have already done. The heatmap is useful from the first
-        one, and honest from the third.
-      </p>
-      <div class="lp-cta reveal">
-        <a class="btn btn-primary btn-lg" href="{{ url_for('register') }}">Create your account</a>
-      </div>
+  <section class="lx-close">
+    <div class="lx-wrap">
+      <h2 class="lx-close-h reveal">Start with <i>one paper.</i></h2>
+      <p class="lx-p reveal">Log it tonight. Know what to fix by tomorrow.</p>
+      <div class="reveal"><a class="lx-btn-gold" href="{{ url_for('register') }}">Create your account</a></div>
     </div>
   </section>
 
 </main>
 
-<footer class="lp-wrap">
-  <div class="lp-footer">
-    <a class="lp-logo" href="{{ url_for('dashboard') }}">
-      {{ icons.logo(20) }}
-      <span class="lp-logo-name" style="font-size:0.95rem;">Tel<span>os</span></span>
-    </a>
-    <nav class="lp-footer-links" aria-label="Footer">
+<footer class="lx-footer">
+  <div class="lx-wrap lx-footer-in">
+    <a class="lx-logo lx-logo-sm" href="{{ url_for('dashboard') }}"><span>Tel<i>os</i></span></a>
+    <nav class="lx-footer-links" aria-label="Footer">
       <a href="{{ url_for('login') }}">Log in</a>
       <a href="{{ url_for('register') }}">Sign up</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#tutoring">Tutoring</a>
       <a href="{{ url_for('terms') }}">Terms</a>
       <a href="{{ url_for('privacy') }}">Privacy</a>
       <a href="mailto:{{ tutoring_email }}?subject=Telos">Contact</a>
+      <a href="https://www.tiktok.com/{{ tiktok_handle }}" target="_blank" rel="noopener">TikTok</a>
     </nav>
-    <p class="lp-footer-contact">
-      Questions, or something not working?
-      <a href="mailto:{{ tutoring_email }}?subject=Telos">{{ tutoring_email }}</a>
-      · TikTok <a href="https://www.tiktok.com/{{ tiktok_handle }}"
-                  target="_blank" rel="noopener">{{ tiktok_handle }}</a>
-    </p>
-    <p class="lp-footer-note">
-      {# This used to read "Telos does not host or distribute exam-board
-         papers", which stopped being true the day the ENGAA and NSAA papers
-         went on the volume. A claim on a public page has to keep up with what
-         the product actually does. #}
-      Telos is not affiliated with any awarding organisation. Admissions-test
-      papers are reproduced from their publishers' own free releases. Predicted
-      grades are estimates from your own logged marks, not results.
-    </p>
+    {# Has to keep up with what the product does: admissions papers ARE on the
+       volume now, so "does not host papers" would be false. #}
+    <p class="lx-footer-note">Telos is not affiliated with any awarding organisation. Admissions-test papers are reproduced from their publishers' own free releases. Predicted grades are estimates from your own logged marks, not results.</p>
   </div>
 </footer>
 
@@ -742,7 +387,7 @@ Thanks,
 
   (function () {
     var root = document.documentElement;
-    var targets = [].slice.call(document.querySelectorAll('.reveal, .lp-device'));
+    var targets = [].slice.call(document.querySelectorAll('.reveal'));
     if (!targets.length) return;
 
     // Nothing hides until this class is set, and it is only set once we are
@@ -838,7 +483,7 @@ Thanks,
       // Check every element that has been told to reveal, not just the first
       // one — sampling a single element passes as soon as that one happens to
       // work, which is exactly how this failed to fire during development.
-      var told = document.querySelectorAll('.reveal.in, .lp-device.in');
+      var told = document.querySelectorAll('.reveal.in');
       for (var i = 0; i < told.length; i++) {
         if (parseFloat(window.getComputedStyle(told[i]).opacity) < 0.5) {
           root.classList.remove('lp-reveal-ready');
