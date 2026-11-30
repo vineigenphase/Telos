@@ -14,6 +14,35 @@ with the code or with this file, trust those and fix the archive.
 Update this file whenever a phase ships. It is the one thing that survives a
 wiped machine, because it lives in the GitHub repo.
 
+### Latest session — 2026-11-30, everything merged and live
+
+- **Telos 2.0 redesign, all six steps** (tokens, nav, Today, landing,
+  Interview home, sweep) — rows in Phase status. Only the owner's phone check
+  remains.
+- **Telos Interview is on sale.** Live Stripe product `prod_ViviVHtgycBN5q`
+  with one-off prices £9.99 / £29 / £59, Railway `STRIPE_PRICE_INTERVIEW_*`
+  set, `check_stripe.py` READY, week + season checkouts verified to reach
+  Stripe Checkout. The £59 pass stays off sale until `INTERVIEW_BOOKING_URL`.
+  **No real card has bought a pass yet.** `FOUNDER` code: owner chose none.
+- **Stale Stripe customers fixed:** 3 users (incl. the owner) had pre-go-live
+  test-mode customer ids, so every checkout failed for them. One helper,
+  `stripe_customer_for()` in app.py, now checks and replaces them for Pro,
+  mock sets, Exam Mode and Interview.
+- **Subject picker search** (onboarding + Subjects), type-to-filter.
+- **Logo → landing:** `/home` renders the landing page signed in or not; the
+  logo links there from the app and Interview; signed-in visitors get "Open
+  Telos" instead of Log in / Start free. Canonical stays `/`.
+- **Performance:** `/favicon.ico` route; Google Fonts load non-blocking in all
+  eight layouts; the landing page inlines generated critical CSS
+  (`scripts/build_critical_css.py`) and loads telos.css/landing.css async.
+- **Interview season banner** at the top of the landing page, counting down
+  to the real season end (`INTERVIEW_SEASON_END`), gone after it.
+- **Lighthouse, production landing** (after all of the above): accessibility
+  100, best practices 100, SEO 100; performance desktop 93, mobile 53-63.
+  Mobile first paint went 4.8s → 1.6-2.6s, but style/layout work (blurred
+  sticky nav, animated paper card, scroll-reveal measuring) now lands after
+  paint as ~0.8-1.2s total blocking time. The owner chose not to chase it.
+
 ---
 
 ## What Telos is
@@ -41,7 +70,7 @@ Pro tier = prediction and prescription.
 | Email | Resend, sending as `noreply@telosapp.co.uk`, DKIM/SPF/MX verified |
 | Exam Mode | 8 tables (`exam_papers`, `exam_questions`, `exam_attempts`, `exam_responses`, `exam_purchases`, `exam_scale_anchors`, `exam_spec_refs`), migrations 041-043. Five Mock A papers published, 121 questions, £1 each |
 | Admissions papers | All 34 official PDFs on the volume at `STORAGE_DIR/admissions` — 16 ENGAA/NSAA (one per sitting) and 18 TMUA (one per paper) — uploaded through `/admin/admissions/papers`, **never committed**. `scripts/admissions/answer_keys.json` (tracked, 25 keys) is what marks them. Free to every signed-in student |
-| Payments | Stripe, **live mode** since 2026-08-28. Full lifecycle verified with a real card — charge, webhook, Pro granted, cancel, access removed. 7-day free trial, card up front. Re-checked 2026-09-16 with `scripts/check_stripe.py`: `READY`, both prices on `prod_V9MGf8ekk9ZPDp`, webhook enabled with all 7 events, portal configured |
+| Payments | Stripe, **live mode** since 2026-08-28. Full lifecycle verified with a real card — charge, webhook, Pro granted, cancel, access removed. 7-day free trial, card up front. Re-checked 2026-09-16 with `scripts/check_stripe.py`: `READY`, both prices on `prod_V9MGf8ekk9ZPDp`, webhook enabled with all 7 events, portal configured. **Telos Interview** product `prod_ViviVHtgycBN5q` (2026-11-30): one-off GBP prices week £9.99, season £29, live £59, created from `interview.PASSES`; `check_stripe.py` READY again. Account: charges + payouts enabled, card payments active |
 | Git auth | Repo-scoped PAT in Windows Credential Manager, so `git push` just works |
 
 ### Environment variables (values live in Railway, never in git)
@@ -117,6 +146,12 @@ Order (from the addendum): `0 → 0.4 → 0.6 → 1 → 2 → 3 → 2.5 → 5 �
 | 15 | Redesign step 4 — landing to the `Main` artboard (`lx-` classes; `lp-hero` kept for the test) | `64ff128` | **live** 2026-11-30 |
 | 15 | Redesign step 5 — Interview home "Think out loud." (`iv2-` classes scoped to `.page-home`); £59 pass hidden until `INTERVIEW_BOOKING_URL` | `dfb9245` | **live** 2026-11-30 |
 | 15 | Redesign step 6 — sweep: marked rows (gold drawn tick = full marks, rust Caveat score = partial) on paper entry, the entry flow's dots, exam results and admissions review — `markHTML()` in telos.js and `icons.tick()` are the shared source; matrix cells lose their tinted fills; heatmap + `GRADE_COLOURS` + `pctToGrade` on the 2.0 palette; auth card from 640; 75 dead `lp-` rules removed; bank `.q-row` scoped (it was overriding the entry form's grid) | `36e4aca` | **live** 2026-11-30 |
+| 15 | Subject picker search — type-to-filter on onboarding and Subjects; ticked options stay ticked when hidden | `e28024c` | **live** 2026-11-30 |
+| 15 | Stripe: `stripe_customer_for()` replaces stale test-mode customer ids at every checkout | `18955bc` | **live** 2026-11-30 |
+| 15 | Logo → landing: `/home` route (landing for everyone), logo links from app + Interview, "Open Telos" when signed in | `283cfd1` | **live** 2026-11-30 |
+| 15 | `/favicon.ico`; Google Fonts non-blocking (preload + media swap) in all eight layouts | `7a69d3b` | **live** 2026-11-30 |
+| 15 | Landing critical CSS: generated inline `<style>` for the first screen, full stylesheets async; `test_landing` fails if it is stale | `ff85479` | **live** 2026-11-30 |
+| 15 | Interview season banner at the top of the landing page; countdown to `INTERVIEW_SEASON_END`, hidden after; link tagged `?r=landing_banner` | `2251d11` | **live** 2026-11-30 |
 | 7, 10 | Percentile, boundary simulator | — | W4 of the launch; the National Mock is the first cohort |
 | 8 | Weekly parent report | — | **cut** (2026-08-25) |
 
@@ -285,27 +320,31 @@ paper. It runs on school timescales, so it is aimed at the January sitting
 
 ## Open items
 
-**Telos Interview launch — the owner, in this order** (merged and live
-since 2026-10-27; `ANTHROPIC_API_KEY` is set; full brief in
-`Documents\Interviewed\TELOS_INTERVIEW_PLAN.md`):
+**Telos Interview launch** (live since 2026-10-27; on sale since 2026-11-30):
 
-1. Anthropic Console: an API key for Telos, with a monthly spend limit
-   (start at $40).
-**2026-11-30: steps 2-3 done** except `FOUNDER` and `INTERVIEW_BOOKING_URL` — product `prod_ViviVHtgycBN5q`, prices set in Railway, `check_stripe.py` READY, week + season checkouts verified to reach Stripe. Stale test-mode customer ids are now replaced at checkout (`stripe_customer_for()` in app.py).
+1. ~~Anthropic API key with a spend limit~~ — key set; confirm the monthly
+   limit in the Anthropic Console.
+2. ~~Stripe product + three one-off prices~~ — **done** 2026-11-30
+   (`prod_ViviVHtgycBN5q`). `FOUNDER` promo code: **owner chose none**. Note a
+   100%-off code would grant nothing (see Gotchas).
+3. ~~Railway `STRIPE_PRICE_INTERVIEW_WEEK/_SEASON/_LIVE`~~ — **done**, and
+   `check_stripe.py` READY. `INTERVIEW_BOOKING_URL` still unset, so the £59
+   pass is hidden everywhere — set it to sell the live mock.
+4. ~~Migration 051~~ — done 2026-10-26.
+5. ~~Merge to main~~ — done. **Still open:** one real interview on a phone,
+   including the microphone (only tested in desktop Chrome).
+6. **Open — the one untested payment step:** from a second account, buy the
+   7-day pass with a real card, confirm Interview unlocks, refund in Stripe,
+   revoke on `/interview/admin`. Everything up to the card is verified, and
+   the same webhook + verify-then-grant pattern has processed 6 real one-off
+   and subscription payments, but no Interview pass has been bought yet.
+7. **Content:** 40 problems (10 per subject). The owner is writing more.
 
-2. Stripe, live mode: product "Telos Interview" with three one-off prices,
-   £9.99, £29 and £59, and the promo code `FOUNDER`.
-3. Railway variables: `ANTHROPIC_API_KEY`, `STRIPE_PRICE_INTERVIEW_WEEK`,
-   `_SEASON`, `_LIVE`, `INTERVIEW_BOOKING_URL`. Then run
-   `scripts/check_stripe.py`, which now checks the three Interview prices
-   against `interview.PASSES`. Until the week and season prices are set the
-   passes page says "Payments open soon" rather than offering a checkout.
-4. Migration 051 — **already done** 2026-10-26.
-5. Merge `interview` to `main` (auto-deploys; the Procfile change to
-   threaded gunicorn ships with it). Do one real interview on a phone,
-   including the microphone, which has only been tested in desktop Chrome.
-6. From a second account, buy one pass with a real card, refund it in
-   Stripe, and revoke it on `/interview/admin`.
+**Telos 2.0 redesign — "done means":** all suites pass ✓; landing / Today /
+Interview home built to the artboards ✓; Lighthouse accessibility ≥ 95 on
+landing ✓ (100); TELOS_STATE updated ✓. **Open: the owner's phone check**
+(close and reopen the installed app first so the service worker drops the
+old CSS).
 
 **Needs a human (I can't do these):**
 
@@ -630,6 +669,9 @@ railway run .venv\Scripts\python.exe migrations\run_migrations.py
 
 # What boundary data is missing, per qualification, for 2019 and 2022-2025
 railway run .venv\Scripts\python.exe scripts\boundaries\audit.py
+
+# After editing telos.css or landing.css: regenerate the landing page's inline critical CSS
+railway run .venv\Scripts\python.exe scripts\build_critical_css.py
 
 # Does Stripe agree with the pricing page? Read-only; non-zero if not
 railway run .venv\Scripts\python.exe scripts\check_stripe.py

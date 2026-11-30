@@ -43,7 +43,13 @@ curl.exe -sS -o NUL -w "%{http_code}" https://telosapp.co.uk/login         # exp
 
 ---
 
-## Current workstream: Telos 2.0 redesign — "the marked script"
+## Telos 2.0 redesign — "the marked script" (complete, live 2026-11-30)
+
+All six steps below are merged and live; only the owner's phone check remains
+(see `TELOS_STATE.md`). Keep this section as the design reference for any new
+screen. After editing `telos.css` or `landing.css`, run
+`scripts/build_critical_css.py` — the landing page inlines a generated copy of
+its first-screen rules and `test_landing` fails until it is rebuilt.
 
 **Design source of truth is in the repo: `design/telos-2/`** (read `design/telos-2/README.md`).
 - `screens/*.png`: rendered targets. **Look at these before building each screen.**
