@@ -38,14 +38,15 @@
     {% for item in nav_visible %}
       {% if item.section != ns.section %}
         {% set ns.section = item.section %}
-        <div class="nav-section"{% if not loop.first %} style="margin-top:8px;"{% endif %}>{{ item.section }}</div>
+        {% if item.section %}<div class="nav-section">{{ item.section }}</div>{% endif %}
       {% endif %}
       <a class="nav-link {% if request.endpoint in item.match %}active{% endif %}"
-         href="{{ url_for(item.endpoint) }}">
+         href="{{ url_for(item.endpoint) }}"{% if request.endpoint in item.match %} aria-current="page"{% endif %}>
         {{ icons.icon(item.icon) }}
         {{ item.label }}
+        {% if item.badge == 'due' and nav_due %}<span class="nav-badge" aria-label="{{ nav_due }} due">{{ nav_due }}</span>{% endif %}
         {% if item.endpoint == 'pro_zone' and not is_pro_user %}
-        <span style="margin-left:auto;font-size:0.72rem;" aria-label="Pro only">🔒</span>
+        <span class="nav-lock" aria-label="Pro only">{{ icons.icon('lock') }}</span>
         {% endif %}
       </a>
     {% endfor %}
@@ -72,13 +73,18 @@
 
 <!-- ── Main ── -->
 <div class="main">
-  {# Phones only. The sidebar — and the switcher in it — is hidden below 640px,
-     which left the More sheet as the only way across to Interview. Same
-     component as the sidebar's, so the two cannot disagree. #}
-  <nav class="product-switch product-switch-mobile" aria-label="Telos products">
-    <a href="{{ url_for('dashboard') }}" aria-current="page">Papers</a>
-    <a href="{{ url_for('interview.home') }}">Interview</a>
-  </nav>
+  {# Phones only: the sidebar is hidden below 640px, so this bar carries the
+     wordmark, the Papers/Interview switcher (the only door to Interview) and
+     the menu that holds everything outside the four tabs. #}
+  <header class="mobile-top">
+    <a class="mobile-wordmark" href="{{ url_for('dashboard') }}">Tel<i>os</i></a>
+    <nav class="product-switch" aria-label="Telos products">
+      <a href="{{ url_for('dashboard') }}" aria-current="page">Papers</a>
+      <a href="{{ url_for('interview.home') }}">Interview</a>
+    </nav>
+    <button class="mobile-menu" type="button" id="more-tab" aria-label="Menu"
+            aria-expanded="false" aria-controls="more-sheet">{{ icons.icon('menu') }}</button>
+  </header>
   <div class="flash-container" style="margin-top:14px;">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for cat, msg in messages %}
@@ -124,17 +130,21 @@
 <!-- ── Bottom tab bar (<640px) ── -->
 <nav class="tabbar" aria-label="Primary">
   {% for item in nav_visible if item.primary %}
+  {% if loop.index == 3 %}
+  {# The one gold control in the bar: logging a paper is the action every
+     other screen depends on. #}
+  <a class="tab tab-mark" href="{{ url_for('add_paper') }}" aria-label="Mark a paper">
+    <span class="tab-mark-disc">{{ icons.icon('plus') }}</span>
+  </a>
+  {% endif %}
   <a class="tab {% if request.endpoint in item.match %}active{% endif %}"
      href="{{ url_for(item.endpoint) }}"
      {% if request.endpoint in item.match %}aria-current="page"{% endif %}>
     {{ icons.icon(item.icon) }}
     <span>{{ item.short }}</span>
+    {% if item.badge == 'due' and nav_due %}<span class="tab-badge" aria-label="{{ nav_due }} due">{{ nav_due }}</span>{% endif %}
   </a>
   {% endfor %}
-  <button class="tab" type="button" id="more-tab" aria-expanded="false" aria-controls="more-sheet">
-    {{ icons.icon('more') }}
-    <span>More</span>
-  </button>
 </nav>
 
 <!-- ── PWA install banner (Android beforeinstallprompt + iOS how-to) ── -->
@@ -163,7 +173,7 @@
 </div>
 
 <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
-<div class="sheet" id="more-sheet" role="dialog" aria-modal="true" aria-label="More" hidden>
+<div class="sheet" id="more-sheet" role="dialog" aria-modal="true" aria-label="Menu" hidden>
   <div class="sheet-handle"></div>
   {% set ns2 = namespace(section=None) %}
   {% for item in nav_visible if not item.primary %}
@@ -176,7 +186,7 @@
       {{ icons.icon(item.icon) }}
       {{ item.label }}
       {% if item.endpoint == 'pro_zone' and not is_pro_user %}
-      <span style="margin-left:auto;font-size:0.72rem;" aria-label="Pro only">🔒</span>
+      <span class="nav-lock" aria-label="Pro only">{{ icons.icon('lock') }}</span>
       {% endif %}
     </a>
   {% endfor %}

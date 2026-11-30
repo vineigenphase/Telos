@@ -191,62 +191,47 @@ PRICING_FEATURES = {
 # ── Navigation ───────────────────────────────────────────────────────────────
 # One structure drives BOTH layouts — the phone's bottom tab bar (primary
 # items) and the sidebar (everything) — so the two can't drift apart.
-#   primary : shows in the mobile tab bar. Exactly 4, because the 5th slot is
-#             the "More" sheet holding the rest.
+#   primary : shows in the mobile tab bar. Exactly 4: the bar has five slots
+#             and the middle one is the gold "Mark a paper" button.
+#   section : None for the four primary items, which sit under the switcher
+#             with no heading; otherwise the sidebar heading.
 #   match   : endpoints that light this item up as active.
-# Order matters twice over: the sidebar emits a section heading whenever the
-# section changes, so items must stay contiguous by section, and `primary`
-# picks the four phone tabs (the fifth is "More"). Grouping follows the UI
-# brief — Learn / Analyse / Exam / Account.
+# Order matters twice over: the sidebar emits a heading whenever the section
+# changes, so items must stay contiguous by section, and `primary` picks the
+# four phone tabs. Telos 2.0 (2026-11-30): five groups became four tabs plus
+# "Exam mode". Telos Interview is not an item at all — the Papers/Interview
+# switcher is the door, on every width. Everything not primary lives in the
+# phone's menu sheet, opened from the top bar.
 NAV_ITEMS = [
-    # ── Learn ──
-    {"endpoint": "dashboard",     "label": "Dashboard",      "short": "Today",
-     "icon": "grid",     "primary": True,  "section": "Learn",
+    {"endpoint": "dashboard",     "label": "Today",          "short": "Today",
+     "icon": "today",    "primary": True,  "section": None,
      "match": ("dashboard",)},
     {"endpoint": "papers",        "label": "Papers",         "short": "Papers",
-     "icon": "book",     "primary": True,  "section": "Learn",
+     "icon": "grid",     "primary": True,  "section": None,
      "match": ("papers", "add_paper", "edit_paper", "enter_marks")},
-    {"endpoint": "bank",          "label": "Question Bank",  "short": "Bank",
-     "icon": "database", "primary": False, "section": "Learn",
-     "match": ("bank", "upload_file", "tag_upload")},
-    {"endpoint": "revise",        "label": "Revise",         "short": "Revise",
-     "icon": "repeat",   "primary": True,  "section": "Learn",
+    {"endpoint": "heatmap",       "label": "Insights",       "short": "Insights",
+     "icon": "insights", "primary": True,  "section": None,
+     "match": ("heatmap", "stats")},
+    {"endpoint": "revise",        "label": "Practice",       "short": "Practice",
+     "icon": "practice", "primary": True,  "section": None, "badge": "due",
      "match": ("revise",)},
-    # ── Analyse ──
-    {"endpoint": "heatmap",       "label": "Heatmap",        "short": "Heatmap",
-     "icon": "cells",    "primary": True,  "section": "Analyse",
-     "match": ("heatmap",)},
-    {"endpoint": "stats",         "label": "Stats",          "short": "Stats",
-     "icon": "bars",     "primary": False, "section": "Analyse",
-     "match": ("stats",)},
-    {"endpoint": "boundaries",    "label": "Boundaries",     "short": "Bounds",
-     "icon": "pulse",    "primary": False, "section": "Analyse", "admin": True,
-     "match": ("boundaries",)},
-    # ── Interview ──
-    # A sibling product with its own layout, so this is a door rather than a
-    # tab: the item leaves the sidebar behind. Not primary on phones; the four
-    # tabs there stay as they are.
-    {"endpoint": "interview.home", "label": "Telos Interview", "short": "Interview",
-     "icon": "mic",      "primary": False, "section": "Interview",
-     "match": ("interview.home",)},
-    # ── Admissions ──
-    # Its own section rather than an entry under Exam. An admissions test is a
-    # different thing from an A-level paper: no grade, scored per module, and
-    # sat under a clock. Filing it with the A-level tools would bury it.
-    {"endpoint": "exam.tracking", "label": "Admissions",     "short": "Tests",
-     "icon": "atom",     "primary": False, "section": "Admissions",
-     "match": ("exam.tracking", "exam.test_papers", "exam.log_paper",
-               "exam.tag_admissions_topics")},
-    {"endpoint": "exam.index",    "label": "Exam Mode",      "short": "Exam",
-     "icon": "clock",    "primary": False, "section": "Admissions",
+    # ── Exam mode ──
+    {"endpoint": "exam.index",    "label": "TMUA & ESAT mocks", "short": "Exam",
+     "icon": "clock",    "primary": False, "section": "Exam mode",
      "match": ("exam.index", "exam.start", "exam.player", "exam.results",
                "exam.buy", "exam.buy_success")},
-    # ── Exam ──
-    {"endpoint": "mocks",         "label": "Mock Papers",    "short": "Mocks",
-     "icon": "file",     "primary": False, "section": "Exam",
+    {"endpoint": "exam.tracking", "label": "Admissions papers", "short": "Tests",
+     "icon": "atom",     "primary": False, "section": "Exam mode",
+     "match": ("exam.tracking", "exam.test_papers", "exam.log_paper",
+               "exam.tag_admissions_topics")},
+    {"endpoint": "mocks",         "label": "Mock papers",    "short": "Mocks",
+     "icon": "file",     "primary": False, "section": "Exam mode",
      "match": ("mocks",)},
+    {"endpoint": "bank",          "label": "Question bank",  "short": "Bank",
+     "icon": "database", "primary": False, "section": "Exam mode",
+     "match": ("bank", "upload_file", "tag_upload")},
     {"endpoint": "pro_zone",      "label": "Pro Zone",       "short": "Pro",
-     "icon": "star",     "primary": False, "section": "Exam",
+     "icon": "star",     "primary": False, "section": "Exam mode",
      "match": ("pro_zone",)},
     # ── Account ──
     {"endpoint": "subjects",      "label": "Subjects",       "short": "Subjects",
@@ -255,6 +240,9 @@ NAV_ITEMS = [
     {"endpoint": "subscription",  "label": "Subscription",   "short": "Plan",
      "icon": "card",     "primary": False, "section": "Account",
      "match": ("subscription",)},
+    {"endpoint": "boundaries",    "label": "Boundaries",     "short": "Bounds",
+     "icon": "pulse",    "primary": False, "section": "Account", "admin": True,
+     "match": ("boundaries",)},
     {"endpoint": "admin_content", "label": "Manage Content", "short": "Content",
      "icon": "pencil",   "primary": False, "section": "Account", "admin": True,
      "match": ("admin_content",)},
@@ -284,10 +272,15 @@ def nav_context():
     if not current_user.is_authenticated:
         return {"nav_visible": [], "is_pro_user": False, "papers_count": 0}
     is_admin = bool(getattr(current_user, "is_admin", False))
+    is_pro = bool(getattr(current_user, "is_premium", False))
     n = paper_count(current_user.id)
     return {
         "nav_visible": [i for i in NAV_ITEMS if not i.get("admin") or is_admin],
-        "is_pro_user": bool(getattr(current_user, "is_premium", False)),
+        "is_pro_user": is_pro,
+        # The Practice badge. /revise is Pro-only, so a free account has no
+        # queue to count and costs no query. Memoised: the dashboard reads the
+        # same number, and a page must not pay for it twice.
+        "nav_due": revision_due_count(current_user.id) if is_pro else 0,
         # Drives the Phase 2.5c install-prompt trigger — show it right after
         # the third paper, once they've seen the value.
         "papers_count": n,
@@ -1542,12 +1535,17 @@ def revision_due_count(user_id):
     """Due items in the spaced-repetition queue. The table exists from the
     Phase 1 migration but nothing writes to it until Phase 6, so this reads 0
     today and lights up on its own when that ships."""
-    with get_db() as db:
-        row = db.execute(
-            "SELECT COUNT(*) AS n FROM revision_queue "
-            "WHERE user_id=? AND due_at <= NOW()", (user_id,)
-        ).fetchone()
-    return int(row["n"]) if row else 0
+    def read():
+        with get_db() as db:
+            row = db.execute(
+                "SELECT COUNT(*) AS n FROM revision_queue "
+                "WHERE user_id=? AND due_at <= NOW()", (user_id,)
+            ).fetchone()
+        return int(row["n"]) if row else 0
+    # Per-request memo: the nav badge and the dashboard both ask. Every write
+    # to revision_queue forgets it, so a page that grades a card and then
+    # renders never shows the count from before the grade.
+    return _memo(("revision_due", user_id), read)
 
 
 # ── Mobile mark entry ─────────────────────────────────────────────────────────
@@ -1690,6 +1688,7 @@ def sync_revision_queue(user_id, paper_id=None):
                 "AND source_id=? AND last_reviewed_at IS NULL",
                 (user_id, r["id"]))
 
+    _forget(("revision_due", user_id))
     return len(weak)
 
 
@@ -1773,6 +1772,7 @@ def review_revision_item(item_id):
             "WHERE id=? AND user_id=?",
             (nxt["repetitions"], nxt["interval_days"], nxt["ease"],
              str(nxt["interval_days"]), item_id, current_user.id))
+    _forget(("revision_due", current_user.id))
 
     log_event("revision_reviewed", user_id=current_user.id, detail=outcome)
     return redirect(url_for("revise"))
