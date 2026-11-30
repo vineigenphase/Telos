@@ -204,6 +204,26 @@ check("and robots are not told to skip it",
       "/practice-papers" in app.test_client().get(
           "/robots.txt").get_data(as_text=True), False)
 
+# ── Interview season banner ──────────────────────────────────────────────────
+# Shown while the season runs, with only true urgency (the real end date and
+# the days left), and gone once the season is over.
+_saved_end = os.environ.get("INTERVIEW_SEASON_END")
+os.environ["INTERVIEW_SEASON_END"] = "2999-12-20"
+b = app.test_client().get("/").get_data(as_text=True)
+check("the Interview banner is on the landing page during the season", 'class="lx-ivb"' in b, True)
+check("...linking to Interview with its own source tag",
+      "/interview?r=landing_banner" in b, True)
+check("...with the real season end date", "season pass runs to 20 December" in b, True)
+check("...and it comes before the hero", b.find('class="lx-ivb"') < b.find('class="lp-hero'), True)
+os.environ["INTERVIEW_SEASON_END"] = "2000-12-20"
+b = app.test_client().get("/").get_data(as_text=True)
+check("after the season the banner is gone, not counting down to nothing",
+      'class="lx-ivb"' in b, False)
+if _saved_end is None:
+    os.environ.pop("INTERVIEW_SEASON_END", None)
+else:
+    os.environ["INTERVIEW_SEASON_END"] = _saved_end
+
 # ── Critical CSS ─────────────────────────────────────────────────────────────
 # The first screen paints from an inline <style> generated out of telos.css and
 # landing.css. If either stylesheet changes and the generated file is not

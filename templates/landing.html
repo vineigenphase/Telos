@@ -90,6 +90,40 @@
 
 <main>
 
+  {# ── Telos Interview season banner ──────────────────────────────────────
+     First thing under the nav while the season runs. The urgency is only
+     what is true: the season pass end date and the days left until it
+     (interview_season_banner() in app.py, which returns None afterwards).
+     Its button is ivory, not gold: the hero below keeps the one gold CTA. #}
+  {% if iv_banner %}
+  <section class="lx-ivb" aria-labelledby="ivb-h">
+    <div class="lx-wrap lx-ivb-in">
+      <div class="lx-ivb-copy">
+        <p class="lx-ivb-k"><span class="lx-ivb-live" aria-hidden="true"></span>TELOS INTERVIEW · OXBRIDGE SEASON</p>
+        <h2 id="ivb-h" class="lx-ivb-h">Your Oxbridge interview is coming. <i>Rehearse it tonight.</i></h2>
+        <p class="lx-ivb-p">An AI tutor sets a problem you haven't seen, listens while you think out loud, nudges you when you're stuck and tells you honestly how it went. Maths, physics, engineering and natural sciences.</p>
+        <div class="lx-ivb-cta">
+          <a class="lx-ivb-btn" href="{{ url_for('interview.home', r='landing_banner') }}">Try a free interview now <span aria-hidden="true">→</span></a>
+          <p class="lx-ivb-count">
+            {% if iv_banner.days == 0 %}<b>Last day</b> of the season pass
+            {% else %}<b>{{ iv_banner.days }}</b> day{{ 's' if iv_banner.days != 1 }} left · season pass runs to {{ iv_banner.end }}{% endif %}
+          </p>
+        </div>
+        <p class="lx-ivb-fine">First interview free, no card.{% if iv_banner.from_price %} Then passes from {{ iv_banner.from_price }}, one payment, nothing renews.{% endif %}</p>
+      </div>
+      <div class="lx-ivb-board" aria-hidden="true">
+        <p class="lx-ivb-board-k">ON THE BOARD · PHYSICS</p>
+        <p class="lx-ivb-chalk">You throw a wrench forwards from the space station. Where is it one orbit later?</p>
+        <div class="lx-ivb-mic">
+          <span class="lx-ivb-mic-dot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" fill="currentColor"/></svg></span>
+          <span class="lx-ivb-wave">{% for h in [8,16,24,12,28,18,30,14,22,10,26,18,12,20,8,16] %}<span style="height:{{ h }}px"></span>{% endfor %}</span>
+          <span class="lx-ivb-think">thinking out loud…</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
   {# ── Hero ─────────────────────────────────────────────────────────────── #}
   <section class="lp-hero lx-hero">
     <div class="lx-wrap lx-hero-in">

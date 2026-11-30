@@ -40,7 +40,7 @@ Three questions, in order:
 | Routes | 87 |
 | Tables | 33, under 51 numbered migrations |
 | Tests | 32 suites, ~987 assertions |
-| Code | ~48,000 lines across 283 tracked files |
+| Code | ~49,000 lines across 283 tracked files |
 
 Coverage is not approximate. `test_boundaries.py` fails the build if any
 **graded** paper the app offers lacks boundaries — a qualification a student can
@@ -272,7 +272,7 @@ list. Secrets live in Railway and never in the repository.
 
 Eight runtime dependencies — the eighth is `anthropic`, for Telos Interview.
 There is no JavaScript build step, no bundler and
-no CSS framework — ~5,600 lines of hand-written CSS and 1907 of vanilla JS.
+no CSS framework — ~5,700 lines of hand-written CSS and 1907 of vanilla JS.
 
 ---
 

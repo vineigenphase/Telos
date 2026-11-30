@@ -931,6 +931,7 @@ def dashboard(force_landing=False):
                                if exam_papers else "current"),
             coverage=landing_coverage(len(exam_papers)),
             interview_from=interview_from_price(),
+            iv_banner=interview_season_banner(),
         )
 
     # Telos 2.0 "Today" (2026-11-30). One question above the fold: what to do
@@ -977,6 +978,26 @@ def landing_coverage(mock_count):
         "boards": boards,
         "mocks": mock_count,
     }
+
+
+def interview_season_banner():
+    """The landing page's Interview banner, or None once the season is over.
+
+    The only urgency it states is real: the season pass end date
+    (interview.season_end(), from INTERVIEW_SEASON_END) and the days left
+    until it. After that date the banner disappears rather than counting
+    down to nothing.
+    """
+    try:
+        import interview as _iv
+        end = date.fromisoformat(_iv.season_end())
+    except Exception:
+        return None
+    days = (end - datetime.now(timezone.utc).date()).days
+    if days < 0:
+        return None
+    return {"days": days, "end": f"{end.day} {end:%B}",
+            "from_price": interview_from_price()}
 
 
 def interview_from_price():
