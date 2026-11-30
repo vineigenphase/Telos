@@ -22,8 +22,10 @@
   --pv-bar:#1f4e8c; --pv-bar-text:#fff; --pv-bg:#ffffff; --pv-panel:#f3f5f8; --pv-text:#111;
   --pv-muted:#5b6470; --pv-line:#c9d1dc; --pv-accent:#1f4e8c; --pv-flag:#c27a00; --pv-btn:#e9edf3;
   --pv-btn-text:#111; --pv-answered:#2e7d32; --pv-hover:#eef3fa;
-  --t-black:#0b0b0d; --t-ink:#15151a; --t-gold:#c9a227; --t-gold-soft:#e6cd73; --t-text:#f2f0e8;
-  --t-muted:#9a978c; --t-line:#2a2a31; --t-good:#7fc97f; --t-bad:#e07a6a;
+  /* Telos side (intro + results): the 2.0 palette. This page does not load
+     telos.css, so the values are restated; keep them in step with :root there. */
+  --t-black:#0F0F11; --t-ink:#19191C; --t-gold:#E8C352; --t-gold-soft:#F2D57E; --t-text:#F3F1EC;
+  --t-muted:#A19F98; --t-line:#2E2E33; --t-good:#7FA36B; --t-bad:#C2614F;
   --font:Arial, Helvetica, sans-serif; --serif:Georgia, "Times New Roman", serif;
 }
 [data-theme="dark"]{

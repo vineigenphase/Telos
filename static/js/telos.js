@@ -27,6 +27,7 @@ function addQRow(num, obtained, maxm, topic, topics) {
     <input class="form-control" name="q_max[]" type="number"
            value="${maxm || ''}" placeholder="Max" step="0.5" min="0"
            oninput="recalcTotal()">
+    <span class="q-mark" aria-hidden="true"></span>
     <select class="form-control q-topic" name="q_topic[]">
       <option value="">Topic…</option>
       ${topicOpts}
@@ -54,6 +55,16 @@ function renumberRows() {
   qRowCount = document.querySelectorAll('.q-row').length;
 }
 
+// The marked-script pattern, shared by every page that shows a marked row.
+function markHTML(got, max) {
+  if (isNaN(got) || isNaN(max) || max <= 0) return '';
+  if (got >= max) {
+    return '<svg class="mk-tick" width="22" height="18" viewBox="0 0 22 18" aria-hidden="true">' +
+           '<path d="M2 10l6 6L20 2"/></svg>';
+  }
+  return '<span class="mk-part">' + (Math.round(got * 10) / 10) + '</span>';
+}
+
 function recalcTotal() {
   let total = 0, maxTotal = 0, hasAny = false;
   document.querySelectorAll('.q-obtained').forEach(inp => {
@@ -63,6 +74,17 @@ function recalcTotal() {
   document.querySelectorAll('input[name="q_max[]"]').forEach(inp => {
     const v = parseFloat(inp.value);
     if (!isNaN(v)) maxTotal += v;
+  });
+
+  // Mark each row the way a teacher would: a drawn gold tick for full marks,
+  // the score in rust ink for a partial one, nothing until both are typed.
+  document.querySelectorAll('#q-rows .q-row').forEach(row => {
+    const cell = row.querySelector('.q-mark');
+    if (!cell) return;
+    const got = parseFloat(row.querySelector('.q-obtained').value);
+    const max = parseFloat(row.querySelector('input[name="q_max[]"]').value);
+    const html = markHTML(got, max);
+    if (cell.dataset.k !== html) { cell.innerHTML = html; cell.dataset.k = html; }  // redraw only on change
   });
 
   const scoreDisplay = document.getElementById('calc-score');
@@ -89,12 +111,13 @@ function recalcTotal() {
 }
 
 function pctToGrade(pct) {
-  if (pct >= 90) return { label: 'A*', color: '#f59e0b' };
-  if (pct >= 80) return { label: 'A',  color: '#22c55e' };
-  if (pct >= 70) return { label: 'B',  color: '#3b82f6' };
-  if (pct >= 60) return { label: 'C',  color: '#a78bfa' };
-  if (pct >= 50) return { label: 'D',  color: '#f97316' };
-  return { label: 'E', color: '#ef4444' };
+  // Same scale as GRADE_COLOURS in app.py.
+  if (pct >= 90) return { label: 'A*', color: '#E8C352' };
+  if (pct >= 80) return { label: 'A',  color: '#CDB560' };
+  if (pct >= 70) return { label: 'B',  color: '#8FA878' };
+  if (pct >= 60) return { label: 'C',  color: '#A19F98' };
+  if (pct >= 50) return { label: 'D',  color: '#D08F45' };
+  return { label: 'E', color: '#D9806D' };
 }
 
 // ── Template-aware add form ─────────────────────────────────────────────────

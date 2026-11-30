@@ -33,7 +33,10 @@
     <button type="button" class="entry-qmax" id="q-max-btn"
             style="background:none;border:none;font-family:inherit;cursor:pointer;color:var(--muted);text-decoration:underline dotted;min-height:var(--tap-min);padding:0 12px;"
             aria-label="Change marks available for this question">out of —</button>
-    <div class="entry-value empty" id="q-value" aria-live="polite">—</div>
+    <div class="entry-value-row">
+      <div class="entry-value empty" id="q-value" aria-live="polite">—</div>
+      <span class="entry-mark" id="q-mark" aria-hidden="true"></span>
+    </div>
     <div class="entry-status" id="q-status"></div>
   </div>
 
@@ -132,7 +135,7 @@
   const $ = id => document.getElementById(id);
   const els = {
     dots: $('dots'), setup: $('setup-card'), card: $('q-card'),
-    label: $('q-label'), maxBtn: $('q-max-btn'), value: $('q-value'),
+    label: $('q-label'), maxBtn: $('q-max-btn'), value: $('q-value'), mark: $('q-mark'),
     status: $('q-status'), setupValue: $('setup-value'),
     runTotal: $('run-total'), runPct: $('run-pct'),
     skip: $('btn-skip'), undo: $('btn-undo'), next: $('btn-next')
@@ -153,7 +156,19 @@
       face.className = 'dot-face';
       face.textContent = q.n;
       b.appendChild(face);
-      b.setAttribute('aria-label', `Question ${q.n}`);
+      // The teacher's mark on each dot: a gold tick for full marks, the score
+      // in rust for a partial one (markHTML lives in telos.js).
+      const done = q.obtained !== null && q.obtained !== undefined;
+      const mk = done ? markHTML(q.obtained, q.max) : '';
+      if (mk) {
+        const m = document.createElement('span');
+        m.className = 'dot-mark';
+        m.innerHTML = mk;
+        b.appendChild(m);
+      }
+      b.setAttribute('aria-label', done
+        ? `Question ${q.n}, ${round(q.obtained)}${q.max ? ' out of ' + round(q.max) : ''}`
+        : `Question ${q.n}`);
       b.addEventListener('click', () => { commit(); idx = i; buffer = ''; editingMax = false; render(); });
       els.dots.appendChild(b);
     });
@@ -195,6 +210,12 @@
       : (buffer !== '' ? buffer : (q.obtained ?? ''));
     els.value.textContent = shown === '' ? '—' : shown;
     els.value.classList.toggle('empty', shown === '');
+    // Once a mark is in (not while typing), it is marked: rust ink for a
+    // partial score, a gold tick drawn beside a full one.
+    const marked = !editingMax && buffer === '' && q.obtained != null && q.max;
+    els.value.classList.toggle('is-part', !!marked && q.obtained < q.max);
+    const mk = marked && q.obtained >= q.max ? markHTML(q.obtained, q.max) : '';
+    if (els.mark.dataset.k !== mk) { els.mark.innerHTML = mk; els.mark.dataset.k = mk; }
 
     setStatus(q.saved === false ? 'unsaved' : (q.saved === true && q.obtained != null ? 'saved' : ''));
     renderDots();

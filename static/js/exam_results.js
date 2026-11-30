@@ -130,7 +130,15 @@
         '<span class="n">' + q.n + "</span>" +
         '<span class="t"><b>' + esc(q.topic || "") + "</b>" +
         esc((q.spec_refs || []).join(", ")) + "</span>" +
-        '<span class="mark ' + cls + '">' + tag + "</span>" +
+        // The marked-script pattern: a drawn gold tick for a right answer,
+        // 0 in rust ink for a wrong one, a dash for no answer. The words stay
+        // for screen readers.
+        '<span class="mark ' + cls + '">' +
+          (cls === "ok"
+            ? '<svg class="mk-tick" width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M2 10l6 6L20 2"/></svg>'
+            : (cls === "no" ? '<span class="mk-part" aria-hidden="true">0</span>'
+                            : '<span class="mk-none" aria-hidden="true">–</span>')) +
+          '<span class="sr-only">' + tag + "</span></span>" +
         '<span class="ans">You: ' + esc(r.selected || "—") +
         " · Key: " + esc(q.answer) + "</span>" +
         '<span class="time' + (r.slow ? " slow" : "") + '">' +

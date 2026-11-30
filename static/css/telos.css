@@ -77,11 +77,11 @@
      These are tokens because two different renderers use them — the grid cells
      and the per-topic list — and the list used to restate the hexes inline,
      which is exactly how the two drift apart. */
-  --hm-90: #6E8F5E;
-  --hm-80: #8A9B55;
-  --hm-70: #A9932F;
-  --hm-60: #C9A227;
-  --hm-50: #B9783C;
+  --hm-90: #7FA36B;
+  --hm-80: #A0A65E;
+  --hm-70: #C4AE4C;
+  --hm-60: #E8C352;
+  --hm-50: #D08F45;
   --hm-0:  #A85246;
 
   --sidebar-w: 220px;
@@ -610,7 +610,12 @@ textarea.form-control { resize: vertical; min-height: 80px; }
   position: relative;
 }
 
-.matrix-cell.done { border-color: transparent; color: #fff; }
+/* A logged paper reads like a marked script: the score in ink on the card,
+   the grade beside it in its colour. No tinted fills. */
+.matrix-cell.done { background: var(--card-2); border-color: var(--border-2); color: var(--text); }
+.matrix-code { font-family: var(--mono); font-size: 0.78rem; font-weight: 500;
+               color: var(--muted-2); padding-right: 12px; white-space: nowrap; }
+.matrix-max  { font-size: 0.66rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
 /* Serif figures here too — the matrix is the densest field of numbers in the
    app, and it is where the typeface change earns most. */
 .matrix-cell .cell-pct {
@@ -756,11 +761,11 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 }
 
 .hm-cell.empty { background: transparent; color: var(--disabled); border: 1px solid var(--border-sub); }
-.hm-cell.pct-90 { background: var(--hm-90); color: #0B0B0C; }
-.hm-cell.pct-80 { background: var(--hm-80); color: #0B0B0C; }
-.hm-cell.pct-70 { background: var(--hm-70); color: #0B0B0C; }
-.hm-cell.pct-60 { background: var(--hm-60); color: #0B0B0C; }
-.hm-cell.pct-50 { background: var(--hm-50); color: #0B0B0C; }
+.hm-cell.pct-90 { background: var(--hm-90); color: var(--paper-ink); }
+.hm-cell.pct-80 { background: var(--hm-80); color: var(--paper-ink); }
+.hm-cell.pct-70 { background: var(--hm-70); color: var(--paper-ink); }
+.hm-cell.pct-60 { background: var(--hm-60); color: var(--paper-ink); }
+.hm-cell.pct-50 { background: var(--hm-50); color: var(--paper-ink); }
 .hm-cell.pct-0  { background: var(--hm-0);  color: #F2F1EE; }
 
 /* The per-topic list is the same data in a different renderer, so it reads the
@@ -841,14 +846,14 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 /* Stacked on a phone; the desktop grid comes back at 640px */
 .q-row {
   display: grid;
-  grid-template-columns: 64px 1fr 74px;
+  grid-template-columns: 56px 1fr 1fr 34px;
   gap: 8px;
   align-items: center;
   margin-bottom: 8px;
 }
 
 .q-row .q-sep { display: none; }
-.q-row .q-topic { grid-column: 1 / -1; }
+.q-row .q-topic { grid-column: 1 / -2; }
 
 .q-total {
   display: flex;
@@ -976,7 +981,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.key:active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.key:active { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .key-sm { font-size: 0.9rem; font-weight: 500; color: var(--muted-2); }
 
 .entry-actions { display: flex; gap: 8px; padding-bottom: 20px; }
@@ -1026,7 +1031,9 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 
 .q-list { border-top: 1px solid var(--border-sub); }
 
-.q-row {
+/* Scoped to the bank's list: the paper-entry form has its own .q-row grid
+   above, and this unscoped rule used to override it to a flex row. */
+.q-list .q-row {
   display: flex;
   align-items: flex-start;
   gap: 14px;
@@ -1330,7 +1337,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
   width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
   background: var(--accent);
   display: flex; align-items: center; justify-content: center;
-  font-weight: 700; color: #fff;
+  font-weight: 700; color: var(--bg);
 }
 .pwa-banner-text { flex: 1; min-width: 0; }
 .pwa-banner-title { font-size: 0.85rem; font-weight: 600; }
@@ -1361,7 +1368,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
   box-shadow: 0 8px 24px rgba(0,0,0,0.35);
 }
 .pwa-toast button {
-  background: var(--accent); color: #fff; border: none;
+  background: var(--accent); color: var(--bg); border: none;
   border-radius: 100px; padding: 6px 14px;
   font-size: 0.78rem; font-weight: 600; cursor: pointer;
 }
@@ -1844,7 +1851,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
   .form-row-3 { grid-template-columns: 1fr 1fr 1fr; }
   .form-row-4 { grid-template-columns: 1fr 1fr; }
 
-  .q-row { grid-template-columns: 70px 1fr 14px 90px 1fr 44px; }
+  .q-row { grid-template-columns: 70px 1fr 14px 90px 34px 1fr 44px; }
   .q-row .q-sep { display: block; text-align: center; color: var(--muted); }
   .q-row .q-topic { grid-column: auto; }
 
@@ -1922,7 +1929,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
   .topic-pill         { min-height: 28px; }
   .topic-pill:hover   { border-color: var(--border-2); color: var(--text); }
   .upload-card:hover  { background: var(--card-hover); }
-  .q-row:hover        { background: var(--card-hover); }
+  .q-list .q-row:hover { background: var(--card-hover); }
   .auth-link:hover    { text-decoration: underline; }
   .hm-cell:hover      { transform: scale(1.15); z-index: 10; position: relative; }
   [data-tip]:hover::after {
@@ -2383,7 +2390,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 .pick-option.on .pick-check {
   background: var(--accent);
   border-color: var(--accent);
-  color: #0B0B0C;
+  color: var(--bg);
 }
 
 .pick-option input:focus-visible + .pick-check {
@@ -2647,9 +2654,9 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 
 /* Colour carries the meaning here rather than position, because all three are
    the same size and a student is tapping quickly. */
-.revise-got     { border-color: var(--good, #5E9E6B); color: var(--good, #5E9E6B); }
+.revise-got     { border-color: var(--green); color: var(--green); }
 .revise-partly  { border-color: var(--border-2, var(--border)); color: var(--muted); }
-.revise-missed  { border-color: var(--bad, #B4574C); color: var(--bad, #B4574C); }
+.revise-missed  { border-color: var(--red); color: #D9806D; }
 
 .revise-actions .btn {
   border-width: 1px;
@@ -2863,7 +2870,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 .pill-free  { color: var(--green);    border-color: rgba(94, 158, 107, 0.35); }
 /* Sealed until the National Mock opens. Gold rather than red: this is a paper
    waiting for its hour, not a paper the student has been refused. */
-.pill-locked { color: var(--gold); border-color: rgba(201, 162, 39, 0.38); }
+.pill-locked { color: var(--gold); border-color: rgba(var(--accent-rgb), 0.38); }
 
 /* The paper list. A table was the wrong shape here before it was unstyled:
    seven columns at 390px is a horizontal scroll through the one screen that
@@ -3437,6 +3444,84 @@ textarea.form-control { resize: vertical; min-height: 80px; }
   .week-day:nth-child(7) .tick { animation-delay: .36s; }
 }
 @keyframes tick-draw { to { stroke-dashoffset: 0; } }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   The marked row — Telos 2.0 step 6 (design/telos-2/System.dc.html).
+   ═══════════════════════════════════════════════════════════════════════════
+   Full marks = a drawn gold tick. Partial = the score in rust ink, in the
+   handwriting face. Used by paper entry (both the form and the one-at-a-time
+   flow), Exam Mode results and the admissions answer review. Markup comes from
+   telos.js markHTML() and the _icons.html tick() macro. */
+.mk-tick { display: block; flex-shrink: 0; }
+.mk-tick path {
+  fill: none; stroke: var(--accent); stroke-width: 2.4;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+/* 24px Caveat is large text, so rust on the card clears 3:1 comfortably. */
+.mk-part {
+  font-family: var(--ink); font-weight: 700;
+  font-size: 1.5rem; line-height: 1; color: var(--red);
+}
+.mk-none { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Not the entry dots: they re-render on every keypress. */
+  .entry-mark .mk-tick path, .q-mark .mk-tick path,
+  #results .mk-tick path, .mcq-review .mk-tick path {
+                  stroke-dasharray: 30; stroke-dashoffset: 30;
+                  animation: tick-draw .6s var(--ease) forwards; }
+}
+
+/* Paper entry form: the mark sits between "out of" and the topic. */
+.q-mark {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 40px;
+}
+
+/* One-at-a-time entry: the dots carry the teacher's mark in their corner,
+   the figures are exam-paper mono, and a partial score turns to rust ink. */
+.entry-dot { position: relative; }
+.dot-mark {
+  position: absolute; right: 0; top: 2px;
+  display: flex; pointer-events: none;
+}
+.dot-mark .mk-tick { width: 13px; height: 11px; }
+.dot-mark .mk-part { font-size: 0.95rem; }
+.entry-dot.filled .dot-face {
+  background: var(--card-2); border-color: var(--border-2); color: var(--text);
+}
+.entry-qnum  { font-family: var(--mono); font-weight: 500; font-size: 1.4rem; }
+.entry-value-row {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.entry-value { font-family: var(--mono); font-weight: 500; }
+.entry-value.is-part { font-family: var(--ink); font-weight: 700; color: var(--red); font-size: 3.8rem; }
+.entry-mark .mk-tick { width: 40px; height: 33px; }
+.entry-mark .mk-tick path { stroke-width: 2.2; }
+
+/* Admissions review tiles: the tick replaces the green glyph. */
+.mcq-review-q .mk-tick { width: 14px; height: 12px; }
+.mcq-review-q .mk-part { font-size: 1.05rem; }
+.mcq-review-q.is-right { border-color: rgba(var(--accent-rgb), .35); }
+.mcq-review-q.is-right .mcq-review-given { color: var(--text); }
+.mcq-review-n { font-family: var(--mono); }
+
+/* Heatmap cells are ink on coloured paper, not black on paint. */
+.hm-cell { border-radius: var(--radius-xs); font-family: var(--mono); font-weight: 500;
+           border-color: rgba(0,0,0,.12); }
+.hm-cell.pct-90, .hm-cell.pct-80, .hm-cell.pct-70,
+.hm-cell.pct-60, .hm-cell.pct-50 { color: var(--paper-ink); }
+.topic-item-pct { font-family: var(--mono); }
+
+/* Signed-out pages: on a phone the form sits on the desk; from 640 it is a
+   card, so the page is not a lone column floating in charcoal. */
+@media (min-width: 640px) {
+  .auth-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Installed to a home screen — must stay LAST in this file.

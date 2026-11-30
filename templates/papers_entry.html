@@ -139,8 +139,8 @@
        style="color:var(--muted); font-size:0.82rem; margin:0 0 12px;"></p>
 
     <div id="q-breakdown">
-      <div style="display:grid; grid-template-columns: 70px 1fr 14px 90px 1fr 28px; gap:8px; margin-bottom:8px; font-size:0.72rem; color:var(--muted); padding: 0 0 4px;">
-        <span>Q#</span><span>Marks got</span><span></span><span>Out of</span><span>Topic (opt)</span><span></span>
+      <div style="display:grid; grid-template-columns: 70px 1fr 14px 90px 34px 1fr 44px; gap:8px; margin-bottom:8px; font-size:0.72rem; color:var(--muted); padding: 0 0 4px;">
+        <span>Q#</span><span>Marks got</span><span></span><span>Out of</span><span></span><span>Topic (opt)</span><span></span>
       </div>
 
       <div id="q-rows">
@@ -153,6 +153,7 @@
           <span class="q-sep" style="color:var(--muted); text-align:center;">/</span>
           <input class="form-control" name="q_max[]" type="number"
                  value="{{ q.max_marks }}" step="0.5" min="0" oninput="recalcTotal()">
+          <span class="q-mark" aria-hidden="true"></span>
           <select class="form-control q-topic" name="q_topic[]">
             <option value="">Topic…</option>
             {% for t in pre.get('topics', []) %}
