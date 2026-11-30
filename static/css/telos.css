@@ -3523,6 +3523,16 @@ textarea.form-control { resize: vertical; min-height: 80px; }
   }
 }
 
+/* Subject picker search. 16px text so iOS does not zoom on focus. */
+.pick-search { position: relative; margin: 4px 0 6px; }
+.pick-search-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); pointer-events: none;
+}
+.pick-search-input { padding-left: 40px; font-size: 16px; min-height: var(--tap-min); }
+.pick-nomatch { color: var(--muted); font-size: 0.85rem; margin: 10px 0 0; }
+.pick-grid [hidden] { display: none !important; }
+
 /* ═══════════════════════════════════════════════════════════════════════════
    Installed to a home screen — must stay LAST in this file.
    ═══════════════════════════════════════════════════════════════════════════

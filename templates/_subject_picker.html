@@ -22,7 +22,21 @@
   </div>
   {% endif %}
 
-  <div class="pick-grid">
+  {# Type to filter. Filtering only hides options: a ticked subject that is
+     filtered out stays ticked and is still submitted. #}
+  {% if qualifications|length > 6 %}
+  <div class="pick-search">
+    <svg class="pick-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" class="form-control pick-search-input" id="pick-search"
+           placeholder="Search subjects or boards, e.g. physics, AQA"
+           aria-label="Search subjects or exam boards" aria-controls="pick-grid"
+           autocomplete="off" enterkeyhint="search">
+  </div>
+  <p class="pick-nomatch" id="pick-nomatch" role="status" hidden></p>
+  {% endif %}
+
+  <div class="pick-grid" id="pick-grid">
     {# `qualifications` arrives sorted by (name, level, board), so a change in
        either value opens a new heading. #}
     {% set ns = namespace(subject=None, level=None) %}
@@ -30,17 +44,18 @@
       {% if q.name != ns.subject %}
         {% set ns.subject = q.name %}
         {% set ns.level = None %}
-        <h3 class="pick-subject">{{ q.name }}</h3>
+        <h3 class="pick-subject" data-s="{{ q.name }}">{{ q.name }}</h3>
       {% endif %}
       {% if q.level != ns.level %}
         {% set ns.level = q.level %}
-        <h4 class="pick-level-head">
+        <h4 class="pick-level-head" data-s="{{ q.name }}" data-l="{{ q.level }}">
           {{ q.level }}
           <span class="pick-level-top">graded to {{ q.top_grade }}</span>
         </h4>
       {% endif %}
       {% set key = q.board ~ '|' ~ q.subject ~ '|' ~ q.level %}
-      <label class="pick-option{{ ' on' if key in chosen }}">
+      <label class="pick-option{{ ' on' if key in chosen }}" data-s="{{ q.name }}" data-l="{{ q.level }}"
+             data-q="{{ q.name }} {{ q.subject }} {{ q.level }} {{ q.board }}">
         <input type="checkbox" name="qualification" value="{{ key }}"
                {% if key in chosen %}checked{% endif %}>
         <span class="pick-check" aria-hidden="true">
