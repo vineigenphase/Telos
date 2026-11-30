@@ -3,8 +3,8 @@
 **A past-paper tracker that tells A-level and SQA students the grade they are
 actually on, and the three questions that would move it.**
 
-Live at **[telosapp.co.uk](https://telosapp.co.uk)** ? Flask ? Postgres ?
-Railway ? Stripe ? installable PWA
+Live at **[telosapp.co.uk](https://telosapp.co.uk)** · Flask · Postgres ·
+Railway · Stripe · installable PWA
 
 ---
 
@@ -33,7 +33,7 @@ Three questions, in order:
 
 | | |
 |---|---|
-| Qualifications | **67** ? 61 graded across AQA, Edexcel, OCR A and SQA, plus 6 admissions tests |
+| Qualifications | **67** — 61 graded across AQA, Edexcel, OCR A and SQA, plus 6 admissions tests |
 | Grade boundary rows | **1,001** real published boundaries |
 | Levels | A-Level, AS-Level, Higher, Advanced Higher, admissions test |
 | Components | 219 papers, modules, parts and coursework units |
@@ -43,13 +43,13 @@ Three questions, in order:
 | Code | ~48,000 lines across 280 tracked files |
 
 Coverage is not approximate. `test_boundaries.py` fails the build if any
-**graded** paper the app offers lacks boundaries ? a qualification a student can
+**graded** paper the app offers lacks boundaries — a qualification a student can
 select but cannot be graded on is a bug, not a gap.
 
 The exemption for ungraded qualifications is two-sided, so it cannot become a
-loophole. TMUA and ESAT report a 1?9 scale score and have no A*?E ladder at all,
-so they are not required to have boundaries ? and they are required *not* to
-have any. A boundary row for a 1?9 scale test is somebody's invention, and the
+loophole. TMUA and ESAT report a 1–9 scale score and have no A*–E ladder at all,
+so they are not required to have boundaries — and they are required *not* to
+have any. A boundary row for a 1–9 scale test is somebody's invention, and the
 same test catches it.
 
 The reverse direction is reported but deliberately not failed on: Edexcel
@@ -63,15 +63,15 @@ every run rather than hiding it or treating it as an error.
 
 ```
 app.py            Flask routes, session, entitlement gates      (~3,800 lines)
-db.py             psycopg3 shim ? Postgres behind a sqlite3 API
-prediction.py     grade engine        ? pure, no Flask, no DB
-prescription.py   "your next 3 questions" ? pure
-revision.py       spaced repetition   ? pure
-admissions.py     equipercentile equating ? pure
-admissions_papers.py  the official ENGAA/NSAA/TMUA papers and keys ? pure
+db.py             psycopg3 shim — Postgres behind a sqlite3 API
+prediction.py     grade engine        — pure, no Flask, no DB
+prescription.py   "your next 3 questions" — pure
+revision.py       spaced repetition   — pure
+admissions.py     equipercentile equating — pure
+admissions_papers.py  the official ENGAA/NSAA/TMUA papers and keys — pure
 sharecards.py     server-rendered PNG share cards
 brand.py          the Telos mark, drawn in code
-interview.py      Telos Interview ? AI mock Oxbridge interviews, own blueprint
+interview.py      Telos Interview — AI mock Oxbridge interviews, own blueprint
 paper_templates.py  67 qualifications, 219 components
 migrations/       51 numbered idempotent SQL migrations
 tests/            32 standalone suites
@@ -84,8 +84,8 @@ scripts/boundaries/  36 board-document scripts
 no database. They take plain data and return plain data.
 
 This is the single decision the codebase most depends on. The grade engine has
-genuinely intricate rules ? recency weighting, difficulty normalisation,
-confidence intervals, qualifications whose ladder stops at A instead of A\* ?
+genuinely intricate rules — recency weighting, difficulty normalisation,
+confidence intervals, qualifications whose ladder stops at A instead of A\* —
 and all of it is testable without a request context, a fixture user, or a
 network round trip. `test_prediction.py` and `test_engine_sweep.py` between
 them exercise every qualification in the catalogue in about a second.
@@ -102,16 +102,16 @@ and series, so paper difficulty normalises out automatically.
 
 Three details that took real care:
 
-- **Not every ladder reaches the top.** An AS-level is graded A?E with no A\*;
-  SQA runs A?D with no E. The ladder's ends are read *from the data* ? `a_star`
+- **Not every ladder reaches the top.** An AS-level is graded A–E with no A\*;
+  SQA runs A–D with no E. The ladder's ends are read *from the data* — `a_star`
   absent means it tops out at A, `d` present with `e` absent means it bottoms
-  out at D ? so an AS student is never predicted a grade that cannot appear on
+  out at D — so an AS student is never predicted a grade that cannot appear on
   their certificate.
 - **Missing boundaries are never guessed around.** `MissingBoundaries` is
   raised and handled. Summer 2020 and 2021 were cancelled in England, so no
   boundaries exist; an attempt at those years falls back to the median of the
   real years, which is the honest answer.
-- **SQA does not publish component boundaries** ? they are computed from the
+- **SQA does not publish component boundaries** — they are computed from the
   course award, and every such row is flagged `derived_from_course` so the
   interface can say so rather than implying a precision that is not there.
 
@@ -127,44 +127,44 @@ access, because Stripe retries a failed card for about two weeks and a student
 mid-revision should not be locked out over an expired card. Only `canceled` and
 `unpaid` cut access.
 
-This was verified end to end in live mode with a real card ? charge, webhook,
+This was verified end to end in live mode with a real card — charge, webhook,
 Pro granted, cancel, access removed.
 
-### `db.py` ? Postgres behind a sqlite3 API
+### `db.py` — Postgres behind a sqlite3 API
 
 Telos began on SQLite. Rather than rewrite every call site during the Postgres
-migration, `db.py` presents the sqlite3 interface the app already spoke ? `?`
-placeholders, `.lastrowid`, row objects that index by name ? over psycopg3.
+migration, `db.py` presents the sqlite3 interface the app already spoke — `?`
+placeholders, `.lastrowid`, row objects that index by name — over psycopg3.
 
 It also carries the operational scar tissue that hosting on Neon requires: a
 serverless Postgres instance sleeps, so a pooled connection can be dead by the
 time it is handed out. Connections idle longer than a 15-second grace are
 health-checked before use, and a query that fails on a dead connection is
-retried exactly once ? but only if it had not already done work, so a retry can
+retried exactly once — but only if it had not already done work, so a retry can
 never replay a partial write.
 
 ---
 
 ## Features
 
-**Free ? diagnosis**
+**Free — diagnosis**
 - Unlimited paper logging, per-question mark entry
 - Per-topic heatmap
 - 61 graded qualifications with real boundary data
-- TMUA, ESAT and the ENGAA/NSAA back-catalogue tracked as admissions tests ?
+- TMUA, ESAT and the ENGAA/NSAA back-catalogue tracked as admissions tests —
   marks and topics, never an invented grade
 - File uploads
 
-**Pro ? prediction and prescription**
+**Pro — prediction and prescription**
 - Predicted grade per subject, with confidence and marks to the next boundary
 - "Your next 3 questions", chosen from the student's own marks
 - Full statistics and topic analytics
 - Spaced repetition queue (SM-2, simplified; daily cap)
-- Pro Zone ? resources, monthly notes
+- Pro Zone — resources, monthly notes
 - Original mock papers
 
 **Everyone**
-- Installable PWA ? offline shell, service worker, install prompt
+- Installable PWA — offline shell, service worker, install prompt
 - Share cards rendered server-side as PNG
 - Password reset over single-use emailed links
 
@@ -177,18 +177,18 @@ A few decisions worth explaining, and a few scars worth keeping.
 ### Migrations are numbered, idempotent, and do not run on deploy
 
 40 SQL files, tracked by filename in `schema_migrations`. The `Procfile` is a
-bare gunicorn line ? migrations are run deliberately, by hand, because a
+bare gunicorn line — migrations are run deliberately, by hand, because a
 migration that runs automatically on every boot is a migration that will
 eventually run during an incident.
 
 They are idempotent because they get re-run. One of them once had a `DELETE`
 scoped more widely than its `INSERT` and removed 98 rows it had not written on
-its second run. The fix ? scoping the delete to exactly what the insert
-creates ? is now the rule the rest follow.
+its second run. The fix — scoping the delete to exactly what the insert
+creates — is now the rule the rest follow.
 
 ### Boundary data is loaded by script, never by hand
 
-36 scripts under `scripts/boundaries/` ? extractors, generators and
+36 scripts under `scripts/boundaries/` — extractors, generators and
 verifiers. Every extractor
 validates each component against **its own maximum mark** before emitting SQL.
 That guard exists because a mis-parsed PDF column silently produces boundaries
@@ -196,7 +196,7 @@ that are plausible, wrong, and would quietly mis-grade every student who sat
 that paper.
 
 PDF and spreadsheet parsing dependencies are installed for the extraction and
-uninstalled afterwards. They are not in `requirements.txt` ? the running
+uninstalled afterwards. They are not in `requirements.txt` — the running
 application has no reason to be able to read a PDF.
 
 ### Tests are standalone scripts
@@ -214,7 +214,7 @@ The suite is also where non-obvious invariants live:
   ceiling, not a target. The page once cost 24 statements, several of them the
   same query with the same arguments, and pulled all 1,001 boundary rows to
   grade eight papers.
-- Deltas must be `None` when there is nothing to compare against, never `0` ?
+- Deltas must be `None` when there is nothing to compare against, never `0` —
   a new account has no trend, and "+0 this week" is a lie told to every user on
   their first day.
 
@@ -253,7 +253,7 @@ railway run .venv\Scripts\python.exe migrations\run_migrations.py
 list. Secrets live in Railway and never in the repository.
 
 > `railway run` also injects the production `CANONICAL_HOST`, which 301s the
-> test client. `run_all.py` strips it per suite ? which is why suites are run
+> test client. `run_all.py` strips it per suite — which is why suites are run
 > through the runner rather than individually.
 
 ---
@@ -265,20 +265,20 @@ list. Secrets live in Railway and never in the repository.
 | Application | Flask 3.1, Flask-Login, gunicorn (threaded workers) |
 | Database | Neon Postgres (eu-west-2), psycopg3 with pooling |
 | Hosting | Railway, EU West, auto-deploy from `main` |
-| Payments | Stripe ? Checkout, Billing Portal, webhooks (live) |
+| Payments | Stripe — Checkout, Billing Portal, webhooks (live) |
 | Email | Resend, DKIM/SPF verified |
-| Images | Pillow ? share cards and PWA icons rendered in code |
+| Images | Pillow — share cards and PWA icons rendered in code |
 | Front end | Server-rendered Jinja, hand-written CSS, no framework |
 
-Eight runtime dependencies ? the eighth is `anthropic`, for Telos Interview.
+Eight runtime dependencies — the eighth is `anthropic`, for Telos Interview.
 There is no JavaScript build step, no bundler and
-no CSS framework ? ~5,600 lines of hand-written CSS and 1907 of vanilla JS.
+no CSS framework — ~5,600 lines of hand-written CSS and 1907 of vanilla JS.
 
 ---
 
 ## Licence
 
-**Proprietary ? all rights reserved.** See [LICENSE](LICENSE).
+**Proprietary — all rights reserved.** See [LICENSE](LICENSE).
 
 Telos is a commercial service. The source is published so it can be read and
 evaluated, not so it can be reused: no permission is granted to deploy it, copy
@@ -289,7 +289,7 @@ The grade boundary data is published by AQA, Pearson Edexcel, OCR and SQA. It is
 factual reference data, it is not mine, and those organisations' own terms
 govern it.
 
-`/terms` and `/privacy` are the service's own documents, and both are public ?
+`/terms` and `/privacy` are the service's own documents, and both are public —
 somebody deciding whether to sign up, or a parent checking what their child's
 revision app collects, should not need an account to read them.
 
@@ -309,8 +309,8 @@ scripts/build_source_dump.py   whole codebase as one annotated file
 scripts/upload_admissions_papers.py  push the official PDFs to the volume
 tests/               32 suites, ~987 assertions
 templates/           44 Jinja templates, including /terms and /privacy
-LICENSE              proprietary ? all rights reserved
+LICENSE              proprietary — all rights reserved
 static/              CSS, JS, fonts, PWA manifest, service worker
-TELOS_STATE.md       living handoff ? infrastructure, phases, gotchas
+TELOS_STATE.md       living handoff — infrastructure, phases, gotchas
 TELOS_ARCHIVE.md     the reasoning behind every settled decision
 ```
