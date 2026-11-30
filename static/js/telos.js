@@ -550,6 +550,43 @@ document.addEventListener('submit', e => {
 
   grid.addEventListener('change', sync);
   sync();
+
+  // Search: every typed word must appear in the option's subject, level or
+  // board. Spaces and punctuation are ignored ("a level" = "A-Level"), and a
+  // few shorthands students actually type are widened.
+  var input = document.getElementById('pick-search');
+  if (!input) return;
+  var none = document.getElementById('pick-nomatch');
+  var ALIAS = { maths: 'math', mathematics: 'math', cs: 'computer', compsci: 'computer',
+                further: 'further', bio: 'bio', chem: 'chem', phys: 'phys', econ: 'econ' };
+  function norm(t) { return String(t).toLowerCase().replace(/[^a-z0-9*]/g, ''); }
+  var options = Array.prototype.slice.call(grid.querySelectorAll('.pick-option'));
+  options.forEach(function (o) { o._hay = norm(o.dataset.q || o.textContent); });
+
+  function filter() {
+    var terms = input.value.split(/\s+/).map(norm).filter(Boolean)
+      .map(function (t) { return ALIAS[t] || t; });
+    var shownS = {}, shownL = {}, count = 0;
+    options.forEach(function (o) {
+      var ok = terms.every(function (t) { return o._hay.indexOf(t) > -1; });
+      o.hidden = !ok;
+      var box = o.querySelector('input[name="qualification"]');
+      var mods = box && grid.querySelector('.pick-modules[data-for="' + box.value + '"]');
+      if (mods) mods.hidden = !ok;
+      if (ok) { count++; shownS[o.dataset.s] = 1; shownL[o.dataset.s + '|' + o.dataset.l] = 1; }
+    });
+    grid.querySelectorAll('.pick-subject').forEach(function (h) { h.hidden = !shownS[h.dataset.s]; });
+    grid.querySelectorAll('.pick-level-head').forEach(function (h) {
+      h.hidden = !shownL[h.dataset.s + '|' + h.dataset.l];
+    });
+    if (none) {
+      none.hidden = count > 0;
+      none.textContent = count ? '' : 'No subjects match "' + input.value.trim() + '". Try the subject name or the board.';
+    }
+  }
+  input.addEventListener('input', filter);
+  // Enter would submit the whole form from a search box; keep it a filter.
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
 })();
 
 // ── Pages that must not come back stale from the back button ────────────────
