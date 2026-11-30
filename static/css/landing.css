@@ -26,7 +26,7 @@
 
   background: var(--bg);
   color: var(--text);
-  font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-family: var(--sans);
 
   /* clip, NOT hidden. `overflow-x: hidden` makes the body a scroll container,
      which silently breaks every scroll-driven animation on this page: view()
