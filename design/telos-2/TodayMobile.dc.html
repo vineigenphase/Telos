@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Telos — Today on phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F0F11}
+a{color:#F2D57E;text-decoration:none}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;font-family:'Schibsted Grotesk',system-ui,sans-serif;color:#F3F1EC;background:#0F0F11">
+<div style="padding:28px 20px 0;display:flex;align-items:center;justify-content:space-between">
+<span style="font-family:'Newsreader',serif;font-size:22px">Tel<i style="color:#E8C352">os</i></span>
+<span style="display:inline-flex;padding:3px;border-radius:999px;border:1px solid #2E2E33"><span style="padding:4px 10px;border-radius:999px;font-size:12px;background:#2E2E33">Papers</span><a href="Interview.dc.html" style="padding:4px 10px;font-size:12px;color:#C2BFB7">Interview</a></span>
+</div>
+<div style="padding:24px 20px 0">
+<p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:#A19F98">THU 26 NOV · 4-DAY STREAK</p>
+<h1 style="margin:8px 0 0;font-family:'Newsreader',serif;font-weight:400;font-size:32px;line-height:1.05;letter-spacing:-.02em">Three questions <i style="color:#C2BFB7">tonight.</i></h1>
+</div>
+<ol style="margin:20px 20px 0;padding:0;list-style:none;border-radius:16px;background:#F4EFE3;color:#1B1A17;box-shadow:0 20px 50px -20px rgba(0,0,0,.8)">
+<sc-for list="{{three}}" as="x" hint-placeholder-count="3">
+<li style="display:flex;gap:14px;align-items:center;padding:14px 16px;border-bottom:1px solid #E1D8C5">
+<span style="font-family:'Caveat',cursive;font-weight:600;font-size:30px;line-height:1;color:#A57A0E;width:16px">{{x.n}}</span>
+<span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:500;line-height:1.3;color:#1B1A17">{{x.q}}</span><span style="display:block;font-size:12px;color:#5E5A50;margin-top:2px">{{x.why}}</span></span>
+<a href="#" aria-label="Start question" style="width:36px;height:36px;border-radius:50%;background:#17171A;display:grid;place-items:center;color:#F4EFE3"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1l6 5-6 5z" fill="currentColor"></path></svg></a>
+</li>
+</sc-for>
+</ol>
+<div style="margin:20px 20px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+<sc-for list="{{subjects}}" as="s" hint-placeholder-count="3">
+<a href="#" style="padding:14px 12px;border-radius:14px;background:#19191C;border:1px solid #2E2E33;color:#F3F1EC;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:12px;color:#C2BFB7">{{s.name}}</span>
+<span style="font-family:'Newsreader',serif;font-size:34px;line-height:1">{{s.grade}}</span>
+<span style="font-size:11px;color:{{s.nc}}">{{s.next}}</span>
+</a>
+</sc-for>
+</div>
+<div style="margin:20px 20px 0;padding:18px;border-radius:16px;background:radial-gradient(120% 120% at 100% 0%,#1A1B19,#0F100F);border:1px solid #2A2D29">
+<p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:#E8C352">INTERVIEW SEASON</p>
+<p style="margin:8px 0 0;font-family:'Caveat',cursive;font-size:24px;line-height:1.15;color:#ECEDE6">Where does a kilogram of fat physically go?</p>
+<a href="Interview.dc.html" style="display:inline-block;margin-top:10px;font-size:13px">Practise free →</a>
+</div>
+<nav aria-label="App" style="position:absolute;left:0;right:0;bottom:0;height:84px;padding:0 12px 20px;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;background:rgba(10,10,11,.92);border-top:1px solid #26262A">
+<a href="#" aria-current="page" style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#E8C352"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 7v5l3 2"></path></svg>Today</a>
+<a href="#" style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#A19F98"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"></rect><rect x="13" y="4" width="7" height="7" rx="1"></rect><rect x="4" y="13" width="7" height="7" rx="1"></rect><rect x="13" y="13" width="7" height="7" rx="1"></rect></svg>Papers</a>
+<a href="#" aria-label="Mark a paper" style="justify-self:center;width:52px;height:52px;border-radius:50%;background:#E8C352;display:grid;place-items:center;color:#0F0F11;margin-top:-18px;box-shadow:0 10px 30px -8px rgba(232,195,82,.5)"><svg width="20" height="20" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8"></path></svg></a>
+<a href="#" style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#A19F98"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"></path></svg>Insights</a>
+<a href="#" style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#A19F98"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"></path><path d="M9 12l2 2 4-4"></path></svg>Practice</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      three: [
+        { n: '1', q: 'Integration by substitution', why: 'CP2 2022 Q7 · 12 min' },
+        { n: '2', q: 'Capacitor discharge', why: 'Physics P2 2021 Q11 · 15 min' },
+        { n: '3', q: 'Roots of polynomials', why: 'CP1 2023 Q3 · 10 min' }
+      ],
+      subjects: [
+        { name: 'Further', grade: 'A', next: '5 to A*', nc: '#E8C352' },
+        { name: 'Maths', grade: 'A*', next: 'Holding', nc: '#7FA36B' },
+        { name: 'Physics', grade: 'A', next: '1 to A*', nc: '#E8C352' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Telos Interview — think out loud</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0C0E}
+a{color:#F2D57E;text-decoration:none}a:hover{color:#F8E4A6}
+.btn-gold{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;background:#E8C352;color:#0F0F11 !important;font-weight:600;font-size:16px;transition:transform .2s,background .2s}.btn-gold:hover{background:#F5D466;transform:translateY(-1px)}
+.btn-line{display:inline-flex;align-items:center;height:52px;padding:0 26px;border-radius:999px;border:1px solid #34332F;color:#F3F1EC !important;font-size:16px}
+.chalk{background-image:linear-gradient(90deg,#ECEDE6 50%,transparent 0);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:write 2.8s steps(60) .4s forwards;background-position:100% 0}
+@keyframes write{to{background-position:0 0}}
+.pulse{animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(232,195,82,0)}0%,100%{box-shadow:0 0 0 0 rgba(232,195,82,.35)}}
+.bar-in{transform-origin:left;transform:scaleX(0);animation:grow 1.2s cubic-bezier(.2,.8,.2,1) forwards}@keyframes grow{to{transform:none}}
+</style>
+</helmet>
+<div style="font-family:'Schibsted Grotesk',system-ui,sans-serif;color:#F3F1EC;background:#0C0C0E;min-height:100vh">
+
+<header style="position:sticky;top:0;z-index:5;background:rgba(7,7,7,.8);backdrop-filter:blur(14px);border-bottom:1px solid #222226">
+<nav aria-label="Interview" style="max-width:1200px;margin:0 auto;padding:0 32px;height:64px;display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+<a href="Main.dc.html" style="font-family:'Newsreader',serif;font-size:22px;color:#F3F1EC">Tel<i style="color:#E8C352">os</i></a>
+<span style="display:inline-flex;padding:3px;border-radius:999px;border:1px solid #2E2E33"><a href="Today.dc.html" style="padding:5px 12px;border-radius:999px;font-size:13px;color:#C2BFB7">Papers</a><span style="padding:5px 12px;border-radius:999px;font-size:13px;background:#F3F1EC;color:#0F0F11">Interview</span></span>
+<span style="flex:1"></span>
+<a href="#subjects" style="font-size:14px;color:#C2BFB7">Subjects</a><a href="#passes" style="font-size:14px;color:#C2BFB7">Passes</a><a href="https://telosapp.co.uk/interview/history" style="font-size:14px;color:#C2BFB7">Your interviews</a>
+<a class="btn-gold" href="#subjects" style="height:38px;font-size:14px;padding:0 18px">Start free</a>
+</nav>
+</header>
+
+<section style="max-width:1200px;margin:0 auto;padding:120px 32px 0;text-align:center">
+<p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.18em;color:#E8C352">TELOS INTERVIEW</p>
+<h1 style="margin:24px 0 0;font-family:'Newsreader',serif;font-weight:400;font-size:148px;line-height:.92;letter-spacing:-.04em">Think out <i style="color:#E8C352">loud.</i></h1>
+<p style="margin:32px auto 0;max-width:620px;font-size:21px;line-height:1.5;color:#CFCCC4">The Oxbridge interview is a conversation, not a test. Now you can practise having one — with a tutor that listens, pushes back and tells you honestly how it went.</p>
+<div style="display:flex;gap:12px;justify-content:center;margin-top:40px;flex-wrap:wrap"><a class="btn-gold" href="#subjects">Start your free interview</a><a class="btn-line" href="#how">Watch how it runs</a></div>
+<p style="margin:18px 0 0;font-size:13px;color:#A19F98">Maths · Physics · Engineering · Natural Sciences</p>
+</section>
+
+<section aria-label="Example interview" style="max-width:1100px;margin:80px auto 0;padding:0 32px">
+<div style="position:relative;border-radius:24px;padding:3px;background:linear-gradient(180deg,#2C2B26,#121212 60%)">
+<div style="border-radius:21px;background:radial-gradient(140% 100% at 50% 0%,#1A1C19 0%,#0D0E0D 70%);padding:48px 56px 40px;display:flex;flex-wrap:wrap;gap:40px;box-shadow:inset 0 0 120px rgba(0,0,0,.6)">
+<div style="flex:3 1 460px;min-width:0">
+<p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;color:#7E847B">ON THE BOARD · PHYSICS · 04:12</p>
+<p class="chalk" style="margin:18px 0 0;font-family:'Caveat',cursive;font-size:52px;line-height:1.1">You throw a wrench forwards from the space station. Where is it one orbit later?</p>
+<svg width="320" height="120" viewBox="0 0 320 120" aria-hidden="true" style="margin-top:20px;opacity:.85"><circle cx="110" cy="60" r="10" fill="none" stroke="#ECEDE6" stroke-width="2"></circle><ellipse cx="110" cy="60" rx="80" ry="46" fill="none" stroke="#ECEDE6" stroke-width="1.6" stroke-dasharray="4 6"></ellipse><ellipse cx="128" cy="60" rx="98" ry="52" fill="none" stroke="#E8C352" stroke-width="2"></ellipse><path d="M190 60l40 0" stroke="#E8C352" stroke-width="2"></path><path d="M224 54l8 6-8 6" fill="none" stroke="#E8C352" stroke-width="2"></path><text x="240" y="64" fill="#E8C352" font-family="Caveat" font-size="22">+Δv</text></svg>
+</div>
+<div style="flex:2 1 300px;min-width:0;display:flex;flex-direction:column;gap:14px;justify-content:flex-end">
+<div style="align-self:flex-end;max-width:90%;padding:14px 16px;border-radius:14px 14px 4px 14px;background:#1D1E1C;font-size:15px;line-height:1.5;color:#E6E4DE">It's moving faster, so… it ends up ahead of the station?</div>
+<div style="display:flex;gap:12px;padding:16px;border-radius:14px 14px 14px 4px;background:rgba(232,195,82,.08);border:1px solid rgba(232,195,82,.25)"><span style="flex:none;width:10px;height:10px;margin-top:6px;border-radius:50%;background:#E8C352"></span><p style="margin:0;font-size:15px;line-height:1.5;color:#EDE6CF">Most people say that. Before you commit — what does a little extra speed do to the <i>size</i> of the orbit, and so to its period?</p></div>
+<div style="display:flex;align-items:center;gap:14px;margin-top:8px">
+<button type="button" class="pulse" aria-label="Speak your answer" style="width:56px;height:56px;border-radius:50%;border:0;background:#E8C352;color:#0F0F11;display:grid;place-items:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" fill="currentColor"></path></svg></button>
+<div style="display:flex;gap:3px;align-items:center;height:32px"><sc-for list="{{wave}}" as="w" hint-placeholder-count="28"><span style="width:3px;border-radius:2px;background:#8A7A45;height:{{w}}"></span></sc-for></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="how" style="max-width:980px;margin:0 auto;padding:180px 32px 40px;text-align:center">
+<p style="margin:0;font-family:'Newsreader',serif;font-size:60px;line-height:1.12;letter-spacing:-.02em;color:#5E5C57">Interviewers aren't checking if you know the answer. <span style="color:#F3F1EC">They're watching how you get there.</span></p>
+<p style="margin:40px auto 0;max-width:560px;font-size:19px;line-height:1.6;color:#C2BFB7">You've practised the questions. You haven't practised the room — saying half-formed ideas out loud, taking a hint gracefully, recovering from a wrong turn. That's the part Telos Interview trains.</p>
+</section>
+
+<section aria-label="How an interview runs" style="max-width:1200px;margin:0 auto;padding:100px 32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px">
+<sc-for list="{{beats}}" as="b" hint-placeholder-count="3">
+<article style="padding:36px 32px;border-radius:20px;background:#17171A;border:1px solid #2C2C31;display:flex;flex-direction:column;gap:16px">
+<span style="font-family:'Caveat',cursive;font-size:44px;line-height:1;color:#E8C352">{{b.n}}</span>
+<h3 style="margin:0;font-family:'Newsreader',serif;font-weight:400;font-size:32px;line-height:1.1">{{b.t}}</h3>
+<p style="margin:0;font-size:15px;line-height:1.6;color:#C2BFB7">{{b.d}}</p>
+</article>
+</sc-for>
+</section>
+
+<section aria-labelledby="rep-h" style="max-width:1200px;margin:0 auto;padding:40px 32px 120px;display:flex;flex-wrap:wrap;gap:64px;align-items:center">
+<div style="flex:1 1 380px;min-width:0"><p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;color:#E8C352">THE REPORT</p>
+<h2 id="rep-h" style="margin:16px 0 0;font-family:'Newsreader',serif;font-weight:400;font-size:56px;line-height:1.02;letter-spacing:-.02em">Honest, the way a good tutor is.</h2>
+<p style="margin:20px 0 0;font-size:17px;line-height:1.6;color:#C2BFB7">Scores for reasoning, communication, how you used hints and technical fluency. Your best moment, the one thing to fix, and how a strong candidate would have approached it.</p></div>
+<div style="flex:1 1 440px;min-width:0;padding:32px;border-radius:20px;background:radial-gradient(120% 120% at 0% 0%,#191A18,#0E0F0E);border:1px solid #262825">
+<p style="margin:0;font-family:'Caveat',cursive;font-size:56px;line-height:1;color:#F3F1EC;text-decoration:underline;text-decoration-color:#E8C352;text-underline-offset:10px;text-decoration-thickness:2px">Promising</p>
+<p style="margin:18px 0 0;font-family:'Newsreader',serif;font-size:20px;line-height:1.4;color:#E6E4DE">You found the key idea quickly but needed a nudge to explain why the bigger orbit is slower.</p>
+<div style="display:flex;flex-direction:column;gap:14px;margin-top:28px">
+<sc-for list="{{scores}}" as="s" hint-placeholder-count="4">
+<div style="display:grid;grid-template-columns:130px 1fr 24px;gap:16px;align-items:center;font-size:14px"><span style="color:#C2BFB7">{{s.k}}</span><span style="height:4px;border-radius:2px;background:#232523"><span class="bar-in" style="display:block;height:4px;border-radius:2px;background:#E8C352;width:{{s.w}}"></span></span><b style="font-weight:500;text-align:right">{{s.v}}</b></div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section id="subjects" aria-labelledby="sub-h" style="max-width:1200px;margin:0 auto;padding:40px 32px 120px">
+<h2 id="sub-h" style="margin:0;font-family:'Newsreader',serif;font-weight:400;font-size:56px;letter-spacing:-.02em;text-align:center">Pick a subject. <i style="color:#C2BFB7">Meet a problem.</i></h2>
+<p style="margin:16px 0 0;text-align:center;font-size:16px;color:#C2BFB7">Each interview is one original problem, about 20 minutes.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:56px">
+<sc-for list="{{subjects}}" as="s" hint-placeholder-count="4">
+<a href="https://telosapp.co.uk/register?next=/interview" style="display:flex;flex-direction:column;gap:20px;min-height:260px;padding:28px;border-radius:20px;background:#17171A;border:1px solid #2C2C31;color:#F3F1EC">
+<span style="font-family:'Caveat',cursive;font-size:40px;line-height:1">{{s.name}}</span>
+<span style="flex:1;font-family:'Newsreader',serif;font-style:italic;font-size:20px;line-height:1.35;color:#E6E4DE">{{s.teaser}}</span>
+<span style="display:flex;justify-content:space-between;font-size:13px;color:#A19F98"><span>10 original problems</span><span style="color:#F2D57E">Start →</span></span>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section id="passes" aria-labelledby="pass-h" style="max-width:1200px;margin:0 auto;padding:40px 32px 120px">
+<h2 id="pass-h" style="margin:0;font-family:'Newsreader',serif;font-weight:400;font-size:56px;letter-spacing:-.02em;text-align:center">One free interview. <i style="color:#C2BFB7">Then a pass.</i></h2>
+<p style="margin:16px 0 0;text-align:center;font-size:16px;color:#C2BFB7">One-off payments. Nothing renews.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:56px">
+<sc-for list="{{passes}}" as="p" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:16px;padding:28px;border-radius:20px;background:{{p.bg}};border:1px solid {{p.bd}}">
+<span style="display:flex;justify-content:space-between;align-items:center;font-size:15px;color:#E6E4DE">{{p.name}}<sc-if value="{{p.badge}}" hint-placeholder-val="{{false}}"><span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;color:#0F0F11;background:#E8C352;padding:3px 7px;border-radius:4px">{{p.badge}}</span></sc-if></span>
+<span style="font-family:'Newsreader',serif;font-size:52px;line-height:1">{{p.price}}</span>
+<span style="flex:1;font-size:14px;line-height:1.55;color:#C2BFB7">{{p.note}}</span>
+<a href="https://telosapp.co.uk/interview/passes" style="display:flex;justify-content:center;align-items:center;height:46px;border-radius:999px;background:{{p.btnbg}};color:{{p.btnc}};font-weight:600;font-size:14px;border:1px solid #34332F">{{p.cta}}</a>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="max-width:1200px;margin:0 auto;padding:80px 32px 160px;text-align:center">
+<h2 style="margin:0;font-family:'Newsreader',serif;font-weight:400;font-size:96px;line-height:.98;letter-spacing:-.035em">Walk in having <i style="color:#E8C352">done it before.</i></h2>
+<p style="margin:28px auto 0;max-width:480px;font-size:18px;color:#C2BFB7">Interviews run through December. Your first practice takes twenty minutes and costs nothing.</p>
+<a class="btn-gold" href="#subjects" style="margin-top:40px">Start your free interview</a>
+</section>
+<footer style="border-top:1px solid #222226;padding:32px;text-align:center;font-size:13px;color:#A19F98">Telos Interview is a practice tool, not affiliated with Oxford, Cambridge or any university. Built by Telos.</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const wave = [8, 14, 22, 12, 28, 18, 30, 14, 24, 10, 26, 30, 12, 20, 8, 16, 28, 18, 12, 24, 10, 16, 6, 12, 20, 14, 8, 6].map(h => h + 'px');
+    const beats = [
+      { n: '1', t: 'A problem you haven’t seen.', d: 'Written for Telos, not lifted from a past paper you’ve memorised. Real interviewers want to watch you meet something new.' },
+      { n: '2', t: 'A tutor that asks “why?”', d: 'Talk with your microphone or type. Sketch on the scratchpad. The tutor catches slips and only gives a hint when you’re genuinely stuck.' },
+      { n: '3', t: 'An honest report.', d: 'Four scores, your best moment, what to fix next time, and how a strong candidate would have gone about it.' }
+    ];
+    const scores = [['Reasoning', 7], ['Communication', 8], ['Using hints', 6], ['Fluency', 6]].map(([k, v]) => ({ k, v, w: v * 10 + '%' }));
+    const subjects = [
+      { name: 'Mathematics', teaser: 'Find every f with f(x) + 2f(1 − x) = x².' },
+      { name: 'Physics', teaser: 'You throw a wrench forwards from the ISS. Where is it one orbit later?' },
+      { name: 'Engineering', teaser: 'Why can’t you build a 1 km Eiffel Tower out of the same steel?' },
+      { name: 'Natural Sciences', teaser: 'When you lose a kilogram of fat, where does it physically go?' }
+    ];
+    const D = { bg: '#17171A', bd: '#2C2C31', btnbg: 'transparent', btnc: '#F3F1EC', badge: '' };
+    const passes = [
+      { ...D, name: 'First interview', price: 'Free', note: 'One full interview and report with a Telos account.', cta: 'Start free' },
+      { ...D, name: '7-day pass', price: '£9.99', note: 'Unlimited mock interviews for 7 days. No auto-renewal.', cta: 'Get 7 days' },
+      { ...D, name: 'Season pass', price: '£29', note: 'Unlimited mock interviews until 20 December. One payment.', cta: 'Get the season', badge: 'BEST FOR DECEMBER', bg: 'linear-gradient(180deg,#17150E,#17171A 70%)', bd: '#6B5A26', btnbg: '#E8C352', btnc: '#0F0F11' },
+      { ...D, name: 'Season + live mock', price: '£59', note: 'Everything in the season pass, plus a 30-minute live mock with Vinu, a human tutor, and written feedback.', cta: 'Book with Vinu' }
+    ];
+    return { wave, beats, scores, subjects, passes };
+  }
+}
+</script>
+</body>
+</html>
