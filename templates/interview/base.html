@@ -18,9 +18,9 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e0e0e'/%3E%3Cpath d='M18 44 L30 20 L34 30 L46 18' stroke='%23f3f1ec' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Caveat:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/interview.css') }}?v=4">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/interview.css') }}?v=5">
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -35,15 +35,17 @@
       </nav>
     </div>
     <nav class="site-nav">
+      <a class="nav-hide-sm" href="{{ url_for('interview.home') }}#subjects">Subjects</a>
+      {% if has_access %}
+        <span class="pass-pill" title="Your pass is active">Pass active</span>
+      {% else %}
+        <a href="{{ url_for('interview.passes') }}">Passes</a>
+      {% endif %}
       {% if current_user.is_authenticated %}
         <a class="nav-hide-sm" href="{{ url_for('interview.history') }}">Your interviews</a>
       {% else %}
         <a class="nav-hide-sm" href="{{ url_for('login', next=request.path) }}">Sign in</a>
-      {% endif %}
-      {% if has_access %}
-        <span class="pass-pill" title="Your pass is active">Pass active</span>
-      {% else %}
-        <a href="{{ url_for('interview.passes') }}">Pricing</a>
+        <a class="nav-cta" href="{{ url_for('register', next=url_for('interview.home')) }}">Start free</a>
       {% endif %}
     </nav>
   </header>
