@@ -36,7 +36,33 @@ wiped machine, because it lives in the GitHub repo.
   eight layouts; the landing page inlines generated critical CSS
   (`scripts/build_critical_css.py`) and loads telos.css/landing.css async.
 - **Interview season banner** at the top of the landing page, counting down
-  to the real season end (`INTERVIEW_SEASON_END`), gone after it.
+  to the real season end (`INTERVIEW_SEASON_END`), gone after it. Evening
+  restyle: purple/pink with a pink "LIMITED TIME" flag and pink button (the
+  owner wanted it off-palette so it stands out from the gold app), plus the
+  owner's option (c), copy only: "1 · Your first interview, free" then
+  "2 · Then Telos Pro, free for 7 days" with a trial link (visitors →
+  `/register?plan=year`, signed in → `/subscription#plans`, hidden for Pro).
+  The fine print says Interview passes are separate from Pro, because Pro
+  does not include Interview. Options (a) Pro includes Interview and (b) a
+  discounted bundle were offered and not chosen.
+- **Evening UX round** (owner feedback):
+  * Subject picker readability: big bold serif subject names, bold level
+    headings with a gold dot, 58px board cards, 24px tick box, gold ticked
+    state.
+  * Interview scratchpad (phone): the question floats on a draggable
+    frosted-glass panel (`#padQ` in `interview.html`, logic in
+    `interview_room.js`): drag by its bar (finger/mouse/pen), tap to
+    collapse/expand in place, fades while writing, position kept per
+    interview in sessionStorage. Hidden from 900px, where the problem sits
+    beside the pad.
+  * Pro gate on /revise now says "Practice is a Telos Pro feature"; page
+    title Practice. The `?from=` slug is now `practice`.
+  * 7-day Pro trial pushed: onboarding card with a gold "Save and start my
+    7 free days" (saves subjects first, then `/subscription?from=onboarding
+    #plans`; "Continue free" kept; hidden for Pro); landing hero "7 DAYS
+    FREE" callout and a pricing band. Terms always beside the offer: card
+    required, renews unless cancelled before day 7.
+  * Landing: "CAME FROM @VINI_NOESIS" lost its question mark.
 - **Lighthouse, production landing** (after all of the above): accessibility
   100, best practices 100, SEO 100; performance desktop 93, mobile 53-63.
   Mobile first paint went 4.8s → 1.6-2.6s, but style/layout work (blurred
@@ -152,6 +178,8 @@ Order (from the addendum): `0 → 0.4 → 0.6 → 1 → 2 → 3 → 2.5 → 5 �
 | 15 | `/favicon.ico`; Google Fonts non-blocking (preload + media swap) in all eight layouts | `7a69d3b` | **live** 2026-11-30 |
 | 15 | Landing critical CSS: generated inline `<style>` for the first screen, full stylesheets async; `test_landing` fails if it is stale | `ff85479` | **live** 2026-11-30 |
 | 15 | Interview season banner at the top of the landing page; countdown to `INTERVIEW_SEASON_END`, hidden after; link tagged `?r=landing_banner` | `2251d11` | **live** 2026-11-30 |
+| 15 | Evening UX round: subject picker readability, scratchpad glass question panel, "Practice" Pro gate, 7-day trial on onboarding + landing, banner purple/pink "LIMITED TIME" | `bed123b` | **live** 2026-11-30 |
+| 15 | Banner option (c): "first interview free, then Pro free for 7 days"; TikTok eyebrow question mark removed; flaky room test fixed (compare autoescaped text) | `27f1a83` | **live** 2026-11-30 |
 | 7, 10 | Percentile, boundary simulator | — | W4 of the launch; the National Mock is the first cohort |
 | 8 | Weekly parent report | — | **cut** (2026-08-25) |
 
@@ -339,6 +367,12 @@ paper. It runs on school timescales, so it is aimed at the January sitting
    the same webhook + verify-then-grant pattern has processed 6 real one-off
    and subscription payments, but no Interview pass has been bought yet.
 7. **Content:** 40 problems (10 per subject). The owner is writing more.
+
+**After the evening round:** check on a phone that the scratchpad's glass
+question panel drags and collapses smoothly with a finger (and an Apple
+Pencil if available) and that the onboarding trial button lands on the
+plans. `onboarding_trial_clicked` and `?r=landing_banner` /
+`?from=landing_banner` are the events to watch for whether the push works.
 
 **Telos 2.0 redesign — "done means":** all suites pass ✓; landing / Today /
 Interview home built to the artboards ✓; Lighthouse accessibility ≥ 95 on
