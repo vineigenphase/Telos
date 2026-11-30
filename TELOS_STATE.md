@@ -110,7 +110,7 @@ Order (from the addendum): `0 → 0.4 → 0.6 → 1 → 2 → 3 → 2.5 → 5 �
 | 13 | W2 — the National Mock: event row, `/nm`, `/national-mock`, first-touch attribution, the event lock | `6aa1962` | **live** |
 | 13 | W4 — cohort ranking, percentile suppression, the release script | `02fa6af` | **built, never run on real data** |
 | 13 | `/practice-papers` — the one public, indexable page; nm1 re-dated to Sat 10 Oct | — | **live** |
-| 14 | Telos Interview — AI mock Oxbridge interviews at `/interview`, own layout, three one-off passes | `fbbae02` `728192d` | **live** since 2026-10-27 (`95744e3`). Passes show "Payments open soon" until the `STRIPE_PRICE_INTERVIEW_*` variables are set |
+| 14 | Telos Interview — AI mock Oxbridge interviews at `/interview`, own layout, three one-off passes | `fbbae02` `728192d` | **live** since 2026-10-27 (`95744e3`). 7-day and season passes on sale since 2026-11-30; the £59 pass waits for `INTERVIEW_BOOKING_URL` |
 | 15 | Telos 2.0 redesign, step 1 — "marked script" tokens: warm charcoal `--bg #0F0F11`, gold `#E8C352`, paper tokens, radii 6/8/14/20, Schibsted Grotesk + JetBrains Mono + Caveat | `679c6a2` | **live** 2026-11-30 |
 | 15 | Redesign step 2 — nav: Today · Papers · Insights (heatmap + stats) · Practice, plus "Exam mode" and "Account" groups; phone bar has a gold "Mark a paper" button in the middle; the menu sheet opens from a phone top bar | see git log | **live** 2026-11-30 |
 | 15 | Redesign step 3 — dashboard becomes **Today**: "Tonight's three" on an ivory paper card (Pro picks; free users get weak topics + an unlock row), 7-day tick strip vs 4 papers/week, grade-ruler cards per subject, "where marks are going", Interview teaser. 1.5 min/mark estimate | `d53edcb` | **live** 2026-11-30 |
@@ -291,6 +291,8 @@ since 2026-10-27; `ANTHROPIC_API_KEY` is set; full brief in
 
 1. Anthropic Console: an API key for Telos, with a monthly spend limit
    (start at $40).
+**2026-11-30: steps 2-3 done** except `FOUNDER` and `INTERVIEW_BOOKING_URL` — product `prod_ViviVHtgycBN5q`, prices set in Railway, `check_stripe.py` READY, week + season checkouts verified to reach Stripe. Stale test-mode customer ids are now replaced at checkout (`stripe_customer_for()` in app.py).
+
 2. Stripe, live mode: product "Telos Interview" with three one-off prices,
    £9.99, £29 and £59, and the promo code `FOUNDER`.
 3. Railway variables: `ANTHROPIC_API_KEY`, `STRIPE_PRICE_INTERVIEW_WEEK`,
