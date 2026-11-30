@@ -1,4 +1,4 @@
-﻿# Telos
+# Telos
 
 **A past-paper tracker that tells A-level and SQA students the grade they are
 actually on, and the three questions that would move it.**
