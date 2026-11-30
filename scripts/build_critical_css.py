@@ -40,7 +40,7 @@ CRITICAL_CLASSES = {
     "lx-ivb", "lx-ivb-in", "lx-ivb-copy", "lx-ivb-k", "lx-ivb-live", "lx-ivb-h",
     "lx-ivb-p", "lx-ivb-cta", "lx-ivb-btn", "lx-ivb-count", "lx-ivb-fine",
     "lx-ivb-board", "lx-ivb-board-k", "lx-ivb-chalk", "lx-ivb-mic", "lx-ivb-mic-dot",
-    "lx-ivb-wave", "lx-ivb-think", "lx-ivb-flag",
+    "lx-ivb-wave", "lx-ivb-think", "lx-ivb-flag", "lx-ivb-steps", "lx-ivb-n",
     "lx-trial", "lx-trial-pill", "lx-trial-copy",   # the trial line in the hero
     "logo-mark", "skip",
 }

@@ -996,8 +996,15 @@ def interview_season_banner():
     days = (end - datetime.now(timezone.utc).date()).days
     if days < 0:
         return None
+    pro = current_user.is_authenticated and user_is_pro(current_user)
     return {"days": days, "end": f"{end.day} {end:%B}",
-            "from_price": interview_from_price()}
+            "from_price": interview_from_price(),
+            # Step 2 of the banner's offer: the Pro trial. Not shown to Pro
+            # members; signed-in students go straight to the plans.
+            "trial_days": None if pro else TRIAL_DAYS,
+            "trial_url": (url_for("subscription", **{"from": "landing_banner"}) + "#plans"
+                          if current_user.is_authenticated
+                          else url_for("register") + "?plan=year")}
 
 
 def interview_from_price():

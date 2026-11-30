@@ -215,6 +215,13 @@ check("...linking to Interview with its own source tag",
       "/interview?r=landing_banner" in b, True)
 check("...with the real season end date", "season pass runs to 20 December" in b, True)
 check("...and it comes before the hero", b.find('class="lx-ivb"') < b.find('class="lp-hero'), True)
+check("...offering step 1, the free interview, then step 2, the Pro trial",
+      "Your first interview, free." in b and f"Then Telos Pro, free for {A.TRIAL_DAYS} days" in b, True)
+check("...with the trial linked for a visitor", "/register?plan=year" in b.split('class="lx-ivb-steps"', 1)[-1][:2000], True)
+check("...and saying Interview passes are separate from Pro", "separate from Pro" in b, True)
+pb = user.get("/home").get_data(as_text=True)
+if A.user_is_pro(A.load_user("1")):
+    check("a Pro member is not offered the Pro trial in the banner", 'class="lx-ivb-steps"' in pb, False)
 os.environ["INTERVIEW_SEASON_END"] = "2000-12-20"
 b = app.test_client().get("/").get_data(as_text=True)
 check("after the season the banner is gone, not counting down to nothing",
