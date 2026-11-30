@@ -61,6 +61,32 @@ stripe.api_key = os.environ.get("STRIPE_SECRET_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 STRIPE_ENABLED = bool(stripe.api_key)
 
+
+def stripe_customer_for(user):
+    """The user's Stripe customer in the current mode, creating one if needed.
+
+    A stored id can be stale: customers created before Stripe went live
+    (2026-08-28) exist only in test mode, and every live checkout for them
+    failed with "No such customer". Checked on each checkout and replaced if
+    Stripe no longer knows it (or it was deleted), so the next purchase works.
+    """
+    cid = user.stripe_customer_id
+    if cid:
+        try:
+            cust = stripe.Customer.retrieve(cid)
+            if not getattr(cust, "deleted", False):
+                return cid
+        except stripe.error.InvalidRequestError as exc:
+            if getattr(exc, "code", None) != "resource_missing":
+                raise
+        app.logger.warning("Stripe customer %s for user %s is missing in this mode; "
+                           "creating a new one", cid, user.id)
+    cust = stripe.Customer.create(email=user.email, metadata={"user_id": user.id})
+    with get_db() as db:
+        db.execute("UPDATE users SET stripe_customer_id=? WHERE id=?", (cust.id, user.id))
+    user.stripe_customer_id = cust.id
+    return cust.id
+
 # Legacy £2/month. Kept active forever for the handful of people already on it —
 # nobody is migrated or cancelled. STRIPE_PRICE_ID is the old variable name.
 STRIPE_PRICE_LEGACY  = os.environ.get("STRIPE_PRICE_LEGACY") or os.environ.get("STRIPE_PRICE_ID", "")
@@ -2451,14 +2477,7 @@ def create_checkout():
         return redirect(url_for("subscription"))
 
     try:
-        customer_id = current_user.stripe_customer_id
-        if not customer_id:
-            cust = stripe.Customer.create(email=current_user.email,
-                                          metadata={"user_id": current_user.id})
-            customer_id = cust.id
-            with get_db() as db:
-                db.execute("UPDATE users SET stripe_customer_id=? WHERE id=?",
-                           (customer_id, current_user.id))
+        customer_id = stripe_customer_for(current_user)
 
         sess = stripe.checkout.Session.create(
             customer=customer_id,
@@ -2761,14 +2780,7 @@ def mock_checkout(mid):
         flash("You already own that set.", "success")
         return redirect(url_for("mocks"))
     try:
-        customer_id = current_user.stripe_customer_id
-        if not customer_id:
-            cust = stripe.Customer.create(email=current_user.email,
-                                          metadata={"user_id": current_user.id})
-            customer_id = cust.id
-            with get_db() as db:
-                db.execute("UPDATE users SET stripe_customer_id=? WHERE id=?",
-                           (customer_id, current_user.id))
+        customer_id = stripe_customer_for(current_user)
         sess = stripe.checkout.Session.create(
             mode="payment",
             customer=customer_id,

@@ -807,7 +807,7 @@ def results(attempt_id):
 @login_required
 def buy(paper_code):
     """Start a one-time Checkout for a single paper."""
-    from app import STRIPE_ENABLED, stripe
+    from app import STRIPE_ENABLED, stripe, stripe_customer_for
 
     with get_db() as db:
         paper = db.execute(
@@ -840,14 +840,7 @@ def buy(paper_code):
         return redirect(url_for("exam.index"))
 
     try:
-        customer_id = current_user.stripe_customer_id
-        if not customer_id:
-            cust = stripe.Customer.create(email=current_user.email,
-                                          metadata={"user_id": current_user.id})
-            customer_id = cust.id
-            with get_db() as db:
-                db.execute("UPDATE users SET stripe_customer_id=? WHERE id=?",
-                           (customer_id, current_user.id))
+        customer_id = stripe_customer_for(current_user)
         sess = stripe.checkout.Session.create(
             mode="payment",
             customer=customer_id,
