@@ -110,7 +110,10 @@ boundary_scripts = count_dir("scripts/boundaries", ".py")
 deps = len([l for l in open(os.path.join(ROOT, "requirements.txt"), encoding="utf-8")
             if l.strip() and not l.startswith("#")])
 
-css = sum(1 for f in os.listdir(os.path.join(ROOT, "static/css")) if f.endswith(".css")
+# landing-critical.css is generated from the others (scripts/build_critical_css.py),
+# so it is not "hand-written" and counting it would count those rules twice.
+css = sum(1 for f in os.listdir(os.path.join(ROOT, "static/css"))
+          if f.endswith(".css") and f != "landing-critical.css"
           for _ in open(os.path.join(ROOT, "static/css", f), encoding="utf-8"))
 js = sum(1 for f in os.listdir(os.path.join(ROOT, "static/js")) if f.endswith(".js")
          for _ in open(os.path.join(ROOT, "static/js", f), encoding="utf-8"))

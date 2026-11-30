@@ -204,6 +204,24 @@ check("and robots are not told to skip it",
       "/practice-papers" in app.test_client().get(
           "/robots.txt").get_data(as_text=True), False)
 
+# ── Critical CSS ─────────────────────────────────────────────────────────────
+# The first screen paints from an inline <style> generated out of telos.css and
+# landing.css. If either stylesheet changes and the generated file is not
+# rebuilt, the hero would paint with stale rules and then jump when the real
+# ones land. Rebuild: .venv\Scripts\python.exe scriptsuild_critical_css.py
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+import build_critical_css as BC  # noqa: E402
+with open(os.path.join(BC.ROOT, BC.OUT), encoding="utf-8") as f:
+    committed = f.read()
+landing_body = app.test_client().get("/").get_data(as_text=True)
+check("landing-critical.css is up to date with telos.css + landing.css (rebuild it)",
+      committed == BC.build(), True)   # text-mode read: CRLF checkouts compare equal
+check("...and the landing page inlines it", committed.strip()[:60] in landing_body, True)
+check("...including the rule that shows revealed hero content",
+      ".lp-reveal-ready .reveal.in" in committed, True)
+check("the full stylesheets no longer block the first paint",
+      '<link rel="stylesheet" href="/static/css/telos.css">' in landing_body.split("<noscript>")[0], False)
+
 print()
 print("ALL PASS" if not fails else f"FAILURES ({len(fails)}): {fails}")
 sys.exit(1 if fails else 0)
