@@ -118,27 +118,23 @@ try:
         s["_fresh"] = True
     html = c.get("/").data.decode()
     check("free user sees the upgrade teaser", "Unlock with Pro" in html, True)
-    check("free user does not see the Next up card", 'class="nextup"' in html, False)
-    check("free user does not see a prescription", "rx-item" in html, False)
+    # Telos 2.0 Today (2026-11-30): picks render as t3-row in the paper card.
+    check("free user does not see a prescription", 't3-row' in html, False)
+    check("free user gets the unlock row instead", "Unlock your next three questions" in html, True)
 
     # 7. Pro user gets the panel, and every pick shows its reason
     with get_db() as db:
         db.execute("UPDATE users SET grandfathered=true WHERE id=?", (uid,))
     html = c.get("/").data.decode()
-    check("pro user sees the Next up card", 'class="nextup"' in html, True)
-    # Match the heading element, not the bare word: "Today" also appears as a
-    # timeline day label, which made the old assertion pass for the wrong
-    # reason once the panel it was checking for no longer existed.
-    check("section is headed Next up",
-          '<h2 class="section-title">Next up</h2>' in html, True)
-    # The lead pick is the Next up card; picks 2 and 3 are compact rows.
-    check("the two follow-up picks are rendered",
-          html.count('class="rx-item"'), 2)
-    check("stat row is rendered", 'class="statrow"' in html, True)
+    # Telos 2.0 Today (2026-11-30), changed on purpose: the Next up card plus
+    # two compact rows became the three rows of "Tonight's three". What these
+    # checks protect is unchanged — three picks, each with its why and cost.
+    check("pro user sees Tonight's three", "Tonight&#39;s three" in html or "Tonight's three" in html, True)
+    check("all three picks are rendered", html.count('t3-row'), 3)
     # Jinja escapes the apostrophe in "You're", so match past it.
     check("the why line is shown", "at 30% on Complex Numbers" in html, True)
     check("the per-paper cost is shown", "marks/paper" in html, True)
-    check("a new-question pick is tagged", "rx-tag new" in html, True)
+    check("a new-question pick offers Start", ">Start</a>" in html, True)
 
     # 8. The panel is driven by the data, not hardcoded — fix the weak topic
     #    and it must drop out of the recommendations

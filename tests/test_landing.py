@@ -44,8 +44,10 @@ check("...and it is the landing template", "lp-hero" in body, True)
 check("...with a signup call to action", "/register" in body, True)
 check("...and a way back in", "/login" in body, True)
 
+# Telos 2.0 (2026-11-30): the dashboard became "Today"; its marker is the
+# Tonight's three paper card, which renders for every signed-in account.
 check("signed in, / is still the dashboard",
-      "statrow" in user.get("/").get_data(as_text=True), True)
+      'class="paper-card"' in user.get("/").get_data(as_text=True), True)
 
 # Prices are data-driven. The rule is in TELOS_STATE.md and a marketing page is
 # the most tempting place in the app to break it.
