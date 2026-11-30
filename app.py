@@ -485,13 +485,13 @@ def allowed_file(fname):
 # status tokens in telos.css; templates read these rather than restating hexes.
 # The ramp runs brass (top) through neutral to a muted rust, so a low grade is
 # stated rather than alarmed — nothing here should look like a red error.
-GRADE_COLOURS = {
-    "A*": "#C9A227",   # brass, the accent itself
-    "A":  "#A9932F",
-    "B":  "#7F8A6E",
-    "C":  "#7A7973",
-    "D":  "#9C7A55",
-    "E":  "#B4574C",
+GRADE_COLOURS = {     # Telos 2.0: gold ink at the top, sage, then rust
+    "A*": "#E8C352",   # gold, the accent itself
+    "A":  "#CDB560",
+    "B":  "#8FA878",   # sage
+    "C":  "#A19F98",   # the muted grey: neither good news nor bad
+    "D":  "#D08F45",
+    "E":  "#D9806D",   # rust, lifted to 4.5:1 on the card
 }
 
 

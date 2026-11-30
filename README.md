@@ -1,4 +1,4 @@
-# Telos
+﻿# Telos
 
 **A past-paper tracker that tells A-level and SQA students the grade they are
 actually on, and the three questions that would move it.**
@@ -272,7 +272,7 @@ list. Secrets live in Railway and never in the repository.
 
 Eight runtime dependencies — the eighth is `anthropic`, for Telos Interview.
 There is no JavaScript build step, no bundler and
-no CSS framework — ~6,000 lines of hand-written CSS and 1839 of vanilla JS.
+no CSS framework — ~5,600 lines of hand-written CSS and 1870 of vanilla JS.
 
 ---
 

@@ -10,6 +10,7 @@
    it works on a train with one bar of signal, which is where a lot of past
    papers get marked. #}
 {% extends "base.html" %}
+{% import "_icons.html" as icons %}
 {% block title %}{{ paper.part }} {{ paper.year }} — {{ subject }} — Telos{% endblock %}
 {% block content %}
 
@@ -56,9 +57,12 @@
         <span class="mcq-review-n">{{ q.n }}</span>
         {% if key %}
         <span class="mcq-review-given">{{ q.given or '–' }}</span>
-        {% if not q.is_correct %}<span class="mcq-review-key">{{ q.correct }}</span>{% endif %}
+        {% if q.is_correct %}{{ icons.tick(16) }}<span class="sr-only">correct</span>
+        {% else %}<span class="mcq-review-key">{{ q.correct }}</span>{% endif %}
         {% else %}
-        <span class="mcq-review-given">{{ '✓' if q.is_correct else ('✗' if q.answered else '–') }}</span>
+        {% if q.is_correct %}{{ icons.tick(16) }}<span class="sr-only">correct</span>
+        {% elif q.answered %}<span class="mk-part">0</span><span class="sr-only">wrong</span>
+        {% else %}<span class="mcq-review-given">–</span>{% endif %}
         {% endif %}
       </div>
       {% endfor %}

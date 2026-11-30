@@ -132,69 +132,6 @@
   text-wrap: pretty;
 }
 
-.lp-cta {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 32px;
-}
-
-.lp-cta-note {
-  margin: 16px 0 0;
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-/* ── The device ────────────────────────────────────────────────────────────
-   A sticky stage: the mockup starts small and slightly tilted, then rises and
-   flattens as it scrolls into place. This is the one piece of showmanship on
-   the page, and it is doing a job — it is the first sight of the product. */
-.lp-stage {
-  margin-top: 54px;
-  perspective: 1600px;
-}
-
-.lp-device {
-  position: relative;
-  margin: 0 auto;
-  max-width: 1060px;   /* tracks .lp-wrap; see the note there */
-  border: 1px solid var(--border-2);
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.9);
-  overflow: hidden;
-  transform-origin: 50% 0%;
-}
-
-/* The window chrome — three dots and a title, enough to read as an app window
-   without pretending to be a specific operating system. */
-.lp-device-bar {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 13px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
-}
-
-.lp-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--border-2);
-}
-
-.lp-device-title {
-  margin-left: 8px;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.lp-shot { display: block; }
-
 /* ── Sections ──────────────────────────────────────────────────────────────*/
 .lp-section { padding: 108px 0 0; }
 
@@ -209,30 +146,12 @@
   margin: 0 0 14px;
 }
 
-.lp-h2 {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(1.9rem, 4.2vw, 2.9rem);
-  line-height: 1.14;
-  letter-spacing: -0.015em;
-  margin: 0;
-  text-wrap: balance;
-}
-
 .lp-p {
   margin: 16px 0 0;
   font-size: 1rem;
   line-height: 1.65;
   color: var(--muted-2);
   max-width: 58ch;
-}
-
-.lp-panel {
-  margin-top: 30px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--card);
-  padding: 22px;
 }
 
 /* ── Mockup internals ──────────────────────────────────────────────────────
@@ -330,109 +249,6 @@
 
 .mk-bar span { display: block; height: 100%; background: var(--accent); }
 
-/* ── Split rows ────────────────────────────────────────────────────────────*/
-.lp-split {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 26px;
-  align-items: center;
-}
-
-/* ── Pricing ───────────────────────────────────────────────────────────────*/
-.lp-plans {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-  margin-top: 30px;
-  align-items: stretch;
-}
-
-.lp-plan {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 24px 22px;
-  background: var(--card);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-/* Same brass treatment as the in-app subscription page, so the paid plan reads
-   identically on both sides of signing up. */
-.lp-plan.pro {
-  border-color: var(--accent);
-  position: relative;
-  overflow: hidden;
-}
-
-.lp-plan.pro::before {
-  content: "";
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 3px;
-  background: var(--accent);
-}
-
-.lp-plan-name {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.lp-plan-flag {
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
-  color: var(--accent-2);
-  border: 1px solid rgba(var(--accent-rgb), 0.42);
-  border-radius: 4px;
-  padding: 2px 7px;
-}
-
-.lp-plan-price {
-  font-family: var(--serif);
-  font-size: 2.6rem;
-  line-height: 1;
-}
-
-.lp-plan.pro .lp-plan-price { color: var(--accent-2); }
-
-.lp-plan-period { font-size: 0.8rem; color: var(--muted); margin-top: -6px; }
-.lp-plan-sub { font-size: 0.78rem; color: var(--accent-2); }
-
-.lp-feature {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  font-size: 0.85rem;
-  color: var(--muted-2);
-  padding: 3px 0;
-}
-
-.lp-feature svg { flex: 0 0 auto; margin-top: 3px; color: var(--muted); }
-.lp-feature.soon { color: var(--muted); }
-
-.lp-soon-tag {
-  font-size: 9px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-  border: 1px solid var(--border-2);
-  border-radius: 3px;
-  padding: 1px 5px;
-  margin-left: auto;
-}
-
-/* ── Closing ───────────────────────────────────────────────────────────────*/
-.lp-close {
-  padding: 118px 0 96px;
-  text-align: center;
-}
-
 .lp-footer {
   border-top: 1px solid var(--border);
   padding: 26px 0 40px;
@@ -492,30 +308,10 @@
   transform: none;
 }
 
-/* The hero device gets the same treatment with a longer throw, so it rises and
-   flattens out of its tilt rather than simply fading. Its base state is fully
-   visible — if the script never runs, the product shot is still the first
-   thing you see, which is the whole point of it. */
-.lp-device { will-change: opacity, transform; }
-
-.lp-reveal-ready .lp-device {
-  opacity: 0;
-  transform: translateY(46px) scale(0.955) rotateX(7deg);
-  transition: opacity 900ms cubic-bezier(0.22, 0.61, 0.36, 1),
-              transform 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-.lp-reveal-ready .lp-device.in {
-  opacity: 1;
-  transform: none;
-}
-
 /* ── Wider screens ─────────────────────────────────────────────────────────*/
 @media (min-width: 720px) {
   .lp-wrap { padding: 0 32px; }
   .lp-hero { padding-top: 104px; }
-  .lp-split { grid-template-columns: 1fr 1fr; gap: 46px; }
-  .lp-plans { grid-template-columns: 1fr 1fr; gap: 20px; }
   .lp-section { padding-top: 132px; }
 }
 
@@ -523,42 +319,12 @@
   /* Show everything, move nothing — including the page itself, which must
      jump rather than glide for anyone who has asked for less motion. */
   html { scroll-behavior: auto; }
-  .lp-reveal-ready .reveal,
-  .lp-reveal-ready .lp-device {
+  .lp-reveal-ready .reveal {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
   .lp-nav { transition: none; }
-}
-
-/* ── Three plans ────────────────────────────────────────────────────────────
-   Two plans sat side by side comfortably; three need the grid told explicitly,
-   or the recommended one loses the width that makes it read as recommended. */
-.lp-plans.three {
-  grid-template-columns: 1fr;
-  align-items: stretch;
-}
-
-@media (min-width: 900px) {
-  .lp-plans.three { grid-template-columns: repeat(3, 1fr); }
-}
-
-/* Features grow, the button sits on the floor of the card. Without this the
-   three cards' buttons land at three different heights, which reads as an
-   accident rather than a hierarchy. */
-.lp-plan-features {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-bottom: 18px;
-}
-
-.lp-plan-note {
-  margin-top: 10px;
-  font-size: 0.76rem;
-  color: var(--muted);
 }
 
 /* ── The monthly second thought ─────────────────────────────────────────────
@@ -606,162 +372,6 @@
   justify-content: center;
 }
 
-/* ── Tutoring ───────────────────────────────────────────────────────────────
-   A different kind of offer from the product above it, so it gets its own
-   ground rather than another row of plan cards. */
-.lp-tutor { border-top: 1px solid var(--border); }
-
-.lp-tutor-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-  margin-top: 30px;
-}
-
-/* Four cards, so three columns would strand one alone on a second row. Two
-   columns from 860px gives a tidy 2x2 on a tablet; four across only once
-   there is room for the cards not to be cramped. */
-@media (min-width: 860px) {
-  .lp-tutor-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (min-width: 1180px) {
-  .lp-tutor-grid { grid-template-columns: repeat(4, 1fr); }
-}
-
-.lp-tutor-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 24px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface, transparent);
-}
-
-.lp-tutor-cta-card {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 5%, transparent);
-}
-
-.lp-tutor-cta-card .btn { margin-top: auto; }
-
-.lp-tutor-h {
-  font-family: var(--serif);
-  font-size: 1.2rem;
-  font-weight: 500;
-  margin: 0;
-}
-
-.lp-tutor-p {
-  font-size: 0.88rem;
-  line-height: 1.65;
-  color: var(--muted);
-  margin: 0;
-}
-
-.lp-tutor-list {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: 4px 0 0;
-  padding: 0;
-}
-
-.lp-tutor-list li {
-  font-size: 0.76rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--accent);
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-  border-radius: 100px;
-  padding: 3px 10px;
-}
-
-/* ── Exam Mode ───────────────────────────────────────────────────────────── */
-/*
-   The five papers as a row of cards, then three points, then the price. Kept
-   quieter than the hero on purpose: this section has to carry facts — question
-   counts, durations, what you get — and a visitor reading it is already
-   interested. The selling was done above.
-*/
-.lp-exam-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin-top: 30px;
-}
-
-@media (min-width: 700px) {
-  .lp-exam-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-/* Five cards, so at the widest size they sit in one row rather than leaving a
-   lone card stranded on a second. */
-@media (min-width: 1120px) {
-  .lp-exam-grid { grid-template-columns: repeat(5, 1fr); }
-}
-
-.lp-exam-card {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 16px;
-  background: var(--surface);
-}
-
-.lp-exam-test {
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent-2);
-  margin-bottom: 8px;
-}
-
-.lp-exam-h {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--text);
-  margin: 0 0 6px;
-  line-height: 1.35;
-}
-
-.lp-exam-meta { font-size: 0.8rem; color: var(--muted); }
-
-.lp-exam-points {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 26px;
-  margin-top: 40px;
-}
-
-@media (min-width: 860px) {
-  .lp-exam-points { grid-template-columns: repeat(3, 1fr); }
-}
-
-.lp-exam-points h3 {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text);
-  margin: 0 0 8px;
-}
-
-.lp-exam-points p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.92rem;
-  line-height: 1.6;
-  max-width: 46ch;
-}
-
-.lp-exam-price {
-  margin-top: 34px;
-  font-size: 1.05rem;
-  color: var(--muted);
-}
-
-.lp-exam-price strong { color: var(--text); }
-
 /* ── The TikTok handle, top corner ─────────────────────────────────────────
    Small on purpose. It is a signal to one audience — someone who arrived from
    a video and wants to know they are in the right place — and noise to
@@ -785,47 +395,6 @@
   .lp-tiktok:hover { color: var(--accent-2); }
 }
 
-/* ── The question-bank path ────────────────────────────────────────────────
-   Two numbered steps rather than one button, because an account really is
-   required before anything can be bought and hiding that only moves the
-   surprise to the checkout. */
-.lp-bank-steps {
-  display: grid; gap: 14px;
-  margin: 30px 0 28px;
-  grid-template-columns: 1fr;
-}
-
-.lp-bank-step {
-  display: flex; align-items: flex-start; gap: 14px;
-  padding: 18px 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-}
-
-.lp-bank-n {
-  flex: 0 0 auto;
-  display: flex; align-items: center; justify-content: center;
-  width: 26px; height: 26px;
-  border-radius: 50%;
-  border: 1px solid var(--accent);
-  color: var(--accent-2);
-  font-family: var(--serif);
-  font-size: 0.85rem;
-  line-height: 1;
-}
-
-.lp-bank-step-title { font-size: 0.98rem; font-weight: 600; }
-.lp-bank-step-body {
-  font-size: 0.86rem; color: var(--muted); line-height: 1.6;
-  margin-top: 5px;
-}
-
-.lp-bank-note {
-  font-size: 0.8rem; color: var(--muted);
-  margin-top: 14px;
-}
-
 .lp-footer-contact {
   font-size: 0.84rem; color: var(--muted-2);
   margin-top: 4px; line-height: 1.7;
@@ -838,10 +407,6 @@
 
 @media (min-width: 560px) {
   .lp-tiktok-label { display: inline; }
-}
-
-@media (min-width: 720px) {
-  .lp-bank-steps { grid-template-columns: 1fr 1fr; gap: 18px; }
 }
 
 /* ── Smoother descent ──────────────────────────────────────────────────────
@@ -867,28 +432,8 @@ html { scroll-behavior: smooth; }
               transform 700ms cubic-bezier(0.16, 0.84, 0.44, 1);
 }
 
-.lp-reveal-ready .lp-device {
-  transition: opacity 950ms cubic-bezier(0.16, 0.84, 0.44, 1),
-              transform 950ms cubic-bezier(0.16, 0.84, 0.44, 1);
-}
-
 /* Set by the script when an element has finished arriving. */
-.reveal.settled, .lp-device.settled { will-change: auto; }
-
-/* The line under the tutoring button, explaining what the link will do before
-   it hijacks their mail client. A mailto that opens a half-written email is a
-   pleasant surprise only if you were expecting it. */
-.lp-tutor-note {
-  font-size: 0.78rem;
-  color: var(--muted);
-  line-height: 1.6;
-  margin-top: 12px;
-}
-.lp-tutor-note a { color: var(--accent); text-decoration: none; }
-
-@media (hover: hover) {
-  .lp-tutor-note a:hover { text-decoration: underline; }
-}
+.reveal.settled { will-change: auto; }
 
 /* ── The National Mock event page ─────────────────────────────────────────────
    /national-mock. Reuses this file's shell — .lp-nav, .lp-wrap, .lp-footer,
@@ -1315,42 +860,6 @@ html { scroll-behavior: smooth; }
 /* Below this the nav already carries TikTok, Log in and Start free; the twin
    band under the hero is the way across on a phone. */
 @media (max-width: 560px) { .product-switch-inline { display: none; } }
-
-/* ── The twin: Telos Interview, in its own black and white ─────────────── */
-.lp-twin {
-  margin-top: 56px;
-  background: #0e0e0e;
-  border-top: 1px solid #2b2b2b;
-  border-bottom: 1px solid #2b2b2b;
-}
-.lp-twin-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 28px;
-  flex-wrap: wrap;
-  padding-top: 26px;
-  padding-bottom: 26px;
-}
-.lp-twin p {
-  margin: 0;
-  max-width: 640px;
-  font-family: var(--serif);
-  font-size: 1.12rem;
-  line-height: 1.5;
-  color: #f3f1ec;
-}
-.lp-twin-btn {
-  flex-shrink: 0;
-  padding: 11px 22px;
-  border-radius: 999px;
-  background: #f3f1ec;
-  color: #0e0e0e;
-  font-weight: 600;
-  font-size: .92rem;
-  text-decoration: none;
-}
-.lp-twin-btn:hover { background: #fff; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Landing — Telos 2.0, "the marked script" (design/telos-2/Main.dc.html)

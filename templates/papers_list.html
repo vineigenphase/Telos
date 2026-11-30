@@ -7,7 +7,7 @@
     <div class="page-title">Papers</div>
     <div class="page-subtitle">Every paper in your specs. Select a cell to log or open one.</div>
   </div>
-  <a href="{{ url_for('add_paper') }}" class="btn btn-primary">
+  <a href="{{ url_for('add_paper') }}" class="btn btn-ghost">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
     Custom paper
   </a>
@@ -35,19 +35,18 @@
       <tbody>
         {% for row in section.rows %}
         <tr>
-          <td style="font-size:0.8rem; font-weight:600; color:var(--muted-2); padding-right:12px; white-space:nowrap;">
+          <td class="matrix-code">
             {{ row.paper.code }}
-            <div style="font-size:0.68rem; color:var(--muted); font-weight:400;">{{ row.paper.max_marks }}mk</div>
+            <div class="matrix-max">({{ row.paper.max_marks }} marks)</div>
           </td>
           {% for cell in row.cells %}
           <td style="padding: 2px;">
             {% if cell.done %}
               <a class="matrix-cell done"
                  href="{{ url_for('edit_paper', pid=cell.id) }}"
-                 style="background: {{ cell.color ~ '22' if cell.color else 'var(--card-2)' }}; border-color: {{ cell.color ~ '55' if cell.color else 'var(--border)' }};"
                  data-tip="{{ cell.pct }}% — click to edit">
                 {% if cell.pct is not none %}
-                <div class="cell-pct" style="color: {{ cell.color or 'var(--text)' }}">{{ cell.pct }}%</div>
+                <div class="cell-pct">{{ cell.pct }}%</div>
                 {% if cell.grade %}
                 <div class="cell-grade" style="color: {{ cell.color }}">{{ cell.grade }}</div>
                 {% endif %}
