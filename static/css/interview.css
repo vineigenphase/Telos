@@ -24,7 +24,7 @@
 
   --hand: "Caveat", "Segoe Print", cursive;
   --voice: "Newsreader", Georgia, serif;
-  --ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --step--1: 0.875rem;
   --step-0: 1rem;
@@ -67,7 +67,8 @@ main { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 var(--gutter);
 .wordmark { font-family: var(--voice); font-size: 1.45rem; font-weight: 500; text-decoration: none; letter-spacing: -.01em; white-space: nowrap; }
 .wordmark i { font-style: italic; color: var(--gold); }
 .switcher { display: inline-flex; padding: 3px; border-radius: var(--r-pill); background: var(--board-2); border: 1px solid var(--edge); }
-.switcher a { padding: 5px 12px; border-radius: var(--r-pill); font-size: .8125rem; font-weight: 500; color: var(--dust); text-decoration: none; white-space: nowrap; }
+/* 44px: this switcher is the only way back to Papers from here, on every device. */
+.switcher a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); font-size: .8125rem; font-weight: 500; color: var(--dust); text-decoration: none; white-space: nowrap; }
 .switcher a[aria-current="page"] { background: var(--chalk); color: var(--ink); }
 .switcher a:not([aria-current]):hover { color: var(--chalk); }
 .site-nav { display: flex; gap: 18px; align-items: center; font-size: var(--step--1); }

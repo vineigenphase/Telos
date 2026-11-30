@@ -35,17 +35,28 @@ for path, label in [("/", "dashboard"), ("/papers", "papers"), ("/heatmap", "hea
 r = c.get("/papers")
 html = r.data.decode()
 check("tab bar present", '<nav class="tabbar"' in html, True)
+# Telos 2.0 (2026-11-30), changed on purpose: four tabs around one gold
+# "Mark a paper" button. "More" left the bar; the same sheet now opens from the
+# phone top bar's menu button, so nothing outside the four tabs is stranded.
 check("tab bar has 5 items", html.count('class="tab ') + html.count('class="tab"'), 5)
+tabbar = html.split('<nav class="tabbar"')[1].split("</nav>")[0]
+check("gold Mark a paper button in the bar", 'aria-label="Mark a paper"' in tabbar, True)
+check("Mark a paper goes to add_paper", 'href="/papers/add"' in tabbar, True)
 check("More sheet present", 'id="more-sheet"' in html, True)
+check("menu button opens the sheet", 'id="more-tab"' in html and 'aria-controls="more-sheet"' in html, True)
 check("sidebar still rendered", 'class="sidebar"' in html, True)
 check("viewport-fit=cover", "viewport-fit=cover" in html, True)
 check("Papers tab marked active", 'aria-current="page"' in html, True)
-for lbl in ("Today", "Papers", "Heatmap", "Revise", "More"):
-    check(f"tab label {lbl}", f"<span>{lbl}</span>" in html, True)
+for lbl in ("Today", "Papers", "Insights", "Practice"):
+    check(f"tab label {lbl}", f"<span>{lbl}</span>" in tabbar, True)
+check("no More tab in the bar", "<span>More</span>" in tabbar, False)
 # secondary items belong in the sheet, not the tab bar
 sheet = html.split('id="more-sheet"')[1]
-for lbl in ("Question Bank", "Stats", "Pro Zone", "Mock Papers", "Subscription"):
+for lbl in ("Question bank", "Pro Zone", "Mock papers", "Admissions papers", "Subscription", "Log out"):
     check(f"sheet contains {lbl}", lbl in sheet, True)
+check("Interview reachable on phones (top-bar switcher)",
+      'class="mobile-top"' in html and "/interview" in html.split('class="mobile-top"')[1].split("</header>")[0], True)
+check("no emoji lock in the nav", "🔒" in html, False)
 
 # admin-only items are filtered by the context processor
 check("admin links present for admin user", "Manage Content" in html, True)

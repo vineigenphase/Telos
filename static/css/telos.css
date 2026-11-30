@@ -1,4 +1,4 @@
-/* Inter carries the interface; Newsreader sets figures and section headings.
+/* Schibsted Grotesk carries the interface; Newsreader sets figures and section headings.
    The serif is doing real work — it is the single biggest reason the UI reads
    as a study instrument rather than another dark SaaS dashboard — so it is
    confined to numbers and headings and never used for body copy or controls. */
@@ -29,38 +29,38 @@
      Note how little separation there is between --bg and --card. That is
      deliberate in this treatment: structure is carried by hairline rules and
      space, not by stacked fills, so surfaces barely need to differ. */
-  --bg:        #0B0B0C;                             /* warm-neutral ground */
-  --surface:   #0D0D0E;                             /* sidebar / chrome */
-  --card:      #101011;                             /* barely a step — structure
+  --bg:        #0F0F11;                             /* warm-neutral ground */
+  --surface:   #131316;                             /* sidebar / chrome */
+  --card:      #19191C;                             /* barely a step — structure
                                                        comes from rules, not fills */
-  --card-2:    #141415;                             /* elevated surface */
-  --card-hover:#161617;
-  --border:    #1F1F20;                             /* the workhorse hairline */
-  --border-sub:#161617;                             /* dividers inside a panel */
-  --border-2:  #34332F;                             /* active / hover */
+  --card-2:    #1F1F23;                             /* elevated surface */
+  --card-hover:#222226;
+  --border:    #2E2E33;                             /* the workhorse hairline */
+  --border-sub:#242428;                             /* dividers inside a panel */
+  --border-2:  #3A3A40;                             /* active / hover */
 
-  --text:      #F2F1EE;                             /* warm off-white, not pure */
-  --muted-2:   #8A8985;                             /* secondary text */
-  --muted:     #71706B;                             /* muted text */
-  --disabled:  #4A4945;
+  --text:      #F3F1EC;                             /* warm off-white, not pure */
+  --muted-2:   #C2BFB7;                             /* secondary text */
+  --muted:     #A19F98;                             /* muted text */
+  --disabled:  #5A5852;
 
   /* Accent: brass. Active nav indicator, links, progress fill — nothing else,
      and still inside the 3-4% budget. Deliberately not a stock blue; that hue
      is the most-used accent on the web and reads as a template on sight.
      --accent-rgb exists so tinted backgrounds stay tokenised. */
-  --accent:      #C9A227;
-  --accent-rgb:  201,162,39;
-  --accent-hover:#DDB63A;
-  --accent-2:    #E0BE55;                           /* accent text on dark */
+  --accent:      #E8C352;
+  --accent-rgb:  232,195,82;
+  --accent-hover:#F5D466;
+  --accent-2:    #F2D57E;                           /* accent text on dark */
   --cyan:        #5E8B7E;
 
   /* Status. Meaning only — never decoration. Muted to sit on warm neutrals
      without shouting; a fall in a grade should never look like an alarm. */
-  --green:     #5E9E6B;
-  --gold:      #C9A227;
-  --orange:    #C08A3E;
-  --red:       #B4574C;
-  --red-rgb:   180,87,76;                           /* tinted danger states */
+  --green:     #7FA36B;
+  --gold:      #E8C352;
+  --orange:    #D08F45;
+  --red:       #C2614F;
+  --red-rgb:   194,97,79;                           /* tinted danger states */
 
   /* Subject identity — a tag colour each, never a full-card tint. Three hues
      that separate cleanly but stay inside the warm-neutral world. */
@@ -86,10 +86,10 @@
 
   --sidebar-w: 220px;
   /* Near-flat. Large radii read consumer-friendly; an instrument has edges. */
-  --radius:    4px;                                 /* cards */
-  --radius-lg: 5px;                                 /* panels */
-  --radius-sm: 3px;                                 /* buttons, inputs */
-  --radius-xs: 2px;                                 /* tags */
+  --radius:    14px;                                 /* cards */
+  --radius-lg: 20px;                                 /* panels */
+  --radius-sm: 8px;                                 /* buttons, inputs */
+  --radius-xs: 6px;                                 /* tags */
   --transition: 150ms ease-out;
 
   /* Figures and section headings. Optical sizing keeps the serif from going
@@ -100,6 +100,24 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top:    env(safe-area-inset-top, 0px);
   --nav-height:  calc(56px + var(--safe-bottom));
+
+  /* Telos 2.0, "the marked script". Paper is the one ivory card per screen
+     (Tonight's three, the landing hero script): ruled lines, a red margin,
+     gold-ink marks. --paper-gold is the darker gold that holds contrast on
+     ivory; --gold is for ink on the dark desk. */
+  --paper:        #F4EFE3;
+  --paper-ink:    #1B1A17;
+  --paper-muted:  #5E5A50;
+  --paper-gold:   #A57A0E;
+  --paper-rule:   #E4DCCB;
+  --paper-margin: rgba(194,97,79,.4);
+  --paper-btn:    #17171A;
+
+  --sans: 'Schibsted Grotesk', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;   /* question numbers, (4 marks) tags */
+  --ink:  'Caveat', cursive;                           /* handwritten marks only */
+  --pill: 999px;
+  --ease: cubic-bezier(.2,.8,.2,1);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -115,7 +133,7 @@
 html { font-size: 15px; -webkit-text-size-adjust: 100%; }
 
 body {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--sans);
   background: var(--bg);
   color: var(--text);
   min-height: 100dvh;                 /* not 100vh: iOS counts the browser bar */
@@ -161,7 +179,7 @@ body {
 
 /* Active state is fill + colour, never colour alone */
 .tab.active { color: var(--accent-2); }
-.tab.active svg { fill: rgba(var(--accent-rgb),0.22); stroke-width: 2.4; }
+.tab.active svg { stroke-width: 2.2; }
 
 /* ── "More" sheet ────────────────────────────────────────────────────────── */
 .sheet-backdrop {
@@ -266,7 +284,7 @@ body {
   gap: 10px;
   min-height: var(--tap-min);          /* the sheet reuses these on touch */
   padding: 10px;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   color: var(--muted-2);
   text-decoration: none;
   font-size: 0.88rem;
@@ -277,17 +295,14 @@ body {
 
 .nav-link svg { width: 16px; height: 16px; flex-shrink: 0; }
 .nav-link { position: relative; }
-.nav-link.active { background: #161C26; color: var(--text); }
-.nav-link.active::before {
-  content: '';
-  position: absolute;
-  left: 0; top: 50%;
-  transform: translateY(-50%);
-  width: 2px; height: 18px;
-  border-radius: 0 2px 2px 0;
-  background: var(--accent);
-}
+.nav-link.active { background: var(--card-hover); color: var(--text);
+                   box-shadow: inset 2px 0 0 var(--gold); }
 .nav-link.active svg { color: var(--text); }
+/* Practice's due count. Mono and muted: it is a figure, not an alert. */
+.nav-badge { margin-left: auto; font-family: var(--mono); font-size: 11px;
+             color: var(--muted); font-variant-numeric: tabular-nums; }
+.nav-lock { margin-left: auto; display: inline-flex; color: var(--muted); }
+.nav-lock svg { width: 13px; height: 13px; }
 
 .sidebar-user {
   padding: 14px 16px;
@@ -317,7 +332,7 @@ body {
   color: var(--muted);
   min-width: var(--tap-min); min-height: var(--tap-min);
   display: flex; align-items: center; justify-content: center;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   touch-action: manipulation;
   transition: color var(--transition);
 }
@@ -417,7 +432,7 @@ body {
 .form-control {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 11px 12px;
   min-height: var(--tap-min);
   color: var(--text);
@@ -1444,7 +1459,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
   font-size: 0.72rem;
   white-space: nowrap;
   padding: 4px 8px;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   pointer-events: none;
   z-index: 50;
 }
@@ -1542,7 +1557,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 
 .delta {
   font-size: 11.5px; font-weight: 500;
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--sans);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1922,7 +1937,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
     font-size: 0.72rem;
     white-space: nowrap;
     padding: 4px 8px;
-    border-radius: 5px;
+    border-radius: var(--radius-xs);
     pointer-events: none;
     z-index: 50;
   }
@@ -3079,8 +3094,14 @@ textarea.form-control { resize: vertical; min-height: 80px; }
   background: var(--surface);
   border: 1px solid var(--border);
 }
+/* 44px tall on every pointer. The sidebar is visible on any screen 640px or
+   wider, which includes touch laptops and tablets, so this cannot rely on the
+   (pointer: fine) relaxation the way desktop-only controls do. */
 .product-switch a {
-  padding: 4px 11px;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 14px;
   border-radius: 999px;
   font-size: .78rem;
   font-weight: 500;
@@ -3088,6 +3109,64 @@ textarea.form-control { resize: vertical; min-height: 80px; }
   text-decoration: none;
   white-space: nowrap;
 }
+
+/* ── Phone top bar (<640px) ───────────────────────────────────────────────
+   Wordmark, the Papers/Interview switcher, and the menu that opens the sheet
+   holding everything outside the four tabs. Gone once the sidebar appears. */
+.mobile-top {
+  display: flex; align-items: center; gap: 10px;
+  padding: calc(10px + var(--safe-top)) 12px 0 20px;
+}
+.mobile-wordmark {
+  font-family: var(--serif); font-size: 1.45rem; color: var(--text);
+  text-decoration: none; margin-right: auto; letter-spacing: -.01em;
+}
+.mobile-wordmark i { color: var(--gold); }
+.mobile-top .product-switch { margin: 0; align-self: center; }
+.mobile-menu {
+  display: inline-grid; place-items: center;
+  width: var(--tap-min); height: var(--tap-min);
+  background: none; border: none; color: var(--muted-2); cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.mobile-menu svg { width: 22px; height: 22px; }
+@media (min-width: 640px) { .mobile-top { display: none; } }
+
+/* ── The tab bar's gold button, and Practice's badge ──────────────────────
+   One gold fill in the bar. It rides above the bar's top edge, as drawn. */
+.tab-mark { justify-content: center; }
+.tab-mark-disc {
+  display: grid; place-items: center;
+  width: 52px; height: 52px; margin-top: -18px;
+  border-radius: 50%; background: var(--gold); color: var(--bg);
+  box-shadow: 0 10px 30px -8px rgba(var(--accent-rgb),.5);
+}
+.tab-mark-disc svg { width: 24px; height: 24px; stroke-width: 2.4; }
+.tab { position: relative; }
+.tab-badge {
+  position: absolute; top: 4px; left: calc(50% + 6px);
+  min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--pill);
+  background: var(--card-2); border: 1px solid var(--border-2);
+  font-family: var(--mono); font-size: 10px; line-height: 14px; color: var(--muted-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tab-mark-disc { transition: transform 160ms var(--ease); }
+  .tab-mark:active .tab-mark-disc { transform: scale(.94); }
+}
+
+/* ── Segmented switch: Heatmap | Stats, the two halves of Insights ───────── */
+.seg {
+  display: inline-flex; gap: 2px; margin: 12px 16px 0; padding: 3px;
+  border-radius: var(--pill); background: var(--surface); border: 1px solid var(--border);
+}
+.seg a {
+  display: inline-flex; align-items: center; min-height: var(--tap-min); padding: 0 16px;
+  border-radius: var(--pill); font-size: .82rem; font-weight: 500;
+  color: var(--muted-2); text-decoration: none;
+}
+.seg a[aria-current="page"] { background: var(--text); color: var(--bg); }
+@media (min-width: 640px) { .seg { margin: 14px 24px 0; } }
+@media (min-width: 1024px) { .seg { margin: 14px 32px 0; } }
 .product-switch a[aria-current="page"] { background: var(--text); color: var(--bg); }
 .product-switch a:not([aria-current]):hover { color: var(--text); }
 

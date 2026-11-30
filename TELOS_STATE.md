@@ -1,6 +1,6 @@
 # Telos — where we left off
 
-**Last updated: 2026-10-26.** Living handoff document. Read this first, then
+**Last updated: 2026-11-30.** Living handoff document. Read this first, then
 `TELOS_V2_SPEC.md` and `TELOS_V2_ADDENDUM.md` (the addendum reorders the
 phases and adds the mobile/PWA work).
 
@@ -110,7 +110,9 @@ Order (from the addendum): `0 → 0.4 → 0.6 → 1 → 2 → 3 → 2.5 → 5 �
 | 13 | W2 — the National Mock: event row, `/nm`, `/national-mock`, first-touch attribution, the event lock | `6aa1962` | **live** |
 | 13 | W4 — cohort ranking, percentile suppression, the release script | `02fa6af` | **built, never run on real data** |
 | 13 | `/practice-papers` — the one public, indexable page; nm1 re-dated to Sat 10 Oct | — | **live** |
-| 14 | Telos Interview — AI mock Oxbridge interviews at `/interview`, own layout, three one-off passes | `fbbae02` `728192d` | **built on branch `interview`, not merged** — migration 051 is already on prod |
+| 14 | Telos Interview — AI mock Oxbridge interviews at `/interview`, own layout, three one-off passes | `fbbae02` `728192d` | **live** since 2026-10-27 (`95744e3`). Passes show "Payments open soon" until the `STRIPE_PRICE_INTERVIEW_*` variables are set |
+| 15 | Telos 2.0 redesign, step 1 — "marked script" tokens: warm charcoal `--bg #0F0F11`, gold `#E8C352`, paper tokens, radii 6/8/14/20, Schibsted Grotesk + JetBrains Mono + Caveat | `679c6a2` | **live** 2026-11-30 |
+| 15 | Redesign step 2 — nav: Today · Papers · Insights (heatmap + stats) · Practice, plus "Exam mode" and "Account" groups; phone bar has a gold "Mark a paper" button in the middle; the menu sheet opens from a phone top bar | see git log | **live** 2026-11-30. Steps 3-6 (Today, landing, Interview home, sweep) follow on `redesign-v2`; brief in `CLAUDE.md` |
 | 7, 10 | Percentile, boundary simulator | — | W4 of the launch; the National Mock is the first cohort |
 | 8 | Weekly parent report | — | **cut** (2026-08-25) |
 
@@ -279,8 +281,8 @@ paper. It runs on school timescales, so it is aimed at the January sitting
 
 ## Open items
 
-**Telos Interview launch — the owner, in this order** (the build is on
-branch `interview`, two commits ahead of `main`; full brief in
+**Telos Interview launch — the owner, in this order** (merged and live
+since 2026-10-27; `ANTHROPIC_API_KEY` is set; full brief in
 `Documents\Interviewed\TELOS_INTERVIEW_PLAN.md`):
 
 1. Anthropic Console: an API key for Telos, with a monthly spend limit
