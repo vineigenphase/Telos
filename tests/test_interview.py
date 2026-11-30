@@ -178,6 +178,11 @@ try:
     check("it is the free one", first["free"], True)
     check("with ten replies", first["turn_limit"], IV.FREE_TURNS)
     check("it is maths", bank.get_problem(first["problem_id"])["subject"], "maths")
+    room_html = c.get(f"/interview/{iid}").get_data(as_text=True)
+    check("the room renders the scratchpad's glass question panel",
+          'id="padQ"' in room_html and 'id="padQMin"' in room_html, True)
+    check("...carrying the problem text, so it stays readable full-screen",
+          bank.get_problem(first["problem_id"])["prompt"][:40] in room_html.split('id="padQText"', 1)[-1], True)
 
     r = c.get("/interview/start/physics")
     check("the second free start goes to the pass page",

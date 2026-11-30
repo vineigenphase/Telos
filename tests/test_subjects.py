@@ -91,6 +91,23 @@ try:
     check("...with its board", mine[0]["board"], first["board"])
     check("...and its level", mine[0]["level"], first["level"])
 
+    # ── the Pro trial offer in onboarding ──────────────────────────────────
+    check("a free account is offered the 7-day Pro trial in onboarding",
+          'class="trial-card"' in body and f"FREE FOR {A.TRIAL_DAYS} DAYS" in body, True)
+    check("...with its terms beside it", "Card required" in body, True)
+    r = c.post("/welcome", data={"qualification": [key], "then": "trial"})
+    loc = r.headers.get("Location") or ""
+    check("'Save and start my free days' saves subjects, then opens the trial",
+          (r.status_code, "/subscription" in loc and "from=onboarding" in loc), (302, True))
+    check("...and the subjects were saved first", len(A.get_user_subjects(uid)), 1)
+
+    # ── the Practice gate names the tab the student clicked ────────────────
+    c.get("/revise")
+    with c.session_transaction() as s:
+        flashes = [m for _, m in s.get("_flashes", [])]
+    check("a free account sent away from Practice is told 'Practice', not 'Revise'",
+          any(m.startswith("Practice is a Telos Pro feature") for m in flashes), True)
+
     # ── the manage screen ───────────────────────────────────────────────────
     r = c.get("/subjects")
     check("the manage screen renders", r.status_code, 200)

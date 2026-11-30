@@ -650,3 +650,49 @@ main { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 var(--gutter);
 @media (hover: hover) {
   .iv2-subject:hover { border-color: #4A4433; transform: translateY(-2px); }
 }
+
+/* ---------- the glass question panel (phone scratchpad) ----------
+   The full-screen pad used to cover the problem completely. The question now
+   floats over the chalk on frosted glass: drag it by its bar, collapse it to
+   a pill, and it fades while you write. Desktop keeps the problem board
+   beside the pad, so the panel is hidden there. */
+.pad-q {
+  position: absolute; left: 8px; top: 8px; z-index: 3;
+  width: min(420px, calc(100% - 16px));
+  border-radius: 16px;
+  background: rgba(22, 24, 23, .58);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .08);
+  color: var(--chalk);
+  transition: opacity .18s ease, box-shadow .18s ease;
+}
+.pad-q.is-faded { opacity: .28; }
+.pad-q.is-dragging { box-shadow: 0 24px 50px -16px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .1); }
+.pad-q-bar {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 0 4px 0 12px;
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.pad-q.is-dragging .pad-q-bar { cursor: grabbing; }
+.pad-q-grip {
+  flex: none; width: 14px; height: 10px; opacity: .6;
+  background: radial-gradient(circle, var(--chalk) 1.3px, transparent 1.6px) 0 0 / 5px 5px;
+}
+.pad-q-label { flex: 1; font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--dust); }
+.pad-q-min {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0;
+  display: grid; place-items: center; background: transparent; color: var(--chalk); cursor: pointer;
+  transition: transform .2s ease, background-color .15s ease;
+}
+.pad-q-min:hover { background: rgba(255, 255, 255, .08); }
+.pad-q-min:focus-visible { outline: 2px solid var(--chalk); outline-offset: 1px; }
+.pad-q-text {
+  padding: 2px 16px 14px; font-size: 1.02rem; line-height: 1.5;
+  max-height: 34vh; overflow-y: auto; overscroll-behavior: contain;
+}
+.pad-q.is-min { width: auto; }
+.pad-q.is-min .pad-q-text { display: none; }
+.pad-q.is-min .pad-q-min { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .pad-q, .pad-q-min { transition: none; } }
+@media (min-width: 900px) { .pad-q { display: none; } }

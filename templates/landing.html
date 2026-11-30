@@ -99,7 +99,7 @@
   <section class="lx-ivb" aria-labelledby="ivb-h">
     <div class="lx-wrap lx-ivb-in">
       <div class="lx-ivb-copy">
-        <p class="lx-ivb-k"><span class="lx-ivb-live" aria-hidden="true"></span>TELOS INTERVIEW · OXBRIDGE SEASON</p>
+        <p class="lx-ivb-k"><span class="lx-ivb-flag"><span class="lx-ivb-live" aria-hidden="true"></span>LIMITED TIME</span>TELOS INTERVIEW · OXBRIDGE SEASON</p>
         <h2 id="ivb-h" class="lx-ivb-h">Your Oxbridge interview is coming. <i>Rehearse it tonight.</i></h2>
         <p class="lx-ivb-p">An AI tutor sets a problem you haven't seen, listens while you think out loud, nudges you when you're stuck and tells you honestly how it went. Maths, physics, engineering and natural sciences.</p>
         <div class="lx-ivb-cta">
@@ -143,7 +143,13 @@
         </div>
         {# Two different things, and conflating them would be the dishonest
            version: tracking is free with no card; Pro's trial takes one. #}
-        <p class="lx-note">Free for tracking, no card. Pro is free for {{ trial_days }} days.</p>
+        <p class="lx-note">Free for tracking, no card needed.</p>
+        {# The Pro trial, said loudly, with its terms right beside it. #}
+        <a class="lx-trial" href="{{ url_for('register') }}?plan=year">
+          <span class="lx-trial-pill">{{ trial_days }} DAYS FREE</span>
+          <span class="lx-trial-copy"><b>Telos Pro, free for {{ trial_days }} days.</b> Predicted grades, your next three questions and Practice.
+            <small>Card required · cancel before day {{ trial_days }} and pay nothing</small></span>
+        </a>
       </div>
 
       {# The marked script. Illustrative, and built from markup rather than an
@@ -322,8 +328,9 @@
   {# ── Pricing — every figure from PRICING ──────────────────────────────── #}
   <section class="lx-section" id="pricing">
     <div class="lx-wrap">
-      <p class="lx-eyebrow gold reveal">PRICING</p>
+      <p class="lx-eyebrow gold reveal">PRICING · PRO FREE FOR {{ trial_days }} DAYS</p>
       <h2 class="lx-h2 lx-h2-sm reveal">Free covers diagnosis. <i>Pro adds prediction.</i></h2>
+      <p class="lx-trial-band reveal"><b>Every Pro plan starts with {{ trial_days }} days free.</b> Card required; cancel before day {{ trial_days }} and you are not charged.</p>
       {% set monthly = pricing["month"] %}
       {% set yearly  = pricing["year"] %}
       {% set tick %}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>{% endset %}

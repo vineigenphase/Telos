@@ -1958,7 +1958,7 @@ def due_revision_items(user_id):
 
 @app.route("/revise")
 @login_required
-@requires_pro("Revise")
+@requires_pro("Practice")
 def revise():
     """The spaced repetition queue.
 
@@ -1993,7 +1993,7 @@ def revise():
 
 @app.route("/revise/<int:item_id>", methods=["POST"])
 @login_required
-@requires_pro("Revise")
+@requires_pro("Practice")
 def review_revision_item(item_id):
     """Record one review and reschedule it."""
     outcome = (request.form.get("outcome") or "").strip()
@@ -3744,6 +3744,11 @@ def onboarding():
             flash("Pick at least one subject to get started.", "error")
             return redirect(url_for("onboarding"))
         log_event("onboarding_completed", current_user.id, str(n))
+        # "Save and start my free trial": subjects are saved first, so the
+        # trial is never a way to skip setup.
+        if request.form.get("then") == "trial" and not user_is_pro(current_user):
+            log_event("onboarding_trial_clicked", current_user.id)
+            return redirect(url_for("subscription", **{"from": "onboarding"}) + "#plans")
         where = _destination_or("dashboard")
         flash("You're set up. Here's what you came for."
               if where != url_for("dashboard") else
@@ -3757,6 +3762,11 @@ def onboarding():
             chosen_papers.add("|".join(key) + "|" + code)
 
     return render_template("onboarding.html",
+                           show_trial=not user_is_pro(current_user),
+                           trial_days=TRIAL_DAYS,
+                           yearly=PRICING["year"], monthly=PRICING["month"],
+                           pro_features=[f["label"] for f in PRICING_FEATURES["pro"]
+                                         if f["label"] not in ("Everything in Free", "Pro badge")][:5],
                            qualifications=all_qualifications(),
                            levels=available_levels(),
                            chosen_papers=chosen_papers,
