@@ -1,0 +1,20 @@
+{# Pro Zone header and tabs, shared by Try one free, Peak Advice, Monthly
+   notes and Resources. Free accounts get the view's one gold button here. #}
+<div class="page-header pz-header">
+  <div>
+    <div class="page-title">Pro Zone</div>
+    <div class="page-subtitle">
+      {% if is_pro %}Peak Advice, monthly notes and resources, all included in your Pro plan.
+      {% else %}Try one of each for free. Telos Pro unlocks the rest.{% endif %}
+    </div>
+  </div>
+  {% if not is_pro %}
+  <a class="btn-gold pz-unlock" href="{{ url_for('subscription', **{'from': 'pro-zone'}) }}">Unlock everything with Pro</a>
+  {% endif %}
+</div>
+
+<nav class="seg pz-tabs" aria-label="Pro Zone">
+  {% for endpoint, free_label, pro_label in tabs %}
+  <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ pro_label if is_pro else free_label }}</a>
+  {% endfor %}
+</nav>

@@ -37,10 +37,10 @@ Three questions, in order:
 | Grade boundary rows | **1,001** real published boundaries |
 | Levels | A-Level, AS-Level, Higher, Advanced Higher, admissions test |
 | Components | 219 papers, modules, parts and coursework units |
-| Routes | 94 |
+| Routes | 97 |
 | Tables | 35, under 52 numbered migrations |
 | Tests | 33 suites, ~1,080 assertions |
-| Code | ~51,000 lines across 290 tracked files |
+| Code | ~51,000 lines across 294 tracked files |
 
 Coverage is not approximate. `test_boundaries.py` fails the build if any
 **graded** paper the app offers lacks boundaries — a qualification a student can
@@ -73,6 +73,7 @@ sharecards.py     server-rendered PNG share cards
 brand.py          the Telos mark, drawn in code
 interview.py      Telos Interview — AI mock Oxbridge interviews, own blueprint
 peak_advice.py    Peak Advice — monthly PDF volumes, released by date, no scheduler
+pro_zone.py       Pro Zone — Try one free, Peak Advice, Monthly notes, Resources
 paper_templates.py  67 qualifications, 219 components
 migrations/       52 numbered idempotent SQL migrations
 tests/            33 standalone suites
@@ -273,7 +274,7 @@ list. Secrets live in Railway and never in the repository.
 
 Eight runtime dependencies — the eighth is `anthropic`, for Telos Interview.
 There is no JavaScript build step, no bundler and
-no CSS framework — ~6,100 lines of hand-written CSS and 2022 of vanilla JS.
+no CSS framework — ~6,200 lines of hand-written CSS and 2022 of vanilla JS.
 
 ---
 
@@ -309,7 +310,7 @@ scripts/check_stripe.py        read-only Stripe config verification
 scripts/build_source_dump.py   whole codebase as one annotated file
 scripts/upload_admissions_papers.py  push the official PDFs to the volume
 tests/               33 suites, ~1,080 assertions
-templates/           44 Jinja templates, including /terms and /privacy
+templates/           43 Jinja templates, including /terms and /privacy
 LICENSE              proprietary — all rights reserved
 static/              CSS, JS, fonts, PWA manifest, service worker
 TELOS_STATE.md       living handoff — infrastructure, phases, gotchas

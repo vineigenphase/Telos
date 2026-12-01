@@ -15,7 +15,7 @@
 
 <div class="page-body page-wide">
   <div class="pa-bar">
-    <a class="btn btn-ghost btn-sm" href="{{ url_for('peak_advice.library') }}">All volumes</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('peak_advice.library') }}">All Peak Advice</a>
     <div class="pa-mode" role="group" aria-label="PDF colour">
       <span class="pa-mode-label">PDF</span>
       <a class="pa-mode-btn" href="{{ url_for('peak_advice.viewer', slug=v.slug, mode='dark') }}" aria-pressed="{{ 'true' if mode == 'dark' else 'false' }}" data-pa-set="dark">Dark</a>

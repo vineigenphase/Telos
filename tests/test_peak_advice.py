@@ -135,7 +135,7 @@ try:
     # ── 4. held ────────────────────────────────────────────────────────────
     check("held: 404 for Pro after publish_at", pro.get("/peak-advice/zztest-held.pdf").status_code, 404)
     check("held: 200 for admin", admin.get("/peak-advice/zztest-held.pdf").status_code, 200)
-    page = pro.get("/peak-advice").get_data(as_text=True)
+    page = pro.get("/pro/peak-advice").get_data(as_text=True)
     check("held: not on the Pro library page", "Held fixture title" in page, False)
 
     # ── 5. access rules on the file route ──────────────────────────────────
@@ -157,9 +157,9 @@ try:
     v = admin.get("/peak-advice/zztest-future/read").get_data(as_text=True)
     check("admin preview carries the banner", "PREVIEW – not yet public" in v, True)
     check("viewer is gated like the file", free.get("/peak-advice/zztest-future/read").status_code, 404)
-    check("library: logged out goes to login", anon.get("/peak-advice").status_code, 302)
+    check("library: logged out goes to login", anon.get("/pro/peak-advice").status_code, 302)
 
-    page = free.get("/peak-advice").get_data(as_text=True)
+    page = free.get("/pro/peak-advice").get_data(as_text=True)
     check("free library shows the released card, locked",
           ("Fixture title" in page, "pill-locked" in page, "Upgrade to Pro" in page), (True, True, True))
     check("free library has no Read link to a locked volume",
@@ -167,7 +167,7 @@ try:
 
     # ── 6. coming-soon cards carry no title or subtitle ────────────────────
     PA.set_fake_now(PA.uk_to_utc("2026-12-01 00:00"))
-    page = pro.get("/peak-advice").get_data(as_text=True)
+    page = pro.get("/pro/peak-advice").get_data(as_text=True)
     # The library's own content only: the sidebar legitimately says "TMUA &
     # ESAT mocks", which is also the January General title.
     body = page.split('<div class="page-body page-wide">', 1)[1].rsplit("<script>", 1)[0]
@@ -185,11 +185,11 @@ try:
     with get_db() as db:
         db.execute("DELETE FROM peak_advice_views WHERE user_id=?", (pro_id,))
     PA.set_fake_now(at(2099, 1, 3))
-    html = pro.get("/peak-advice").get_data(as_text=True)
+    html = pro.get("/pro/peak-advice").get_data(as_text=True)
     check("NEW pill while a fresh volume is unopened", 'class="nav-new"' in html, True)
     check("Today card in the first week", "This month's Peak Advice is out" in pro.get("/").get_data(as_text=True), True)
     pro.get("/peak-advice/zztest-a.pdf")
-    html = pro.get("/peak-advice").get_data(as_text=True)
+    html = pro.get("/pro/peak-advice").get_data(as_text=True)
     check("NEW pill gone once opened", 'class="nav-new"' in html, False)
     PA.set_fake_now(at(2099, 1, 12))
     check("no Today card after the 7th", "This month's Peak Advice is out" in pro.get("/").get_data(as_text=True), False)
@@ -263,6 +263,41 @@ try:
     with get_db() as db:
         got = bytes(db.execute("SELECT pdf_light FROM peak_advice_volumes WHERE slug='zztest-a'").fetchone()["pdf_light"])
     check("replace accepts a PDF and rejects anything else", got, b"%PDF-1.7 replaced")
+
+    # ── 11. Pro Zone: one free taste of each, the rest locked ──────────────
+    import pro_zone as PZ
+    PA.set_fake_now(None)
+    check("the old library link redirects into Pro Zone",
+          (pro.get("/peak-advice").status_code, pro.get("/peak-advice").headers.get("Location", "").endswith("/pro/peak-advice")),
+          (301, True))
+    r = free.get("/pro")
+    home = r.get_data(as_text=True)
+    check("Pro Zone opens for a free account", r.status_code, 200)
+    check("... showing the free Peak Advice volume", "/peak-advice/general-v1/read" in home, True)
+    check("... and the TMUA challenge with its options", ('class="pz-q"' in home or "pz-q" in home, "pz-opt" in home), (True, True))
+    check("... and one Unlock button", home.count("Unlock everything with Pro"), 1)
+    check("... and the three tabs", all(t in home for t in ("Peak Advice", "Monthly notes", "Resources")), True)
+    check("Pro sees no unlock button", "Unlock everything with Pro" in pro.get("/pro").get_data(as_text=True), False)
+    check("Peak Advice, notes and resources sit under Pro Zone (sidebar + phone menu)",
+          home.count('class="nav-sublink'), 6)
+    check("no top-level Peak Advice entry in the nav",
+          [i["endpoint"] for i in A.NAV_ITEMS if i["endpoint"] == "peak_advice.library"], [])
+    check("free notes and resources tabs open", (free.get("/pro/notes").status_code,
+                                                free.get("/pro/resources").status_code), (200, 200))
+    check("the first note is the free one", PZ.free_note_id([{"id": 9}, {"id": 4}, {"id": 12}]), 4)
+    check("no notes, no free note", PZ.free_note_id([]), None)
+    with get_db() as db:
+        q = PZ.sample_question(db)
+    check("the TMUA sample comes from a free TMUA paper", q is not None and q["paper_code"].startswith("TMUA"), True)
+    res = free.get("/pro/resources").get_data(as_text=True)
+    with get_db() as db:
+        urls = [r["url"] for r in db.execute("SELECT url FROM resources").fetchall()]
+    check("free accounts get no resource links", any(u in res for u in urls), False)
+    check("Pro gets the resource links", all(u in pro.get("/pro/resources").get_data(as_text=True) for u in urls), True)
+    check("free pricing list names the taster",
+          any("free taste of Pro Zone" in f["label"] for f in A.PRICING_FEATURES["free"]), True)
+    check("Today shows a free account the taster", "Try Pro Zone" in free.get("/").get_data(as_text=True), True)
+    check("Today does not show Pro the taster", "Try Pro Zone" in pro.get("/").get_data(as_text=True), False)
 
 finally:
     PA.set_fake_now(None)

@@ -215,6 +215,12 @@ def nav_status(user_id):
 
 # ── pages ────────────────────────────────────────────────────────────────────
 @peak.route("/peak-advice")
+def library_redirect():
+    """The library moved inside Pro Zone on 2026-12-01; keep the old link."""
+    return redirect(url_for("peak_advice.library", **request.args), 301)
+
+
+@peak.route("/pro/peak-advice")
 @login_required
 def library():
     now = now_utc()
@@ -224,9 +230,10 @@ def library():
     released, soon = split_library(rows, now, subject)
     next_at = soon[0]["publish_at"] if soon else None
     next_count = sum(1 for r in soon if r["publish_at"] == next_at) if next_at else 0
+    from pro_zone import TABS
     return render_template(
-        "peak_advice/library.html",
-        released=released, soon=soon, subject=subject, tabs=SUBJECTS,
+        "peak_advice/library.html", tabs=TABS,
+        released=released, soon=soon, subject=subject, subject_tabs=SUBJECTS,
         next_at=next_at, next_count=next_count,
         is_pro=user_is_pro(current_user), free_sample=FREE_SAMPLE,
         can_read=lambda slug: can_read(current_user, slug), uk_label=uk_label)
