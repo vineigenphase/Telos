@@ -54,6 +54,7 @@ SUITES = [
     ("the National Mock",       "test_national_mock.py"),
     ("the mock release",        "test_national_mock_release.py"),
     ("Telos Interview",         "test_interview.py"),
+    ("Peak Advice releases",    "test_peak_advice.py"),
     ("README counts",             "test_readme.py"),
 ]
 
