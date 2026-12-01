@@ -18,3 +18,7 @@ TELOS_FULL_SOURCE.txt
 
 # Official ENGAA/NSAA papers for scripts/admissions/ — ~19MB, re-downloadable
 scripts/admissions/documents/
+
+# Peak Advice source kit and built PDFs: paid content, and the repo is public.
+# Published with `flask --app app peak-advice sync` (docs/peak-advice.md).
+tools/peak-advice/

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ v.title }} — Peak Advice — Telos{% endblock %}
+{% block content %}
+
+{% if preview %}
+<div class="pa-preview" role="status">PREVIEW – not yet public · {% if v.status == 'held' %}held{% else %}releases {{ uk_label(v.publish_at) }}{% endif %}</div>
+{% endif %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">{{ v.title }}</div>
+    <div class="page-subtitle">{{ v.track }} · Vol {{ v.volume }} · {{ v.issue }}</div>
+  </div>
+</div>
+
+<div class="page-body page-wide">
+  <div class="pa-bar">
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('peak_advice.library') }}">All volumes</a>
+    <div class="pa-mode" role="group" aria-label="PDF colour">
+      <span class="pa-mode-label">PDF</span>
+      <a class="pa-mode-btn" href="{{ url_for('peak_advice.viewer', slug=v.slug, mode='dark') }}" aria-pressed="{{ 'true' if mode == 'dark' else 'false' }}" data-pa-set="dark">Dark</a>
+      <a class="pa-mode-btn" href="{{ url_for('peak_advice.viewer', slug=v.slug, mode='light') }}" aria-pressed="{{ 'true' if mode == 'light' else 'false' }}" data-pa-set="light">Light</a>
+    </div>
+    <a class="btn btn-ghost-gold btn-sm" href="{{ url_for('peak_advice.pdf', slug=v.slug, mode=mode, download=1) }}">Download</a>
+  </div>
+  <iframe class="pa-frame" title="{{ v.title }}" src="{{ url_for('peak_advice.pdf', slug=v.slug, mode=mode) }}#view=FitH"></iframe>
+  <p class="pa-fallback">PDF not showing? <a href="{{ url_for('peak_advice.pdf', slug=v.slug, mode=mode) }}">Open it in a new tab</a>.</p>
+</div>
+
+<script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('[data-pa-set]');
+  if (a) { try { localStorage.setItem('telos-pa-mode', a.dataset.paSet); } catch (x) {} }
+});
+</script>
+{% endblock %}

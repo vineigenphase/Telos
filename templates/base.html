@@ -52,7 +52,8 @@
         {{ icons.icon(item.icon) }}
         {{ item.label }}
         {% if item.badge == 'due' and nav_due %}<span class="nav-badge" aria-label="{{ nav_due }} due">{{ nav_due }}</span>{% endif %}
-        {% if item.endpoint == 'pro_zone' and not is_pro_user %}
+        {% if item.badge == 'peak' and nav_peak_new %}<span class="nav-new">New</span>{% endif %}
+        {% if item.pro and not is_pro_user %}
         <span class="nav-lock" aria-label="Pro only">{{ icons.icon('lock') }}</span>
         {% endif %}
       </a>
@@ -197,7 +198,8 @@
        href="{{ url_for(item.endpoint) }}">
       {{ icons.icon(item.icon) }}
       {{ item.label }}
-      {% if item.endpoint == 'pro_zone' and not is_pro_user %}
+      {% if item.badge == 'peak' and nav_peak_new %}<span class="nav-new">New</span>{% endif %}
+      {% if item.pro and not is_pro_user %}
       <span class="nav-lock" aria-label="Pro only">{{ icons.icon('lock') }}</span>
       {% endif %}
     </a>

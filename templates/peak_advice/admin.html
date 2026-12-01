@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Peak Advice queue — Telos{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">Peak Advice</div>
+    <div class="page-subtitle">Admin only. Release queue: a volume goes live when its time passes and both PDFs are present.</div>
+  </div>
+</div>
+
+<div class="page-body">
+
+  <p class="pa-next">
+    {% if nxt %}Next release: <b>{{ nxt.label }}</b> ({{ nxt.count }} volume{{ 's' if nxt.count != 1 }}) – in {{ nxt.left }}
+    {% else %}Nothing scheduled ahead.{% endif %}
+  </p>
+
+  <div class="table-scroll">
+    <table class="data-table pa-admin">
+      <thead>
+        <tr>
+          <th>Slug</th><th>Track</th><th>Vol</th><th>Release (UK)</th><th>Status</th><th>Live</th>
+          <th>Dark</th><th>Light</th><th>Pages</th><th>Size</th><th>SHA</th><th>Synced</th><th>Views</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td class="strong">{{ r.slug }}</td>
+          <td>{{ r.track }}</td>
+          <td class="num">{{ r.volume }}</td>
+          <td class="num">{{ uk_label(r.publish_at) }}</td>
+          <td>{% if r.status == 'held' %}<span class="pill pill-locked">Held</span>{% else %}<span class="pill">Scheduled</span>{% endif %}</td>
+          <td>{% if r.live %}<span class="pill pill-free">Live</span>{% else %}<span class="dim">no</span>{% endif %}</td>
+          <td>{{ 'yes' if r.has_dark else '—' }}</td>
+          <td>{{ 'yes' if r.has_light else '—' }}</td>
+          <td class="num">{{ r.pages or '—' }}</td>
+          <td class="num">{% if r.size_dark %}{{ '%.0f'|format(r.size_dark / 1024) }} / {{ '%.0f'|format(r.size_light / 1024) }} KB{% else %}—{% endif %}</td>
+          <td class="dim"><code>{{ (r.sha_dark or '')[:7] or '—' }}</code></td>
+          <td class="dim num">{% if r.synced_at %}{{ uk_label(r.synced_at) }}{% else %}—{% endif %}</td>
+          <td class="num">{{ r.views }}</td>
+          <td class="pa-admin-actions">
+            {% if r.has_dark %}<a href="{{ url_for('peak_advice.viewer', slug=r.slug, mode='dark') }}">Preview dark</a>{% endif %}
+            {% if r.has_light %}<a href="{{ url_for('peak_advice.viewer', slug=r.slug, mode='light') }}">Preview light</a>{% endif %}
+            <form method="POST" action="{{ url_for('peak_advice.admin_hold', slug=r.slug) }}">
+              <button class="btn btn-ghost btn-sm" type="submit">{{ 'Unhold' if r.status == 'held' else 'Hold' }}</button>
+            </form>
+            <details>
+              <summary>Change</summary>
+              <form method="POST" action="{{ url_for('peak_advice.admin_release', slug=r.slug) }}" class="pa-admin-form">
+                <label class="form-label" for="rel-{{ r.id }}">Release (UK time)</label>
+                <input class="form-control" id="rel-{{ r.id }}" type="datetime-local" name="release"
+                       value="{{ to_uk(r.publish_at).strftime('%Y-%m-%dT%H:%M') }}" required>
+                <button class="btn btn-ghost btn-sm" type="submit">Save time</button>
+              </form>
+              <form method="POST" enctype="multipart/form-data" action="{{ url_for('peak_advice.admin_replace', slug=r.slug) }}" class="pa-admin-form">
+                <label class="form-label" for="pdf-{{ r.id }}">Replace PDF (≤ 10 MB)</label>
+                <select class="form-control" name="mode" aria-label="Which PDF">
+                  <option value="dark">Dark</option><option value="light">Light</option>
+                </select>
+                <input class="form-control" id="pdf-{{ r.id }}" type="file" name="pdf" accept="application/pdf" required>
+                <button class="btn btn-ghost btn-sm" type="submit">Upload</button>
+                <span class="dim">The next sync overwrites this if the repo's PDF differs.</span>
+              </form>
+            </details>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="14" class="dim">No volumes yet. Run <code>flask --app app peak-advice sync</code>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
