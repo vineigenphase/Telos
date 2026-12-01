@@ -3707,6 +3707,93 @@ html[data-theme="light"] .form-control:-webkit-autofill:focus {
 .sheet-theme { padding: 4px 4px 10px; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
+   Peak Advice — the monthly PDF library (peak_advice.py)
+   ═══════════════════════════════════════════════════════════════════════════
+   Built from existing parts: the .seg pill tabs, .section-head rules, .pill
+   state chips and the card surface. The title is the gold italic serif used
+   for headlines elsewhere; there is no gold-filled button except Upgrade. */
+.nav-new {
+  margin-left: auto; padding: 1px 6px; border-radius: var(--pill);
+  border: 1px solid rgba(var(--accent-rgb), .45); color: var(--gold);
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+}
+.nav-new + .nav-lock { margin-left: 6px; }
+.pa-tabs { width: max-content; max-width: calc(100% - 32px); overflow-x: auto; scrollbar-width: none; }
+.pa-tabs a { white-space: nowrap; }
+.pa-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; margin-top: 6px; }
+.pa-mode {
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  border-radius: var(--pill); background: var(--surface); border: 1px solid var(--border);
+}
+.pa-mode-label { padding: 0 8px 0 10px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--muted); }
+.pa-mode-btn {
+  min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--pill);
+  background: transparent; color: var(--muted-2); font: 500 .82rem var(--sans);
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+}
+.pa-mode-btn[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.pa-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.pa-card {
+  display: flex; flex-direction: column; gap: 10px;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px;
+}
+.pa-card-pinned { border-color: rgba(var(--accent-rgb), .45); }
+.pa-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.pa-tag {
+  font-size: 10.5px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
+.pa-tag + .pa-tag::before { content: "·"; margin-right: 10px; color: var(--disabled); }
+.pa-lock { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+.pa-lock svg { width: 11px; height: 11px; }
+.pa-title { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.6rem; line-height: 1.15; color: var(--gold); }
+.pa-sub { margin: 0; font-size: .9rem; line-height: 1.5; color: var(--muted-2); }
+.pa-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 6px; }
+.pa-meta { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.pa-actions { display: inline-flex; gap: 8px; }
+.pa-card-soon { background: transparent; border-style: dashed; }
+.pa-out { margin: 0; font-family: var(--serif); font-size: 1.25rem; color: var(--text); }
+.pa-count { font-family: var(--mono); font-size: 12px; }
+.pa-preview {
+  margin: 12px 16px 0; padding: 10px 14px; border-radius: var(--radius-sm);
+  border: 1px solid rgba(var(--accent-rgb), .5); color: var(--gold);
+  font-family: var(--mono); font-size: 12px; letter-spacing: .06em;
+}
+.pa-frame {
+  display: block; width: 100%; height: 72vh; margin-top: 14px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-2);
+}
+.pa-fallback { margin: 10px 0 0; font-size: .82rem; color: var(--muted); }
+.pa-next { margin: 4px 0 16px; color: var(--muted-2); }
+.pa-next b { color: var(--text); font-weight: 600; }
+.pa-admin td { vertical-align: top; }
+.pa-admin-actions { display: flex; flex-direction: column; gap: 6px; min-width: 190px; }
+.pa-admin-actions form { margin: 0; }
+.pa-admin-actions a { color: var(--muted-2); font-size: .82rem; }
+.pa-admin-actions a:hover { color: var(--text); }
+.pa-admin-actions summary { cursor: pointer; color: var(--muted-2); font-size: .82rem; }
+.pa-admin-form { display: grid; gap: 6px; margin-top: 8px; }
+.pa-today {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 18px;
+  padding: 12px 8px 12px 16px; border-radius: var(--radius);
+  background: var(--card); border: 1px solid rgba(var(--accent-rgb), .4);
+}
+.pa-today[hidden] { display: none; }
+.pa-today a { flex: 1; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; color: var(--text); text-decoration: none; font-size: .92rem; }
+.pa-today b { color: var(--gold); font-weight: 600; }
+.pa-today-k { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--gold); }
+.pa-today-x {
+  flex: none; width: var(--tap-min); height: var(--tap-min); border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted); font-size: 1.3rem; cursor: pointer;
+}
+.pa-today-x:hover { color: var(--text); }
+@media (min-width: 640px) {
+  .pa-grid { grid-template-columns: 1fr 1fr; }
+  .pa-tabs { max-width: none; }
+  .pa-frame { height: 80vh; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
    Installed to a home screen — must stay LAST in this file.
    ═══════════════════════════════════════════════════════════════════════════
    In a browser tab the toolbar provides the gap and safe-area insets are 0, so

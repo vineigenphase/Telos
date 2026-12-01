@@ -152,6 +152,7 @@ Order (from the addendum): `0 → 0.4 → 0.6 → 1 → 2 → 3 → 2.5 → 5 �
 | 15 | `/favicon.ico`; Google Fonts non-blocking (preload + media swap) in all eight layouts | `7a69d3b` | **live** 2026-11-30 |
 | 15 | Landing critical CSS: generated inline `<style>` for the first screen, full stylesheets async; `test_landing` fails if it is stale | `ff85479` | **live** 2026-11-30 |
 | 15 | Interview season banner at the top of the landing page; countdown to `INTERVIEW_SEASON_END`, hidden after; link tagged `?r=landing_banner` | `2251d11` | **live** 2026-11-30 |
+| 16 | **Peak Advice** — monthly Pro PDF volumes (Dark + Light) released by date with no scheduler: `publish_at` checked at request time. PDFs as BYTEA in `peak_advice_volumes` (migration 052); library `/peak-advice`, viewer, file route (404 before release), admin queue `/admin/peak-advice`, NEW pill, Today card 1st–7th. Source kit in `tools/peak-advice/` stays **out of git** (public repo); publish with `railway run flask --app app peak-advice sync`. Full guide: `docs/peak-advice.md` | see git log | **live** 2026-12-01 |
 | 7, 10 | Percentile, boundary simulator | — | W4 of the launch; the National Mock is the first cohort |
 | 8 | Weekly parent report | — | **cut** (2026-08-25) |
 
@@ -319,6 +320,13 @@ paper. It runs on school timescales, so it is aimed at the January sitting
 ---
 
 ## Open items
+
+**Peak Advice** (live 2026-12-01; `docs/peak-advice.md`): the six Vol 1s are
+live. Vol 2 (1 Jan) and Vol 3 (1 Feb) are metadata-only "coming soon" rows
+until their finished `.md` moves from `tools/peak-advice/content/_queue/` to
+`content/`, is built, and is synced. **A volume with no PDFs at its date stays
+"coming soon"**, so the January build and sync must happen before 1 Jan.
+`tools/peak-advice/` must never be committed; it is in `.gitignore`.
 
 **Telos Interview launch** (live since 2026-10-27; on sale since 2026-11-30):
 

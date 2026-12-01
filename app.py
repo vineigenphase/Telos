@@ -26,6 +26,7 @@ from prescription import (prescribe, topic_stats, rank_topics,
                           RECENCY_WINDOW as PRESCRIPTION_RECENCY_WINDOW)
 from auth import requires_admin, requires_pro, user_is_pro
 import sharecards
+import peak_advice
 import nationalmock
 
 import json as _json
@@ -257,8 +258,14 @@ NAV_ITEMS = [
      "icon": "database", "primary": False, "section": "Exam mode",
      "match": ("bank", "upload_file", "tag_upload")},
     {"endpoint": "pro_zone",      "label": "Pro Zone",       "short": "Pro",
-     "icon": "star",     "primary": False, "section": "Exam mode",
+     "icon": "star",     "primary": False, "section": "Exam mode", "pro": True,
      "match": ("pro_zone",)},
+    # Peak Advice: monthly PDF volumes (peak_advice.py). Free accounts can see
+    # the library as an upgrade hook, so it carries the Pro lock like Pro Zone.
+    {"endpoint": "peak_advice.library", "label": "Peak Advice", "short": "Advice",
+     "icon": "book",     "primary": False, "section": "Exam mode", "pro": True,
+     "badge": "peak",
+     "match": ("peak_advice.library", "peak_advice.viewer")},
     # ── Account ──
     {"endpoint": "subjects",      "label": "Subjects",       "short": "Subjects",
      "icon": "book",     "primary": False, "section": "Account",
@@ -279,6 +286,10 @@ NAV_ITEMS = [
      "short": "Papers",
      "icon": "file",     "primary": False, "section": "Account", "admin": True,
      "match": ("exam.admin_admissions_papers",)},
+    {"endpoint": "peak_advice.admin", "label": "Peak Advice queue",
+     "short": "Advice",
+     "icon": "clock",    "primary": False, "section": "Account", "admin": True,
+     "match": ("peak_advice.admin",)},
 ]
 
 app.jinja_env.globals["NAV_ITEMS"] = NAV_ITEMS
@@ -307,6 +318,9 @@ def nav_context():
         # queue to count and costs no query. Memoised: the dashboard reads the
         # same number, and a page must not pay for it twice.
         "nav_due": revision_due_count(current_user.id) if is_pro else 0,
+        # The Peak Advice NEW pill: a volume out in the last 7 days that this
+        # account has not opened. One statement, shared with the Today card.
+        "nav_peak_new": peak_advice.nav_status(current_user.id)[0],
         # Drives the Phase 2.5c install-prompt trigger — show it right after
         # the third paper, once they've seen the value.
         "papers_count": n,
@@ -959,7 +973,16 @@ def dashboard(force_landing=False):
         weak=weak, week=week_strip(current_user.id),
         where=where_you_are(current_user.id, predictions),
         interview_prompt=interview_teaser(),
+        peak_new=peak_advice_card(current_user.id),
         shareable=share_options(current_user.id, predictions, total))
+
+
+def peak_advice_card(user_id):
+    """On the 1st-7th of a UK month, how many Peak Advice volumes came out
+    this month (0 hides the card). Reuses the sidebar's memoised query."""
+    if peak_advice.to_uk(peak_advice.now_utc()).day > 7:
+        return 0
+    return peak_advice.nav_status(user_id)[1]
 
 
 # ── Landing: figures the page states as fact ─────────────────────────────────
@@ -3842,6 +3865,8 @@ from interview import interview as interview_blueprint  # noqa: E402
 
 app.register_blueprint(exam_blueprint)
 app.register_blueprint(interview_blueprint)
+app.register_blueprint(peak_advice.peak)
+app.cli.add_command(peak_advice.cli)
 
 # Read by the Interview layout through current_app.config: importing these
 # from app.py inside the blueprint would load this module a second time when

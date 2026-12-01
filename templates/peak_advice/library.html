@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Peak Advice — Telos{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">Peak Advice</div>
+    <div class="page-subtitle">Monthly advice volumes for Telos Pro: one general issue and one per subject, released on the 1st.</div>
+  </div>
+</div>
+
+<nav class="seg pa-tabs" aria-label="Filter by subject">
+  <a href="{{ url_for('peak_advice.library') }}"{% if not subject %} aria-current="page"{% endif %}>All</a>
+  {% for s, label, _ in tabs %}
+  <a href="{{ url_for('peak_advice.library', s=s) }}"{% if subject == s %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+
+<div class="page-body page-wide">
+
+  <div class="pa-bar">
+    <div class="pa-mode" role="group" aria-label="PDF colour">
+      <span class="pa-mode-label">PDF</span>
+      <button type="button" class="pa-mode-btn" data-pa-mode="dark" aria-pressed="true">Dark</button>
+      <button type="button" class="pa-mode-btn" data-pa-mode="light" aria-pressed="false">Light</button>
+    </div>
+    {% if not is_pro %}
+    <a class="btn-gold" href="{{ url_for('subscription', **{'from': 'peak-advice'}) }}">Upgrade to Pro</a>
+    {% endif %}
+  </div>
+
+  <div class="section-head">
+    <h2 class="section-title">Released</h2>
+    {% if released %}<span class="section-link">{{ released|length }} volume{{ 's' if released|length != 1 }}</span>{% endif %}
+  </div>
+
+  {% if released %}
+  <div class="pa-grid">
+    {% for v in released %}
+    {% set open = can_read(v.slug) %}
+    <article class="pa-card{% if loop.first and v.subject == 'general' and not subject %} pa-card-pinned{% endif %}">
+      <div class="pa-tags">
+        <span class="pa-tag">{{ v.track }}</span>
+        <span class="pa-tag">Vol {{ v.volume }}</span>
+        <span class="pa-tag">{{ v.issue }}</span>
+        {% if not open %}<span class="pill pill-locked pa-lock">{{ icons.icon('lock') }} Pro</span>
+        {% elif not is_pro and v.slug == free_sample %}<span class="pill pill-free">Free sample</span>{% endif %}
+      </div>
+      <h3 class="pa-title">{{ v.title }}</h3>
+      {% if v.subtitle %}<p class="pa-sub">{{ v.subtitle }}</p>{% endif %}
+      <div class="pa-foot">
+        <span class="pa-meta">{% if v.pages %}{{ v.pages }} pages · {% endif %}{{ v.spec or v.board }}</span>
+        {% if open %}
+        <span class="pa-actions">
+          <a class="btn btn-ghost-gold btn-sm" data-pa-link href="{{ url_for('peak_advice.viewer', slug=v.slug, mode='dark') }}">Read</a>
+          <a class="btn btn-ghost btn-sm" data-pa-link href="{{ url_for('peak_advice.pdf', slug=v.slug, mode='dark', download=1) }}">Download</a>
+        </span>
+        {% else %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('subscription', **{'from': 'peak-advice'}) }}">Upgrade to Pro</a>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-inline">Nothing released yet{% if subject %} in this subject{% endif %}. The first volumes are below.</div>
+  {% endif %}
+
+  {% if soon %}
+  <div class="section-head">
+    <h2 class="section-title">Coming soon</h2>
+    {% if next_at %}
+    <span class="section-link pa-count" data-pa-countdown="{{ next_at.isoformat() }}">Next: {{ uk_label(next_at, False) }}</span>
+    {% endif %}
+  </div>
+  <div class="pa-grid">
+    {% for v in soon %}
+    <article class="pa-card pa-card-soon">
+      <div class="pa-tags">
+        <span class="pa-tag">{{ v.track }}</span>
+        <span class="pa-tag">Vol {{ v.volume }}</span>
+      </div>
+      <p class="pa-out">Out {{ uk_label(v.publish_at, False) }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+(function () {
+  // Dark / Light: remembered on this device; rewrites every Read and Download
+  // link so the chosen PDF is the one served.
+  var KEY = 'telos-pa-mode';
+  var mode = 'dark';
+  try { if (localStorage.getItem(KEY) === 'light') mode = 'light'; } catch (e) {}
+  function apply() {
+    document.querySelectorAll('[data-pa-mode]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.paMode === mode));
+    });
+    document.querySelectorAll('[data-pa-link]').forEach(function (a) {
+      a.href = a.href.replace(/mode=(dark|light)/, 'mode=' + mode);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-pa-mode]');
+    if (!b) return;
+    mode = b.dataset.paMode;
+    try { localStorage.setItem(KEY, mode); } catch (e2) {}
+    apply();
+  });
+  apply();
+
+  // The next release, counted down on the client: no polling. At zero the
+  // page reloads once, and the server decides what is now live.
+  var c = document.querySelector('[data-pa-countdown]');
+  if (c) {
+    var at = new Date(c.dataset.paCountdown).getTime();
+    var base = c.textContent;
+    var tick = function () {
+      var s = Math.floor((at - Date.now()) / 1000);
+      if (s <= 0) { clearInterval(timer); location.reload(); return; }
+      var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+      c.textContent = base + ' · in ' + (d ? d + 'd ' : '') + String(h).padStart(2, '0') + 'h ' + String(m).padStart(2, '0') + 'm';
+    };
+    var timer = setInterval(tick, 30000);
+    tick();
+  }
+})();
+</script>
+{% endblock %}

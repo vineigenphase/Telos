@@ -32,6 +32,30 @@
     </h1>
   </header>
 
+  {% if peak_new %}
+  {# Peak Advice, 1st-7th of the month. Dismissed per month on this device. #}
+  <aside class="pa-today" data-pa-today hidden>
+    <a href="{{ url_for('peak_advice.library') }}">
+      <span class="pa-today-k">PEAK ADVICE</span>
+      <span>This month's Peak Advice is out <span aria-hidden="true">&rarr;</span>
+      <b>{{ peak_new }} new volume{{ 's' if peak_new != 1 }}</b></span>
+    </a>
+    <button type="button" class="pa-today-x" aria-label="Dismiss">&times;</button>
+  </aside>
+  <script>
+  (function () {
+    var el = document.querySelector('[data-pa-today]');
+    var key = 'telos-pa-dismissed-' + new Date().toISOString().slice(0, 7);
+    try { if (localStorage.getItem(key)) return; } catch (e) {}
+    el.hidden = false;
+    el.querySelector('.pa-today-x').addEventListener('click', function () {
+      el.hidden = true;
+      try { localStorage.setItem(key, '1'); } catch (e) {}
+    });
+  })();
+  </script>
+  {% endif %}
+
   <div class="today-row">
 
     {# ── Tonight's three — the paper card ─────────────────────────────────
