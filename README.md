@@ -37,10 +37,10 @@ Three questions, in order:
 | Grade boundary rows | **1,001** real published boundaries |
 | Levels | A-Level, AS-Level, Higher, Advanced Higher, admissions test |
 | Components | 219 papers, modules, parts and coursework units |
-| Routes | 87 |
-| Tables | 33, under 51 numbered migrations |
-| Tests | 32 suites, ~1,018 assertions |
-| Code | ~49,000 lines across 283 tracked files |
+| Routes | 94 |
+| Tables | 35, under 52 numbered migrations |
+| Tests | 33 suites, ~1,080 assertions |
+| Code | ~51,000 lines across 290 tracked files |
 
 Coverage is not approximate. `test_boundaries.py` fails the build if any
 **graded** paper the app offers lacks boundaries — a qualification a student can
@@ -72,9 +72,10 @@ admissions_papers.py  the official ENGAA/NSAA/TMUA papers and keys — pure
 sharecards.py     server-rendered PNG share cards
 brand.py          the Telos mark, drawn in code
 interview.py      Telos Interview — AI mock Oxbridge interviews, own blueprint
+peak_advice.py    Peak Advice — monthly PDF volumes, released by date, no scheduler
 paper_templates.py  67 qualifications, 219 components
-migrations/       51 numbered idempotent SQL migrations
-tests/            32 standalone suites
+migrations/       52 numbered idempotent SQL migrations
+tests/            33 standalone suites
 scripts/boundaries/  36 board-document scripts
 ```
 
@@ -272,7 +273,7 @@ list. Secrets live in Railway and never in the repository.
 
 Eight runtime dependencies — the eighth is `anthropic`, for Telos Interview.
 There is no JavaScript build step, no bundler and
-no CSS framework — ~6,000 lines of hand-written CSS and 2022 of vanilla JS.
+no CSS framework — ~6,100 lines of hand-written CSS and 2022 of vanilla JS.
 
 ---
 
@@ -302,12 +303,12 @@ app.py  db.py  auth.py  mailer.py  brand.py       core application
 prediction.py  prescription.py  revision.py       pure engines
 admissions.py  admissions_papers.py               pure engines, admissions
 sharecards.py  paper_templates.py                 rendering, catalogue
-migrations/          51 numbered SQL migrations
+migrations/          52 numbered SQL migrations
 scripts/boundaries/  36 board-document scripts
 scripts/check_stripe.py        read-only Stripe config verification
 scripts/build_source_dump.py   whole codebase as one annotated file
 scripts/upload_admissions_papers.py  push the official PDFs to the volume
-tests/               32 suites, ~1,018 assertions
+tests/               33 suites, ~1,080 assertions
 templates/           44 Jinja templates, including /terms and /privacy
 LICENSE              proprietary — all rights reserved
 static/              CSS, JS, fonts, PWA manifest, service worker
