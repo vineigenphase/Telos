@@ -11,8 +11,8 @@ time, with nobody running anything at midnight.
 |---|---|
 | Tables `peak_advice_volumes`, `peak_advice_views` | `migrations/052_peak_advice.sql` (additive) |
 | Release logic, routes, admin actions, sync command | `peak_advice.py` (a blueprint) |
-| Library, viewer, admin queue | `templates/peak_advice/` |
-| Sidebar entry under Exam mode, with the Pro lock and a NEW pill | `NAV_ITEMS` in `app.py`, `templates/base.html` |
+| Library (inside Pro Zone at `/pro/peak-advice`; `/peak-advice` redirects), viewer, admin queue | `templates/peak_advice/` |
+| Sidebar: a sub-tab of Pro Zone (Peak Advice · Monthly notes · Resources), with a NEW pill | `NAV_ITEMS` in `app.py`, `pro_zone.py`, `templates/pro/` |
 | "This month's Peak Advice is out" card on Today, 1st–7th, dismissible | `templates/dashboard.html` |
 | Tests | `tests/test_peak_advice.py` |
 
@@ -28,7 +28,8 @@ volume never shows a broken link.
 
 - **Pro:** reads and downloads every released volume, Dark or Light.
 - **Free:** sees the library and the released cards (title, subtitle) with a
-  lock and Upgrade to Pro. The file and viewer routes send them to
+  lock and Upgrade to Pro. Pro Zone's "Try one free" page gives them General
+  Vol 1, the first monthly note and a TMUA challenge question. The file and viewer routes send them to
   `/subscription?from=peak-advice`. Exception: the free sample, General Vol 1.
 - **Logged out:** sent to log in, as for every other Pro page.
 - **Admins:** can open anything, including unreleased and held volumes, with a

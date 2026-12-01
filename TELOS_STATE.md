@@ -322,7 +322,11 @@ paper. It runs on school timescales, so it is aimed at the January sitting
 ## Open items
 
 **Peak Advice** (live 2026-12-01; `docs/peak-advice.md`): the six Vol 1s are
-live. Vol 2 (1 Jan) and Vol 3 (1 Feb) are metadata-only "coming soon" rows
+live. **Pro Zone** (`pro_zone.py`) now opens for every account: its landing
+page "Try one free" gives free users General Vol 1, the **first monthly note
+ever published** (publish the December one first) and the hardest question
+from a free TMUA paper; Peak Advice, Monthly notes and Resources are its three
+tabs, dropping down under Pro Zone in the sidebar. Vol 2 (1 Jan) and Vol 3 (1 Feb) are metadata-only "coming soon" rows
 until their finished `.md` moves from `tools/peak-advice/content/_queue/` to
 `content/`, is built, and is synced. **A volume with no PDFs at its date stays
 "coming soon"**, so the January build and sync must happen before 1 Jan.
