@@ -39,7 +39,7 @@ Three questions, in order:
 | Components | 219 papers, modules, parts and coursework units |
 | Routes | 87 |
 | Tables | 33, under 51 numbered migrations |
-| Tests | 32 suites, ~987 assertions |
+| Tests | 32 suites, ~1,018 assertions |
 | Code | ~49,000 lines across 283 tracked files |
 
 Coverage is not approximate. `test_boundaries.py` fails the build if any
@@ -272,7 +272,7 @@ list. Secrets live in Railway and never in the repository.
 
 Eight runtime dependencies — the eighth is `anthropic`, for Telos Interview.
 There is no JavaScript build step, no bundler and
-no CSS framework — ~5,900 lines of hand-written CSS and 1985 of vanilla JS.
+no CSS framework — ~6,000 lines of hand-written CSS and 2022 of vanilla JS.
 
 ---
 
@@ -307,7 +307,7 @@ scripts/boundaries/  36 board-document scripts
 scripts/check_stripe.py        read-only Stripe config verification
 scripts/build_source_dump.py   whole codebase as one annotated file
 scripts/upload_admissions_papers.py  push the official PDFs to the volume
-tests/               32 suites, ~987 assertions
+tests/               32 suites, ~1,018 assertions
 templates/           44 Jinja templates, including /terms and /privacy
 LICENSE              proprietary — all rights reserved
 static/              CSS, JS, fonts, PWA manifest, service worker

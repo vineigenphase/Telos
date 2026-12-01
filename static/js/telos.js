@@ -614,3 +614,30 @@ document.addEventListener('submit', e => {
     }
   });
 })();
+
+// ── Light mode ──────────────────────────────────────────────────────────────
+// data-theme="light" on <html>, remembered in localStorage. The inline script
+// in each <head> applies it before paint; this keeps every switch on the page
+// in step and updates the browser chrome colour.
+(function () {
+  var root = document.documentElement;
+  var meta = document.querySelector('meta[name="theme-color"]');
+  function isLight() { return root.getAttribute('data-theme') === 'light'; }
+  function sync() {
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
+      b.setAttribute('aria-checked', String(isLight()));
+    });
+    if (meta) meta.setAttribute('content', isLight() ? '#FFFFFF' : '#0F0F11');
+  }
+  function set(light) {
+    if (light) root.setAttribute('data-theme', 'light');
+    else root.removeAttribute('data-theme');
+    try { localStorage.setItem('telos-theme', light ? 'light' : 'dark'); } catch (e) {}
+    sync();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-theme-toggle]');
+    if (b) set(!isLight());
+  });
+  sync();
+})();
