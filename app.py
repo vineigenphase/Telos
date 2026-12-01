@@ -195,6 +195,8 @@ PRICING_FEATURES = {
         {"label": "Per-question mark entry"},
         {"label": "Basic heatmap"},
         {"label": "File uploads (10 max)"},
+        {"label": "A free taste of Pro Zone: Peak Advice Vol 1, a monthly note "
+                  "and a TMUA challenge question"},
     ],
     # `coming_soon` must track what has actually shipped, and nothing in this
     # list carries it any more. Predicted grade shipped in Phase 3 and the
@@ -208,7 +210,8 @@ PRICING_FEATURES = {
         {"label": "Predicted grade + marks to next boundary"},
         {"label": "Your next 3 questions"},
         {"label": "Full stats & topic analytics"},
-        {"label": "Pro Zone — resources, Peak Advice, monthly notes"},
+        {"label": "Pro Zone: every Peak Advice volume, monthly notes and resources"},
+        {"label": "Every TMUA & ESAT mock paper"},
         {"label": "Original mock papers"},
         {"label": "Unlimited file uploads"},
         {"label": "Pro badge"},
@@ -257,15 +260,20 @@ NAV_ITEMS = [
     {"endpoint": "bank",          "label": "Question bank",  "short": "Bank",
      "icon": "database", "primary": False, "section": "Exam mode",
      "match": ("bank", "upload_file", "tag_upload")},
-    {"endpoint": "pro_zone",      "label": "Pro Zone",       "short": "Pro",
+    # Pro Zone opens for everyone (pro_zone.py): its landing page is "Try one
+    # free", and its three tabs drop down beneath it in the sidebar while you
+    # are inside it. The lock stays on the item for free accounts.
+    {"endpoint": "pro.index",     "label": "Pro Zone",       "short": "Pro",
      "icon": "star",     "primary": False, "section": "Exam mode", "pro": True,
-     "match": ("pro_zone",)},
-    # Peak Advice: monthly PDF volumes (peak_advice.py). Free accounts can see
-    # the library as an upgrade hook, so it carries the Pro lock like Pro Zone.
-    {"endpoint": "peak_advice.library", "label": "Peak Advice", "short": "Advice",
-     "icon": "book",     "primary": False, "section": "Exam mode", "pro": True,
      "badge": "peak",
-     "match": ("peak_advice.library", "peak_advice.viewer")},
+     "children": [
+         {"endpoint": "peak_advice.library", "label": "Peak Advice", "badge": "peak",
+          "match": ("peak_advice.library", "peak_advice.viewer")},
+         {"endpoint": "pro.notes", "label": "Monthly notes", "match": ("pro.notes",)},
+         {"endpoint": "pro.resources", "label": "Resources", "match": ("pro.resources",)},
+     ],
+     "match": ("pro.index", "pro.notes", "pro.resources",
+               "peak_advice.library", "peak_advice.viewer")},
     # ── Account ──
     {"endpoint": "subjects",      "label": "Subjects",       "short": "Subjects",
      "icon": "book",     "primary": False, "section": "Account",
@@ -979,8 +987,9 @@ def dashboard(force_landing=False):
 
 def peak_advice_card(user_id):
     """On the 1st-7th of a UK month, how many Peak Advice volumes came out
-    this month (0 hides the card). Reuses the sidebar's memoised query."""
-    if peak_advice.to_uk(peak_advice.now_utc()).day > 7:
+    this month (0 hides the card). Reuses the sidebar's memoised query.
+    Pro only: a free account gets the Pro Zone taster card instead."""
+    if not user_is_pro(current_user) or peak_advice.to_uk(peak_advice.now_utc()).day > 7:
         return 0
     return peak_advice.nav_status(user_id)[1]
 
@@ -2448,25 +2457,8 @@ def boundaries():
 
 # ── Pro content hub ───────────────────────────────────────────────────────────
 
-@app.route("/pro")
-@login_required
-@requires_pro("Pro Zone")
-def pro_zone():
-    with get_db() as db:
-        resources = db.execute(
-            "SELECT * FROM resources ORDER BY category, title"
-        ).fetchall()
-        tips = db.execute(
-            "SELECT * FROM pro_posts WHERE kind='tip' ORDER BY created_at DESC, id DESC"
-        ).fetchall()
-        notes = db.execute(
-            "SELECT * FROM pro_posts WHERE kind='note' ORDER BY created_at DESC, id DESC"
-        ).fetchall()
-    res_by_cat = {}
-    for r in resources:
-        res_by_cat.setdefault(r["category"], []).append(r)
-    return render_template("pro.html", res_by_cat=res_by_cat, tips=tips, notes=notes)
-
+# Pro Zone itself lives in pro_zone.py (open to every account, with a free
+# taste); the content behind it is managed here.
 
 @app.route("/admin/content", methods=["GET", "POST"])
 @login_required
@@ -3866,6 +3858,8 @@ from interview import interview as interview_blueprint  # noqa: E402
 app.register_blueprint(exam_blueprint)
 app.register_blueprint(interview_blueprint)
 app.register_blueprint(peak_advice.peak)
+from pro_zone import pro as pro_blueprint  # noqa: E402
+app.register_blueprint(pro_blueprint)
 app.cli.add_command(peak_advice.cli)
 
 # Read by the Interview layout through current_app.config: importing these

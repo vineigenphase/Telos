@@ -57,6 +57,16 @@
         <span class="nav-lock" aria-label="Pro only">{{ icons.icon('lock') }}</span>
         {% endif %}
       </a>
+      {% if item.children and request.endpoint in item.match %}
+      <div class="nav-sub">
+        {% for c in item.children %}
+        <a class="nav-sublink {% if request.endpoint in c.match %}active{% endif %}" href="{{ url_for(c.endpoint) }}"{% if request.endpoint in c.match %} aria-current="page"{% endif %}>
+          {{ c.label }}
+          {% if c.badge == 'peak' and nav_peak_new %}<span class="nav-new">New</span>{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
     {% endfor %}
   </nav>
 
@@ -203,6 +213,13 @@
       <span class="nav-lock" aria-label="Pro only">{{ icons.icon('lock') }}</span>
       {% endif %}
     </a>
+    {% if item.children %}
+    <div class="nav-sub">
+      {% for c in item.children %}
+      <a class="nav-sublink {% if request.endpoint in c.match %}active{% endif %}" href="{{ url_for(c.endpoint) }}">{{ c.label }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
   {% endfor %}
   <div class="sheet-title">Account</div>
   <div class="sheet-theme">

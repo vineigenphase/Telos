@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Pro Zone — Telos{% endblock %}
+{% block content %}
+{% include "pro/_head.html" %}
+
+<div class="page-body page-wide">
+
+  <p class="pz-intro">
+    {% if is_pro %}One of each, to start with. Everything else is in the tabs above.
+    {% else %}Three things from Pro, free with your account. When you want the rest, Pro unlocks all of it.{% endif %}
+  </p>
+
+  <div class="pz-try">
+
+    {# ── Peak Advice: the free sample volume ─────────────────────────── #}
+    <article class="pa-card pz-card">
+      <p class="pz-k">Peak Advice{% if not is_pro %} <span class="pill pill-free">Free</span>{% endif %}</p>
+      {% if sample %}
+      <div class="pa-tags">
+        <span class="pa-tag">{{ sample.track }}</span>
+        <span class="pa-tag">Vol {{ sample.volume }}</span>
+        <span class="pa-tag">{{ sample.issue }}</span>
+      </div>
+      <h2 class="pa-title">{{ sample.title }}</h2>
+      {% if sample.subtitle %}<p class="pa-sub">{{ sample.subtitle }}</p>{% endif %}
+      <div class="pa-foot">
+        <span class="pa-actions">
+          <a class="btn btn-ghost-gold btn-sm" href="{{ url_for('peak_advice.viewer', slug=sample.slug, mode='dark') }}">Read</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('peak_advice.pdf', slug=sample.slug, mode='dark', download=1) }}">Download</a>
+        </span>
+      </div>
+      {% else %}
+      <p class="pa-sub">The first volume is on its way.</p>
+      {% endif %}
+      <a class="pz-more" href="{{ url_for('peak_advice.library') }}">
+        {% if is_pro %}All {{ n_volumes }} volumes{% elif n_volumes > 1 %}{{ n_volumes - 1 }} more volume{{ 's' if n_volumes - 1 != 1 }} with Pro{% else %}New volumes every month with Pro{% endif %} <span aria-hidden="true">&rarr;</span>
+      </a>
+    </article>
+
+    {# ── Monthly notes: the first note published is free ─────────────── #}
+    <article class="pa-card pz-card">
+      <p class="pz-k">Monthly note{% if not is_pro %} <span class="pill pill-free">Free</span>{% endif %}</p>
+      {% if note %}
+      <div class="pa-tags">
+        {% if note.period %}<span class="pa-tag">{{ note.period }}</span>{% endif %}
+        {% if note.subject %}<span class="pa-tag">{{ note.subject }}</span>{% endif %}
+      </div>
+      <h2 class="pa-title">{{ note.title }}</h2>
+      <p class="pa-sub pz-clamp">{{ note.body }}</p>
+      <div class="pa-foot">
+        <a class="btn btn-ghost-gold btn-sm" href="{{ url_for('pro.notes') }}#note-{{ note.id }}">Read the note</a>
+      </div>
+      {% else %}
+      <h2 class="pa-title">December’s note</h2>
+      <p class="pa-sub">Lands here soon, free for every account.</p>
+      {% endif %}
+      <a class="pz-more" href="{{ url_for('pro.notes') }}">
+        {% if is_pro %}All monthly notes{% else %}A new note every month with Pro{% endif %} <span aria-hidden="true">&rarr;</span>
+      </a>
+    </article>
+
+    {# ── Question bank: one hard TMUA question, answer on request ────── #}
+    {% if question %}
+    <article class="pa-card pz-card pz-q" data-answer="{{ question.answer }}">
+      <p class="pz-k">Question bank · TMUA challenge{% if not is_pro %} <span class="pill pill-free">Free</span>{% endif %}</p>
+      <div class="pa-tags">
+        <span class="pa-tag">{{ question.paper_title }}</span>
+        <span class="pa-tag">Q{{ question.n }}</span>
+        {% if question.topic %}<span class="pa-tag">{{ question.topic }}</span>{% endif %}
+        {% if question.difficulty %}<span class="pa-tag">Difficulty {{ question.difficulty }}/5</span>{% endif %}
+      </div>
+      <div class="pz-stem">{{ question.stem_html|safe }}</div>
+      {% if question.diagram_svg %}<div class="pz-diagram">{{ question.diagram_svg|safe }}</div>{% endif %}
+      <div class="pz-opts" role="group" aria-label="Answer options">
+        {% for letter, text in question.options %}
+        <button type="button" class="pz-opt" data-letter="{{ letter }}"><b>{{ letter }}</b><span>{{ text|safe }}</span></button>
+        {% endfor %}
+      </div>
+      <p class="pz-verdict" aria-live="polite"></p>
+      <details class="pz-sol">
+        <summary>Show the answer and working</summary>
+        <p><b>Answer: {{ question.answer }}</b></p>
+        {{ question.solution_html|safe }}
+      </details>
+      <a class="pz-more" href="{{ url_for('exam.index') }}">
+        {% if is_pro %}Every TMUA &amp; ESAT mock paper, included{% else %}Every TMUA &amp; ESAT mock paper with Pro{% endif %} <span aria-hidden="true">&rarr;</span>
+      </a>
+    </article>
+    {% endif %}
+
+  </div>
+
+  {% if not is_pro %}
+  <div class="pz-unlock-box">
+    <h2 class="section-title">What Pro unlocks</h2>
+    <ul class="pz-list">
+      <li><b>Peak Advice:</b> every volume, a General issue and one per subject, out on the 1st of each month</li>
+      <li><b>Monthly notes:</b> a new topic note every month in the run-up to exams</li>
+      <li><b>Resources:</b> the hand-picked links and tools</li>
+      <li><b>Question bank:</b> every TMUA and ESAT mock paper</li>
+      <li>Plus your predicted grades and your next three questions for every subject</li>
+    </ul>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+(function () {
+  var card = document.querySelector('.pz-q');
+  if (!card) return;
+  var answer = card.dataset.answer, verdict = card.querySelector('.pz-verdict');
+  card.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.pz-opt');
+    if (!b) return;
+    card.querySelectorAll('.pz-opt').forEach(function (o) {
+      o.classList.remove('is-picked', 'is-right', 'is-wrong');
+    });
+    var right = b.dataset.letter === answer;
+    b.classList.add('is-picked', right ? 'is-right' : 'is-wrong');
+    verdict.textContent = right ? 'Correct. The working is below if you want to check it.'
+                                : 'Not this one. Try again, or open the working below.';
+    if (right) card.querySelector('.pz-sol').open = true;
+  });
+})();
+</script>
+{% endblock %}

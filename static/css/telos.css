@@ -3794,6 +3794,68 @@ html[data-theme="light"] .form-control:-webkit-autofill:focus {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
+   Pro Zone — Try one free, and its three tabs (pro_zone.py)
+   ═══════════════════════════════════════════════════════════════════════════
+   The sidebar drops the three tabs down beneath Pro Zone while you are in it.
+   The landing page holds one free thing from each tab. */
+.nav-sub { display: flex; flex-direction: column; margin: 2px 0 6px 36px; border-left: 1px solid var(--border); }
+.nav-sublink {
+  display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 10px 6px 12px;
+  margin-left: -1px; border-left: 2px solid transparent;
+  color: var(--muted); font-size: .84rem; text-decoration: none;
+}
+.nav-sublink:hover { color: var(--text); }
+.nav-sublink.active { color: var(--text); border-left-color: var(--gold); }
+.nav-sublink .nav-new { margin-left: auto; }
+.pz-tabs { width: max-content; max-width: calc(100% - 32px); overflow-x: auto; scrollbar-width: none; }
+.pz-tabs a { white-space: nowrap; }
+.pz-unlock { align-self: center; }
+.pz-intro { margin: 4px 0 18px; color: var(--muted-2); font-size: .95rem; max-width: 62ch; }
+.pa-filter { margin: 0 0 4px; }
+.pa-filter a { min-height: 36px; padding: 0 12px; font-size: .78rem; }
+.pz-try { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.pz-k {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold);
+}
+.pz-card .pa-title { font-size: 1.4rem; }
+.pz-more { margin-top: 4px; font-size: .85rem; color: var(--muted-2); text-decoration: none; }
+.pz-more:hover { color: var(--text); }
+.pz-clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+.pz-stem { font-size: 1.02rem; line-height: 1.6; color: var(--text); }
+.pz-stem p { margin: 0 0 8px; }
+.pz-stem .math, .pz-sol .math { font-family: var(--serif); font-style: italic; }
+.pz-stem sup, .pz-sol sup { font-size: .72em; vertical-align: .45em; line-height: 0; }
+.pz-stem .rt, .pz-sol .rt { white-space: nowrap; }
+.pz-stem .rt .ov, .pz-sol .rt .ov { border-top: 1.5px solid currentColor; padding-top: 1px; }
+.pz-diagram svg { max-width: 100%; height: auto; }
+.pz-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.pz-opt {
+  display: flex; align-items: center; gap: 10px; min-height: var(--tap-min); padding: 0 14px;
+  border: 1px solid var(--border-2); border-radius: var(--radius-sm); background: transparent;
+  color: var(--text); font: 500 .95rem var(--sans); cursor: pointer; text-align: left;
+}
+.pz-opt b { font-family: var(--mono); color: var(--muted); }
+.pz-opt:hover { border-color: var(--muted); }
+.pz-opt.is-right { border-color: var(--green); color: var(--green); }
+.pz-opt.is-wrong { border-color: var(--red); color: var(--red); }
+.pz-verdict { margin: 0; min-height: 1.3em; font-size: .88rem; color: var(--muted-2); }
+.pz-sol summary { cursor: pointer; color: var(--muted-2); font-size: .88rem; }
+.pz-sol { font-size: .92rem; line-height: 1.6; color: var(--muted-2); }
+.pz-sol .key { color: var(--gold); font-weight: 600; }
+.pz-unlock-box { margin-top: 28px; padding: 18px; border: 1px solid rgba(var(--accent-rgb), .4); border-radius: var(--radius); }
+.pz-unlock-box .section-title { white-space: normal; }
+.pz-list { margin: 12px 0 0; padding-left: 18px; color: var(--muted-2); line-height: 1.7; font-size: .92rem; }
+.pz-list b { color: var(--text); font-weight: 600; }
+.pz-locked .res-title, .pz-locked .post-title { color: var(--muted-2); }
+.pz-locked-line { color: var(--muted); font-style: italic; }
+@media (min-width: 640px) {
+  .pz-try { grid-template-columns: 1fr 1fr; }
+  .pz-q { grid-column: 1 / -1; }
+  .pz-tabs { max-width: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
    Installed to a home screen — must stay LAST in this file.
    ═══════════════════════════════════════════════════════════════════════════
    In a browser tab the toolbar provides the gap and safe-area insets are 0, so

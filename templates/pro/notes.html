@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Monthly notes — Pro Zone — Telos{% endblock %}
+{% block content %}
+{% include "pro/_head.html" %}
+
+<div class="page-body page-wide">
+  <div class="section-head">
+    <h2 class="section-title">Monthly notes</h2>
+    {% if notes %}<span class="section-link">{{ notes|length }} note{{ 's' if notes|length != 1 }}</span>{% endif %}
+  </div>
+  <p class="pz-intro">Topic notes in the run-up to your exams, one a month.{% if not is_pro %} The first one is free.{% endif %}</p>
+
+  {% if notes %}
+  <div class="post-list">
+    {% for n in notes %}
+    {% set open = is_pro or n.id == free_id %}
+    <div class="post{% if not open %} pz-locked{% endif %}" id="note-{{ n.id }}">
+      <div class="post-title">
+        {{ n.title }}
+        {% if n.period %}<span class="post-tag accent">{{ n.period }}</span>{% endif %}
+        {% if n.subject %}<span class="post-tag">{{ n.subject }}</span>{% endif %}
+        {% if not is_pro and n.id == free_id %}<span class="pill pill-free">Free</span>{% endif %}
+        {% if not open %}<span class="pill pill-locked pa-lock">{{ icons.icon('lock') }} Pro</span>{% endif %}
+      </div>
+      {% if open %}
+      <div class="post-body">{{ n.body }}</div>
+      {% else %}
+      <div class="post-body pz-locked-line">Included with Telos Pro.</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-inline">No notes yet. December’s is on its way, free for every account.</div>
+  {% endif %}
+</div>
+{% endblock %}

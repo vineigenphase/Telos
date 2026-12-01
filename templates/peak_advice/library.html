@@ -2,21 +2,18 @@
 {% block title %}Peak Advice — Telos{% endblock %}
 {% block content %}
 
-<div class="page-header">
-  <div>
-    <div class="page-title">Peak Advice</div>
-    <div class="page-subtitle">Monthly advice volumes for Telos Pro: one general issue and one per subject, released on the 1st.</div>
-  </div>
-</div>
+{% include "pro/_head.html" %}
 
-<nav class="seg pa-tabs" aria-label="Filter by subject">
+<div class="page-body page-wide">
+
+  <p class="pz-intro">Advice volumes as PDFs: a General issue and one per subject, out on the 1st of each month.{% if not is_pro %} General Vol 1 is free; Pro unlocks the rest.{% endif %}</p>
+
+<nav class="seg pa-tabs pa-filter" aria-label="Filter by subject">
   <a href="{{ url_for('peak_advice.library') }}"{% if not subject %} aria-current="page"{% endif %}>All</a>
-  {% for s, label, _ in tabs %}
+  {% for s, label, _ in subject_tabs %}
   <a href="{{ url_for('peak_advice.library', s=s) }}"{% if subject == s %} aria-current="page"{% endif %}>{{ label }}</a>
   {% endfor %}
 </nav>
-
-<div class="page-body page-wide">
 
   <div class="pa-bar">
     <div class="pa-mode" role="group" aria-label="PDF colour">
@@ -24,9 +21,6 @@
       <button type="button" class="pa-mode-btn" data-pa-mode="dark" aria-pressed="true">Dark</button>
       <button type="button" class="pa-mode-btn" data-pa-mode="light" aria-pressed="false">Light</button>
     </div>
-    {% if not is_pro %}
-    <a class="btn-gold" href="{{ url_for('subscription', **{'from': 'peak-advice'}) }}">Upgrade to Pro</a>
-    {% endif %}
   </div>
 
   <div class="section-head">

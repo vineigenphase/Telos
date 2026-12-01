@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Resources — Pro Zone — Telos{% endblock %}
+{% block content %}
+{% include "pro/_head.html" %}
+
+<div class="page-body page-wide">
+  <div class="section-head">
+    <h2 class="section-title">Resources</h2>
+    {% if n_resources %}<span class="section-link">{{ n_resources }} link{{ 's' if n_resources != 1 }}</span>{% endif %}
+  </div>
+  <p class="pz-intro">Hand-picked links and tools for revision.{% if not is_pro %} Included with Telos Pro.{% endif %}</p>
+
+  {% if res_by_cat %}
+    {% for cat, items in res_by_cat.items() %}
+    <div class="res-group">
+      <div class="res-cat">{{ cat }}</div>
+      {% for r in items %}
+      {% if is_pro %}
+      <a class="res-row" href="{{ r.url }}" target="_blank" rel="noopener">
+        <span class="res-body">
+          <span class="res-title">{{ r.title }}</span>
+          {% if r.description %}<span class="res-desc">{{ r.description }}</span>{% endif %}
+        </span>
+        <span class="res-arrow" aria-hidden="true">↗</span>
+      </a>
+      {% else %}
+      <div class="res-row pz-locked">
+        <span class="res-body"><span class="res-title">{{ r.title }}</span></span>
+        <span class="pill pill-locked pa-lock">{{ icons.icon('lock') }} Pro</span>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="empty-inline">No resources yet.</div>
+  {% endif %}
+</div>
+{% endblock %}
