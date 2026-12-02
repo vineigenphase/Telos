@@ -22,3 +22,6 @@ scripts/admissions/documents/
 # Peak Advice source kit and built PDFs: paid content, and the repo is public.
 # Published with `flask --app app peak-advice sync` (docs/peak-advice.md).
 tools/peak-advice/
+
+# TMUA Challenging Question Bank PDFs and sources: paid content, and the repo is public.
+tools/tmua-banks/
