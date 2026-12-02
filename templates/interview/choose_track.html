@@ -1,0 +1,22 @@
+{% extends "interview/base.html" %}
+{% block title %}Which engineering? Telos Interview{% endblock %}
+{# Reuses the home page's subject cards (iv2- classes are scoped to .page-home). #}
+{% block body_class %}page-home page-track{% endblock %}
+{% block main %}
+<section class="iv2-subjects" aria-labelledby="track-h">
+  <h1 id="track-h" class="iv2-h2 iv2-center">Which engineering? <i>Pick your course.</i></h1>
+  <p class="iv2-sub">You get a problem in the style of that course's interviews. Not sure yet? General draws from all of them.</p>
+  <ul class="iv2-subject-grid">
+    {% for key, t, n in tracks %}
+    <li>
+      <a class="iv2-subject" href="{{ url_for('interview.start', subject='engineering', track=key, level=level) if level else url_for('interview.start', subject='engineering', track=key) }}">
+        <span class="iv2-subject-name">{{ t.name }}</span>
+        <span class="iv2-subject-teaser">{{ t.blurb }}</span>
+        <span class="iv2-subject-foot"><span>{{ n }} problem{{ 's' if n != 1 }}</span><span class="go">Start →</span></span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="iv2-sub"><a href="{{ url_for('interview.home') }}#subjects">Back to subjects</a></p>
+</section>
+{% endblock %}

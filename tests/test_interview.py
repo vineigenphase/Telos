@@ -305,6 +305,33 @@ try:
     check("but never across subjects",
           bank.get_problem(row(iid_from(r))["problem_id"])["subject"], "maths")
 
+    # Engineering asks which branch first, and spends nothing doing so.
+    with get_db() as db:
+        before = db.execute("SELECT COUNT(*) AS n FROM interviews WHERE user_id=?",
+                            (pass_uid,)).fetchone()["n"]
+    r = pc.get("/interview/start/engineering")
+    page = r.get_data(as_text=True)
+    check("Engineering shows the branch choice", (r.status_code, "Which engineering?" in page), (200, True))
+    check("... with Mechanical, Aeronautical, Chemical and General",
+          all(n in page for n in ("Mechanical", "Aeronautical", "Chemical", "General engineering")), True)
+    check("an unknown branch shows the choice again",
+          pc.get("/interview/start/engineering?track=nope").status_code, 200)
+    with get_db() as db:
+        after = db.execute("SELECT COUNT(*) AS n FROM interviews WHERE user_id=?",
+                           (pass_uid,)).fetchone()["n"]
+    check("choosing a branch starts nothing", after, before)
+    for track in ("aero", "chem", "mech"):
+        r = pc.get(f"/interview/start/engineering?track={track}")
+        pid = row(iid_from(r))["problem_id"]
+        check(f"track={track} gives a {track} problem", track in bank.PROBLEM_TRACKS.get(pid, ()), True)
+    r = pc.get("/interview/start/engineering?track=general")
+    check("track=general gives any engineering problem",
+          bank.get_problem(row(iid_from(r))["problem_id"])["subject"], "engineering")
+    eng = {p["id"] for p in bank.problems_for("engineering")}
+    check("every engineering problem is tagged with a branch", sorted(eng - set(bank.PROBLEM_TRACKS)), [])
+    check("General has every engineering problem",
+          len(bank.problems_for("engineering", "general")), len(eng))
+
     # The daily cap: 8 paid interviews in a rolling 24 hours.
     with get_db() as db:
         have = IV.paid_today(db, pass_uid)

@@ -293,6 +293,15 @@ def home():
 def start(subject):
     if subject not in bank.SUBJECTS:
         abort(404)
+    # Engineering asks which branch first, unless this is a retry of a named
+    # problem. Nothing is spent on the choice: the checks below run after it.
+    track = request.args.get("track")
+    if (subject == "engineering" and track not in bank.ENGINEERING_TRACKS
+            and not request.args.get("problem")):
+        tracks = [(k, t, len(bank.problems_for("engineering", k)))
+                  for k, t in bank.ENGINEERING_TRACKS.items()]
+        return render_template("interview/choose_track.html", tracks=tracks,
+                               level=request.args.get("level"))
     uid = current_user.id
     with get_db() as db:
         if _is_admin(current_user):
@@ -309,7 +318,7 @@ def start(subject):
         # Prefer problems this person hasn't seen yet
         seen = {r["problem_id"] for r in db.execute(
             "SELECT problem_id FROM interviews WHERE user_id=?", (uid,)).fetchall()}
-        pool = bank.problems_for(subject)
+        pool = bank.problems_for(subject, track)
         fresh = [p for p in pool if p["id"] not in seen] or pool
         # Retry this problem: same subject only, so a crafted link cannot put a
         # physics problem in a maths interview.
@@ -329,7 +338,7 @@ def start(subject):
             (iid, uid, subject, problem["id"], json.dumps(messages),
              turn_limit, free))
     _log("interview_start_free" if free else "interview_start_paid", uid,
-         f"{subject}:{problem['id']}")
+         f"{subject}{'/' + track if track in bank.ENGINEERING_TRACKS else ''}:{problem['id']}")
     return redirect(url_for("interview.room", iid=iid))
 
 
