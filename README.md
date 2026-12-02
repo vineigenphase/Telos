@@ -40,7 +40,7 @@ Three questions, in order:
 | Routes | 97 |
 | Tables | 35, under 52 numbered migrations |
 | Tests | 33 suites, ~1,110 assertions |
-| Code | ~52,000 lines across 296 tracked files |
+| Code | ~52,000 lines across 297 tracked files |
 
 Coverage is not approximate. `test_boundaries.py` fails the build if any
 **graded** paper the app offers lacks boundaries — a qualification a student can
