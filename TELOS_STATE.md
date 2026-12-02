@@ -53,8 +53,7 @@ wiped machine, because it lives in the GitHub repo.
   Quality depends on the device: excellent in Edge and on recent Apple
   devices, basic in Chrome on older Windows. A paid neural TTS (OpenAI,
   ElevenLabs) was offered as the next step and not yet chosen.
-- **Engineering branches** (12-02, branch `engineering-tracks`, awaiting
-  merge): starting an Engineering interview asks Mechanical (17 problems),
+- **Engineering branches** (12-02, live): starting an Engineering interview asks Mechanical (17 problems),
   Aeronautical (4), Chemical (6) or General (all 20). Tags live in
   `interview_problems.PROBLEM_TRACKS`; `test_interview` fails if an
   engineering problem is untagged. Aeronautical is thin: more aero problems
@@ -418,8 +417,8 @@ paper. It runs on school timescales, so it is aimed at the January sitting
 2. **Build and sync Peak Advice Vol 2 before 1 Jan** (move the `.md`s from
    `tools/peak-advice/content/_queue/` to `content/`, build, sync). Without
    PDFs they just stay "coming soon".
-3. Merge `engineering-tracks`, then write more aeronautical (and chemical)
-   engineering problems: those branches have only 4 and 6.
+3. Write more aeronautical (and chemical) engineering problems: those
+   branches have only 4 and 6.
 4. Optional: a level picker in Telos Interview so students can choose the 40
    new stretch problems (`?level=3` already works server-side).
 5. Bank 1 has no description while Banks 2–5 do; add one in Admin → Manage
