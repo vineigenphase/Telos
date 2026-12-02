@@ -39,8 +39,8 @@ Three questions, in order:
 | Components | 219 papers, modules, parts and coursework units |
 | Routes | 97 |
 | Tables | 35, under 52 numbered migrations |
-| Tests | 33 suites, ~1,080 assertions |
-| Code | ~52,000 lines across 295 tracked files |
+| Tests | 33 suites, ~1,110 assertions |
+| Code | ~52,000 lines across 296 tracked files |
 
 Coverage is not approximate. `test_boundaries.py` fails the build if any
 **graded** paper the app offers lacks boundaries — a qualification a student can
@@ -309,7 +309,7 @@ scripts/boundaries/  36 board-document scripts
 scripts/check_stripe.py        read-only Stripe config verification
 scripts/build_source_dump.py   whole codebase as one annotated file
 scripts/upload_admissions_papers.py  push the official PDFs to the volume
-tests/               33 suites, ~1,080 assertions
+tests/               33 suites, ~1,110 assertions
 templates/           43 Jinja templates, including /terms and /privacy
 LICENSE              proprietary — all rights reserved
 static/              CSS, JS, fonts, PWA manifest, service worker

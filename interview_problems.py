@@ -36,6 +36,41 @@ SUBJECTS = {
     },
 }
 
+# Engineering branches, offered when a student starts an Engineering interview.
+# "general" is every engineering problem; the others draw on the problems
+# tagged for them in PROBLEM_TRACKS (a problem can suit more than one branch).
+ENGINEERING_TRACKS = {
+    "mech": {"name": "Mechanical", "blurb": "Structures, materials, machines and heat."},
+    "aero": {"name": "Aeronautical", "blurb": "Flight, lift, drag and propulsion."},
+    "chem": {"name": "Chemical", "blurb": "Fluids, heat transfer, energy and process control."},
+    "general": {"name": "General engineering", "blurb": "Any of them: every engineering problem."},
+}
+
+# Every engineering problem must appear here; test_interview checks it, so a
+# new problem cannot silently drop out of every branch but General.
+PROBLEM_TRACKS = {
+    "e-triangles": ("mech",),
+    "e-giant-tower": ("mech",),
+    "e-power-line-sag": ("mech",),
+    "e-rocket-stages": ("aero",),
+    "e-tank-drain": ("mech", "chem"),
+    "e-shower-oscillation": ("mech", "chem"),
+    "e-rail-expansion": ("mech",),
+    "e-diving-board": ("mech",),
+    "e-coffee-milk": ("mech", "chem"),
+    "e-water-tower": ("chem",),
+    "e-cycling-power": ("mech", "aero"),
+    "e-dam-wedge": ("mech",),
+    "e-chain-and-arch": ("mech",),
+    "e-heat-pump-limit": ("mech", "chem"),
+    "e-wind-turbine": ("mech", "aero"),
+    "e-flagpole-buckling": ("mech",),
+    "e-hot-brakes": ("mech",),
+    "e-jet-wing-area": ("aero",),
+    "e-wobbly-footbridge": ("mech",),
+    "e-ev-battery-mass": ("mech", "chem"),
+}
+
 PROBLEMS = [
     # ------------------------------------------------------------------ MATHS
     {
@@ -973,5 +1008,10 @@ def get_problem(pid):
     return _BY_ID.get(pid)
 
 
-def problems_for(subject):
-    return [p for p in PROBLEMS if p["subject"] == subject]
+def problems_for(subject, track=None):
+    """Problems for a subject; for engineering, optionally one branch.
+    "general" (or no track) means every problem in the subject."""
+    pool = [p for p in PROBLEMS if p["subject"] == subject]
+    if subject == "engineering" and track in ENGINEERING_TRACKS and track != "general":
+        pool = [p for p in pool if track in PROBLEM_TRACKS.get(p["id"], ())]
+    return pool
