@@ -1,6 +1,6 @@
 # Telos — where we left off
 
-**Last updated: 2026-11-30.** Living handoff document. Read this first, then
+**Last updated: 2026-12-02.** Living handoff document. Read this first, then
 `TELOS_V2_SPEC.md` and `TELOS_V2_ADDENDUM.md` (the addendum reorders the
 phases and adds the mobile/PWA work).
 
@@ -14,7 +14,65 @@ with the code or with this file, trust those and fix the archive.
 Update this file whenever a phase ships. It is the one thing that survives a
 wiped machine, because it lives in the GitHub repo.
 
-### Latest session — 2026-11-30, everything merged and live
+### Latest sessions — 2026-12-01 and 12-02, everything merged and live
+
+- **Peak Advice** (12-01): monthly Telos-branded PDF volumes, Dark + Light,
+  released by date with **no scheduler**: `publish_at` is compared with the
+  clock on every request. PDFs are BYTEA in `peak_advice_volumes`
+  (migration 052, applied). The six Vol 1s are live; Vol 2 (1 Jan) and Vol 3
+  (1 Feb) are metadata-only "coming soon" rows. Published with
+  `railway run ".venv\Scripts\flask.exe" --app app peak-advice sync` from the
+  owner's machine, because the source kit (`tools/peak-advice/`) must stay out
+  of the public repo. Full guide: `docs/peak-advice.md`.
+- **Pro Zone opens to everyone** (12-01, `pro_zone.py`): one sidebar item whose
+  tabs (Peak Advice, Monthly notes, Resources) drop down under it. Its landing
+  page, "Try one free", gives free accounts General Vol 1, the first monthly
+  note ever published, and the hardest question from a free TMUA paper
+  (TMUA-P2-A Q15) with click-to-answer. The rest shows locked with one gold
+  "Unlock everything with Pro". `/peak-advice` 301s to `/pro/peak-advice`.
+  Free accounts see a dismissible "Try Pro Zone" card on Today.
+- **40 hard Telos Interview problems** (12-02, `b330594`):
+  `interview_problems_hard.py`, appended to `PROBLEMS`. 80 problems,
+  20 per subject; difficulty 3 now has 11/11/11/10 (maths/physics/natsci/
+  engineering). `?level=3` filters to them, but no page offers a level picker.
+- **TMUA Challenging Question Banks 2–5 on sale** (12-02): uploaded through
+  Admin → Manage Mocks as `mock_papers` ids 5–8 (subject TMUA, £1.00, Bank 1
+  is id 4 with 3 sales). Files are on the Railway volume (`STORAGE_DIR/mocks`)
+  and verified to download. Source kit and print-friendly `-light` PDFs in
+  `tools/tmua-banks/`, git-ignored.
+- **Question banks are free for Pro** (12-02, `15cc8d7`): Pro accounts
+  download any set without buying, checkout never charges them, `/mocks`
+  shows "Included with Pro". Pro pricing line: "Every question bank, free
+  (TMUA Challenging Banks and more)".
+- **A more natural tutor voice** (12-02, `6bb1cf6`): still the browser's own
+  speech (free), but it now ranks voices (neural "Natural"/"Online", Apple
+  Enhanced/Premium/Siri, Google UK English first; novelty voices out), speaks
+  a sentence at a time while the reply streams in at rate 0.96 (also dodges
+  Chrome cutting long speech at ~15 s), and reads maths and shorthand as a
+  tutor would ("f prime of x", Greek letters, "equals", "for example").
+  Quality depends on the device: excellent in Edge and on recent Apple
+  devices, basic in Chrome on older Windows. A paid neural TTS (OpenAI,
+  ElevenLabs) was offered as the next step and not yet chosen.
+- **Engineering branches** (12-02, branch `engineering-tracks`, awaiting
+  merge): starting an Engineering interview asks Mechanical (17 problems),
+  Aeronautical (4), Chemical (6) or General (all 20). Tags live in
+  `interview_problems.PROBLEM_TRACKS`; `test_interview` fails if an
+  engineering problem is untagged. Aeronautical is thin: more aero problems
+  would help.
+- **Pricing lists** now name the free taste under Free and, under Pro, every
+  Peak Advice volume, monthly notes, resources, every TMUA & ESAT mock paper
+  and every question bank.
+- **TikTok promo for Telos Interview** rendered locally (not in the repo):
+  `C:\Users\User\Videos\telos-promo\` (27.5 s, 1080×1920, `render.py`
+  re-renders it with Pillow + ffmpeg and a synthesised soundtrack).
+- **Accounts snapshot (2026-12-02, test accounts excluded):** 20 accounts
+  (first 2026-08-13), 2 created in the last 7 days; 13 have picked subjects,
+  5 have logged a paper; 4 active in the last 7 days (analytics events);
+  3 Pro, all grandfathered (owner + two), **0 paying Stripe subscriptions**;
+  6 interviews by 4 people; Peak Advice views so far are only from the
+  owner's `telos` account.
+
+### Session — 2026-11-30, everything merged and live
 
 - **Telos 2.0 redesign, all six steps** (tokens, nav, Today, landing,
   Interview home, sweep) — rows in Phase status. Only the owner's phone check
@@ -36,7 +94,33 @@ wiped machine, because it lives in the GitHub repo.
   eight layouts; the landing page inlines generated critical CSS
   (`scripts/build_critical_css.py`) and loads telos.css/landing.css async.
 - **Interview season banner** at the top of the landing page, counting down
-  to the real season end (`INTERVIEW_SEASON_END`), gone after it.
+  to the real season end (`INTERVIEW_SEASON_END`), gone after it. Evening
+  restyle: purple/pink with a pink "LIMITED TIME" flag and pink button (the
+  owner wanted it off-palette so it stands out from the gold app), plus the
+  owner's option (c), copy only: "1 · Your first interview, free" then
+  "2 · Then Telos Pro, free for 7 days" with a trial link (visitors →
+  `/register?plan=year`, signed in → `/subscription#plans`, hidden for Pro).
+  The fine print says Interview passes are separate from Pro, because Pro
+  does not include Interview. Options (a) Pro includes Interview and (b) a
+  discounted bundle were offered and not chosen.
+- **Evening UX round** (owner feedback):
+  * Subject picker readability: big bold serif subject names, bold level
+    headings with a gold dot, 58px board cards, 24px tick box, gold ticked
+    state.
+  * Interview scratchpad (phone): the question floats on a draggable
+    frosted-glass panel (`#padQ` in `interview.html`, logic in
+    `interview_room.js`): drag by its bar (finger/mouse/pen), tap to
+    collapse/expand in place, fades while writing, position kept per
+    interview in sessionStorage. Hidden from 900px, where the problem sits
+    beside the pad.
+  * Pro gate on /revise now says "Practice is a Telos Pro feature"; page
+    title Practice. The `?from=` slug is now `practice`.
+  * 7-day Pro trial pushed: onboarding card with a gold "Save and start my
+    7 free days" (saves subjects first, then `/subscription?from=onboarding
+    #plans`; "Continue free" kept; hidden for Pro); landing hero "7 DAYS
+    FREE" callout and a pricing band. Terms always beside the offer: card
+    required, renews unless cancelled before day 7.
+  * Landing: "CAME FROM @VINI_NOESIS" lost its question mark.
 - **Lighthouse, production landing** (after all of the above): accessibility
   100, best practices 100, SEO 100; performance desktop 93, mobile 53-63.
   Mobile first paint went 4.8s → 1.6-2.6s, but style/layout work (blurred
@@ -152,7 +236,13 @@ Order (from the addendum): `0 → 0.4 → 0.6 → 1 → 2 → 3 → 2.5 → 5 �
 | 15 | `/favicon.ico`; Google Fonts non-blocking (preload + media swap) in all eight layouts | `7a69d3b` | **live** 2026-11-30 |
 | 15 | Landing critical CSS: generated inline `<style>` for the first screen, full stylesheets async; `test_landing` fails if it is stale | `ff85479` | **live** 2026-11-30 |
 | 15 | Interview season banner at the top of the landing page; countdown to `INTERVIEW_SEASON_END`, hidden after; link tagged `?r=landing_banner` | `2251d11` | **live** 2026-11-30 |
+| 15 | Evening UX round: subject picker readability, scratchpad glass question panel, "Practice" Pro gate, 7-day trial on onboarding + landing, banner purple/pink "LIMITED TIME" | `bed123b` | **live** 2026-11-30 |
+| 15 | Banner option (c): "first interview free, then Pro free for 7 days"; TikTok eyebrow question mark removed; flaky room test fixed (compare autoescaped text) | `27f1a83` | **live** 2026-11-30 |
 | 16 | **Peak Advice** — monthly Pro PDF volumes (Dark + Light) released by date with no scheduler: `publish_at` checked at request time. PDFs as BYTEA in `peak_advice_volumes` (migration 052); library `/peak-advice`, viewer, file route (404 before release), admin queue `/admin/peak-advice`, NEW pill, Today card 1st–7th. Source kit in `tools/peak-advice/` stays **out of git** (public repo); publish with `railway run flask --app app peak-advice sync`. Full guide: `docs/peak-advice.md` | see git log | **live** 2026-12-01 |
+| 16 | **Pro Zone for everyone** — "Try one free" landing (General Vol 1, first monthly note, a TMUA challenge question); Peak Advice / Monthly notes / Resources as tabs that drop down under Pro Zone; Today taster card for free accounts; pricing lists updated | `0de462c` | **live** 2026-12-01 |
+| 16 | 40 hard Telos Interview problems (difficulty 3), `interview_problems_hard.py` — 80 in all | `b330594` | **live** 2026-12-02 |
+| 16 | TMUA Challenging Question Banks 2–5 uploaded via Admin → Manage Mocks (ids 5–8, £1.00); kit git-ignored in `tools/tmua-banks/` | `050cff1` | **live** 2026-12-02 |
+| 16 | Question banks free for Pro: download without purchase, no checkout charge, "Included with Pro" on `/mocks` | `15cc8d7` | **live** 2026-12-02 |
 | 7, 10 | Percentile, boundary simulator | — | W4 of the launch; the National Mock is the first cohort |
 | 8 | Weekly parent report | — | **cut** (2026-08-25) |
 
@@ -321,6 +411,22 @@ paper. It runs on school timescales, so it is aimed at the January sitting
 
 ## Open items
 
+**From 2026-12-01/02:**
+
+1. **Publish the December monthly note** (Admin → Manage Content). The first
+   note ever published is the free one in Pro Zone.
+2. **Build and sync Peak Advice Vol 2 before 1 Jan** (move the `.md`s from
+   `tools/peak-advice/content/_queue/` to `content/`, build, sync). Without
+   PDFs they just stay "coming soon".
+3. Merge `engineering-tracks`, then write more aeronautical (and chemical)
+   engineering problems: those branches have only 4 and 6.
+4. Optional: a level picker in Telos Interview so students can choose the 40
+   new stretch problems (`?level=3` already works server-side).
+5. Bank 1 has no description while Banks 2–5 do; add one in Admin → Manage
+   Mocks if wanted. Decide whether to offer the `-light` print editions.
+6. A £1 real-card purchase of a bank from a free account would confirm the
+   free-account buy → download path end to end (Pro downloads verified).
+
 **Peak Advice** (live 2026-12-01; `docs/peak-advice.md`): the six Vol 1s are
 live. **Pro Zone** (`pro_zone.py`) now opens for every account: its landing
 page "Try one free" gives free users General Vol 1, the **first monthly note
@@ -351,6 +457,12 @@ until their finished `.md` moves from `tools/peak-advice/content/_queue/` to
    the same webhook + verify-then-grant pattern has processed 6 real one-off
    and subscription payments, but no Interview pass has been bought yet.
 7. **Content:** 40 problems (10 per subject). The owner is writing more.
+
+**After the evening round:** check on a phone that the scratchpad's glass
+question panel drags and collapses smoothly with a finger (and an Apple
+Pencil if available) and that the onboarding trial button lands on the
+plans. `onboarding_trial_clicked` and `?r=landing_banner` /
+`?from=landing_banner` are the events to watch for whether the push works.
 
 **Telos 2.0 redesign — "done means":** all suites pass ✓; landing / Today /
 Interview home built to the artboards ✓; Lighthouse accessibility ≥ 95 on
@@ -847,6 +959,20 @@ user; use a Neon branch once there are real students.
 - **`db.Row` subclasses `dict`, so `tuple(row)` gives you the column names,**
   not the values. Index by key. The entry point is `db.get_db()`; there is no
   `get_conn()`.
+- **`users.created_at` is TEXT, not a timestamp.** Comparing it with
+  `NOW()` fails with "operator does not exist: text > timestamp"; cast it
+  (`created_at::timestamptz`). Analytics live in `analytics_events`.
+- **Previewing locally, the service worker serves stale CSS.** Its cache name
+  comes from `RAILWAY_GIT_COMMIT_SHA`, which is "dev" locally, so it never
+  refreshes: unregister it and clear caches in the browser after a CSS edit.
+  On production a deploy changes the name, but the first load after a deploy
+  can still show the old stylesheet; one reload fixes it.
+- **A killed `railway run` can leave its Python child running.** Stopping the
+  wrapper left an old preview server holding port 5055 beside the new one;
+  check `netstat -ano | findstr :5055` and stop both PIDs.
+- **`railway run` does not set `RAILWAY_DEPLOYMENT_ID` / `RAILWAY_REPLICA_ID`.**
+  `peak_advice.is_production()` relies on that, so `PEAK_ADVICE_FAKE_NOW` works
+  on a laptop and is ignored in the real deployment.
 - **PWA icons are generated, not hand-drawn.** `scripts\generate_icons.py`
   builds them from CSS values (the sidebar gradient, the heatmap's
   `pct-0..90` colors) — re-run it after changing either, don't edit the PNGs.
