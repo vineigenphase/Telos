@@ -163,6 +163,7 @@
     setStatus("Tutor is thinking", true);
     var hintsBefore = hintsUsed;
     var full = "";
+    speakStreamStart();
 
     fetch("/interview/api/" + encodeURIComponent(iid) + "/turn", {
       method: "POST",
@@ -189,6 +190,7 @@
         if (ev === "delta") {
           full += payload.t;
           tutor.body.textContent = full;
+          speakStreamFeed(full);
           scrollDown();
         } else if (ev === "done") {
           finished = true;
@@ -199,7 +201,7 @@
           setHints(payload.hints_used);
           turnsLeft = payload.turns_left;
           updateTurns();
-          speak(full);
+          speakStreamEnd(full);
           if (payload.ended) endInterview();
         } else if (ev === "error") {
           throw new Error(payload.message);
@@ -327,37 +329,134 @@
   ttsBtn.addEventListener("click", function () { setTts(!ttsOn); });
   if (ttsLobby) ttsLobby.addEventListener("change", function () { setTts(ttsLobby.checked); });
 
+  // ---------------------------------------------------------- the tutor's voice
+  // The browser's own speech engine, made to sound like a person rather than a
+  // screen reader: the best voice the device has, spoken a sentence at a time
+  // (starting while the reply is still arriving), at a calm pace, with maths
+  // and abbreviations read the way a tutor would say them.
+  var GREEK = { alpha: "alpha", beta: "beta", gamma: "gamma", delta: "delta", epsilon: "epsilon",
+    theta: "theta", lambda: "lambda", mu: "mu", nu: "nu", rho: "rho", sigma: "sigma", tau: "tau",
+    phi: "phi", omega: "omega", pi: "pi", Delta: "delta", Omega: "omega", Sigma: "sigma" };
   function speakable(text) {
     return text
-      .replace(/\\d?frac\{([^}]*)\}\{([^}]*)\}/g, "$1 over $2")
+      // maths, before the generic backslash strip
+      .replace(/\\d?frac\{([^}]*)\}\{([^}]*)\}/g, " $1 over $2 ")
+      .replace(/\\sqrt\{([^}]*)\}/g, " root $1 ")
       .replace(/\^\{?2\}?/g, " squared")
       .replace(/\^\{?3\}?/g, " cubed")
-      .replace(/\^\{?([^}\s]+)\}?/g, " to the power $1")
+      .replace(/\^\{?([^}\s]+)\}?/g, " to the power $1 ")
       .replace(/_\{?([^}\s]+)\}?/g, " $1")
-      .replace(/\\sqrt\{([^}]*)\}/g, "root $1")
-      .replace(/\\(le|leq)\b/g, " less than or equal to ")
-      .replace(/\\(ge|geq)\b/g, " greater than or equal to ")
-      .replace(/\\times/g, " times ")
-      .replace(/\\pi/g, " pi ")
-      .replace(/\\[a-zA-Z]+/g, " ")
+      .replace(/\\(le|leq)\b|≤/g, " less than or equal to ")
+      .replace(/\\(ge|geq)\b|≥/g, " greater than or equal to ")
+      .replace(/\\(ne|neq)\b|≠/g, " is not equal to ")
+      .replace(/\\approx|≈/g, " is about ")
+      .replace(/\\(times|cdot)\b|×/g, " times ")
+      .replace(/\\to\b|→/g, " tends to ")
+      .replace(/\\infty|∞/g, " infinity ")
+      .replace(/\\(sin|cos|tan|ln|log|exp)\b/g, function (m, f) {
+        return { sin: " sine ", cos: " cos ", tan: " tan ", ln: " log ", log: " log ", exp: " e to the " }[f];
+      })
+      .replace(/\\([A-Za-z]+)/g, function (m, w) { return GREEK[w] ? " " + GREEK[w] + " " : " "; })
+      .replace(/([A-Za-z])'\(([A-Za-z])\)/g, "$1 prime of $2")
+      .replace(/\s[-−]\s/g, " minus ")
+      .replace(/\s\+\s/g, " plus ")
+      .replace(/\s=\s/g, " equals ")
+      .replace(/\s<\s/g, " is less than ")
+      .replace(/\s>\s/g, " is greater than ")
+      .replace(/π/g, " pi ").replace(/θ/g, " theta ").replace(/λ/g, " lambda ").replace(/ω/g, " omega ")
       .replace(/[${}]/g, "")
-      .replace(/\s+/g, " ");
+      // words a tutor would say in full
+      .replace(/\be\.g\.,?/gi, "for example,")
+      .replace(/\bi\.e\.,?/gi, "that is,")
+      .replace(/\betc\./gi, "and so on.")
+      .replace(/\bvs\.?\b/gi, "versus")
+      // formatting that should never be read out
+      .replace(/[*_#`>]+/g, " ")
+      .replace(/^\s*[-•]\s+/gm, "")
+      .replace(/\s*[—–]\s*/g, ", ")
+      .replace(/\s+/g, " ")
+      .trim();
   }
+
+  // Rank every English voice and keep the best. Neural "Natural"/"Online"
+  // voices (Edge, Windows), Enhanced/Premium/Siri voices (Apple) and Google's
+  // UK voices sound human; the old compact and novelty voices do not.
   var voice = null;
+  function voiceScore(v) {
+    if (!/^en/i.test(v.lang)) return -1;
+    var n = v.name, s = 0;
+    if (/Natural|Neural|Online|Premium|Enhanced|Siri/i.test(n)) s += 100;
+    if (/en[-_]GB/i.test(v.lang)) s += 40;
+    if (/Google UK English/i.test(n)) s += 30;
+    if (/Ryan|Sonia|Libby|Thomas|Maisie|Daniel|Serena|Arthur|Martha|Oliver|Kate/i.test(n)) s += 15;
+    if (/Compact|eSpeak|Fred|Albert|Zarvox|Bells|Boing|Bubbles|Cellos|Trinoids|Whisper|Bad News|Good News|Jester|Organ|Superstar|Wobble/i.test(n)) s -= 200;
+    return s;
+  }
   function pickVoice() {
     var vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-    voice = vs.find(function (v) { return /en-GB/i.test(v.lang) && /Daniel|Google UK English Male|Arthur|Oliver/i.test(v.name); })
-      || vs.find(function (v) { return /en-GB/i.test(v.lang); }) || null;
+    var best = null, bestScore = -1;
+    vs.forEach(function (v) { var sc = voiceScore(v); if (sc > bestScore) { best = v; bestScore = sc; } });
+    voice = best;
   }
   if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+
+  // Split into sentences (long ones at a comma), so speech starts sooner, has
+  // natural breaths between sentences, and dodges Chrome cutting off long
+  // utterances after about 15 seconds.
+  function sentences(text) {
+    // Abbreviations first, so "e.g." is not taken for the end of a sentence;
+    // a full stop only ends one when a space follows, so 2.5 stays whole.
+    text = text.replace(/\be\.g\.,?/gi, "for example,").replace(/\bi\.e\.,?/gi, "that is,")
+               .replace(/\betc\./gi, "and so on.").replace(/\b(Dr|Mr|Mrs|Ms|Prof|St)\./g, "$1");
+    var parts = (text.match(/[\s\S]*?[.!?]+["')\]]*(?=\s|$)|[\s\S]+$/g) || [text])
+      .map(function (p) { return p.trim(); }).filter(Boolean);
+    var out = [];
+    parts.forEach(function (p) {
+      while (p.length > 180) {
+        var cut = p.lastIndexOf(", ", 180);
+        if (cut < 60) cut = p.lastIndexOf(" ", 180);
+        if (cut < 1) break;
+        out.push(p.slice(0, cut + 1).trim());
+        p = p.slice(cut + 1).trim();
+      }
+      if (p) out.push(p);
+    });
+    return out;
+  }
+  function say(chunk) {
+    var t = speakable(chunk);
+    if (!/[A-Za-z0-9]/.test(t)) return;
+    var u = new SpeechSynthesisUtterance(t);
+    if (voice) u.voice = voice;
+    u.lang = voice ? voice.lang : "en-GB";
+    u.rate = 0.96;
+    u.pitch = 1;
+    speechSynthesis.speak(u);
+  }
   function speak(text, force) {
     if ((!ttsOn && !force) || !window.speechSynthesis || !text) return;
     stopSpeaking();
-    var u = new SpeechSynthesisUtterance(speakable(text));
-    if (voice) u.voice = voice;
-    u.lang = "en-GB";
-    u.rate = 1.02;
-    speechSynthesis.speak(u);
+    sentences(text).forEach(say);
+  }
+  // While a reply streams in: speak each sentence once it is complete, then
+  // whatever is left when the reply finishes.
+  var spokenUpTo = 0;
+  function speakStreamStart() { spokenUpTo = 0; if (ttsOn && window.speechSynthesis) stopSpeaking(); }
+  function speakStreamFeed(full) {
+    if (!ttsOn || !window.speechSynthesis) return;
+    var rest = full.slice(spokenUpTo), m, last = -1, re = /[.!?]["')\]]*\s/g;
+    while ((m = re.exec(rest))) {
+      // "e.g. " or "Dr. " is not the end of a sentence.
+      if (/\b(e\.g|i\.e|etc|Dr|Mr|Mrs|Ms|Prof|St)$/i.test(rest.slice(0, m.index))) continue;
+      last = m.index + m[0].length;
+    }
+    if (last > 0) { sentences(rest.slice(0, last)).forEach(say); spokenUpTo += last; }
+  }
+  function speakStreamEnd(full) {
+    if (!ttsOn || !window.speechSynthesis) return;
+    var rest = full.slice(spokenUpTo);
+    if (rest.trim()) sentences(rest).forEach(say);
+    spokenUpTo = full.length;
   }
   function stopSpeaking() { if (window.speechSynthesis) speechSynthesis.cancel(); }
 

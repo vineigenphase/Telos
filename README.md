@@ -274,7 +274,7 @@ list. Secrets live in Railway and never in the repository.
 
 Eight runtime dependencies — the eighth is `anthropic`, for Telos Interview.
 There is no JavaScript build step, no bundler and
-no CSS framework — ~6,200 lines of hand-written CSS and 2022 of vanilla JS.
+no CSS framework — ~6,200 lines of hand-written CSS and 2121 of vanilla JS.
 
 ---
 
