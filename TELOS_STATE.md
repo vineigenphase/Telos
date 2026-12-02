@@ -44,6 +44,21 @@ wiped machine, because it lives in the GitHub repo.
   download any set without buying, checkout never charges them, `/mocks`
   shows "Included with Pro". Pro pricing line: "Every question bank, free
   (TMUA Challenging Banks and more)".
+- **A more natural tutor voice** (12-02, `6bb1cf6`): still the browser's own
+  speech (free), but it now ranks voices (neural "Natural"/"Online", Apple
+  Enhanced/Premium/Siri, Google UK English first; novelty voices out), speaks
+  a sentence at a time while the reply streams in at rate 0.96 (also dodges
+  Chrome cutting long speech at ~15 s), and reads maths and shorthand as a
+  tutor would ("f prime of x", Greek letters, "equals", "for example").
+  Quality depends on the device: excellent in Edge and on recent Apple
+  devices, basic in Chrome on older Windows. A paid neural TTS (OpenAI,
+  ElevenLabs) was offered as the next step and not yet chosen.
+- **Engineering branches** (12-02, branch `engineering-tracks`, awaiting
+  merge): starting an Engineering interview asks Mechanical (17 problems),
+  Aeronautical (4), Chemical (6) or General (all 20). Tags live in
+  `interview_problems.PROBLEM_TRACKS`; `test_interview` fails if an
+  engineering problem is untagged. Aeronautical is thin: more aero problems
+  would help.
 - **Pricing lists** now name the free taste under Free and, under Pro, every
   Peak Advice volume, monthly notes, resources, every TMUA & ESAT mock paper
   and every question bank.
@@ -403,11 +418,13 @@ paper. It runs on school timescales, so it is aimed at the January sitting
 2. **Build and sync Peak Advice Vol 2 before 1 Jan** (move the `.md`s from
    `tools/peak-advice/content/_queue/` to `content/`, build, sync). Without
    PDFs they just stay "coming soon".
-3. Optional: a level picker in Telos Interview so students can choose the 40
+3. Merge `engineering-tracks`, then write more aeronautical (and chemical)
+   engineering problems: those branches have only 4 and 6.
+4. Optional: a level picker in Telos Interview so students can choose the 40
    new stretch problems (`?level=3` already works server-side).
-4. Bank 1 has no description while Banks 2–5 do; add one in Admin → Manage
+5. Bank 1 has no description while Banks 2–5 do; add one in Admin → Manage
    Mocks if wanted. Decide whether to offer the `-light` print editions.
-5. A £1 real-card purchase of a bank from a free account would confirm the
+6. A £1 real-card purchase of a bank from a free account would confirm the
    free-account buy → download path end to end (Pro downloads verified).
 
 **Peak Advice** (live 2026-12-01; `docs/peak-advice.md`): the six Vol 1s are
