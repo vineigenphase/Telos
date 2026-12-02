@@ -961,6 +961,11 @@ PROBLEMS = [
     },
 ]
 
+# Ten harder (difficulty 3) problems per subject, kept in their own file.
+from interview_problems_hard import PROBLEMS_HARD  # noqa: E402
+
+PROBLEMS = PROBLEMS + PROBLEMS_HARD
+
 _BY_ID = {p["id"]: p for p in PROBLEMS}
 
 
