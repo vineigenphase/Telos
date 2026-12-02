@@ -212,7 +212,7 @@ PRICING_FEATURES = {
         {"label": "Full stats & topic analytics"},
         {"label": "Pro Zone: every Peak Advice volume, monthly notes and resources"},
         {"label": "Every TMUA & ESAT mock paper"},
-        {"label": "Original mock papers"},
+        {"label": "Every question bank, free (TMUA Challenging Banks and more)"},
         {"label": "Unlimited file uploads"},
         {"label": "Pro badge"},
     ],
@@ -2857,6 +2857,9 @@ def mock_checkout(mid):
     if already:
         flash("You already own that set.", "success")
         return redirect(url_for("mocks"))
+    if user_is_pro(current_user):
+        flash("That set is included with your Pro plan — download it any time.", "success")
+        return redirect(url_for("mocks"))
     try:
         customer_id = stripe_customer_for(current_user)
         sess = stripe.checkout.Session.create(
@@ -2922,8 +2925,9 @@ def mock_download(mid):
         m = db.execute("SELECT * FROM mock_papers WHERE id=?", (mid,)).fetchone()
     if not m or not m["filename"]:
         abort(404)
-    if not owned:
-        flash("Buy this set to download it.", "error")
+    # Every question bank is included with Pro; a purchase covers free accounts.
+    if not owned and not user_is_pro(current_user):
+        flash("Buy this set to download it, or get every set with Telos Pro.", "error")
         return redirect(url_for("mocks"))
     return send_from_directory(MOCK_FOLDER, m["filename"],
                                as_attachment=True,
