@@ -5,7 +5,7 @@
 <div class="page-header">
   <div>
     <div class="page-title">Mock papers</div>
-    <div class="page-subtitle">Original question sets. Buy once, download any time.</div>
+    <div class="page-subtitle">Original question sets. Buy once, download any time{% if is_pro %}. Every set is included with your Pro plan.{% else %}, or get every set free with Telos Pro.{% endif %}</div>
   </div>
 </div>
 
@@ -23,7 +23,8 @@
         {% if m.description %}<div class="mock-desc">{{ m.description }}</div>{% endif %}
       </div>
       <div class="mock-action">
-        {% if m.id in owned %}
+        {% if m.id in owned or is_pro %}
+          {% if is_pro and m.id not in owned %}<span class="pill pill-owned">Included with Pro</span>{% endif %}
           <a class="btn btn-ghost" href="{{ url_for('mock_download', mid=m.id) }}">Download</a>
         {% else %}
           {# Price comes from the row, never restated in the template. #}

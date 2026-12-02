@@ -299,6 +299,27 @@ try:
     check("Today shows a free account the taster", "Try Pro Zone" in free.get("/").get_data(as_text=True), True)
     check("Today does not show Pro the taster", "Try Pro Zone" in pro.get("/").get_data(as_text=True), False)
 
+    # ── 12. question banks are included with Pro ───────────────────────────
+    with get_db() as db:
+        mid = db.execute("SELECT id FROM mock_papers ORDER BY id LIMIT 1").fetchone()["id"]
+    r = free.get(f"/mocks/{mid}/download")
+    check("free, not bought: download sends them back to /mocks",
+          (r.status_code, r.headers.get("Location", "").endswith("/mocks")), (302, True))
+    r = pro.get(f"/mocks/{mid}/download")
+    # 200 on the server; 404 here because the file lives on the Railway volume.
+    check("Pro: download is allowed without a purchase", r.status_code in (200, 404), True)
+    r = pro.post(f"/mocks/{mid}/checkout")
+    check("Pro: checkout never charges, it goes back to /mocks",
+          (r.status_code, r.headers.get("Location", "").endswith("/mocks")), (302, True))
+    page = pro.get("/mocks").get_data(as_text=True)
+    check("Pro: /mocks says Included with Pro, no Buy button",
+          ("Included with Pro" in page, "Buy £" in page), (True, False))
+    page = free.get("/mocks").get_data(as_text=True)
+    check("free: /mocks keeps the Buy buttons and names Pro",
+          ("Buy £" in page, "free with Telos Pro" in page), (True, True))
+    check("Pro pricing list says the banks are free",
+          any("Every question bank, free" in f["label"] for f in A.PRICING_FEATURES["pro"]), True)
+
 finally:
     PA.set_fake_now(None)
     with get_db() as db:
