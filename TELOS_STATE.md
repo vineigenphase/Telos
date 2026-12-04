@@ -1,6 +1,6 @@
 # Telos — where we left off
 
-**Last updated: 2026-12-02.** Living handoff document. Read this first, then
+**Last updated: 2026-12-04.** Living handoff document. Read this first, then
 `TELOS_V2_SPEC.md` and `TELOS_V2_ADDENDUM.md` (the addendum reorders the
 phases and adds the mobile/PWA work).
 
@@ -14,8 +14,13 @@ with the code or with this file, trust those and fix the archive.
 Update this file whenever a phase ships. It is the one thing that survives a
 wiped machine, because it lives in the GitHub repo.
 
-### Latest sessions — 2026-12-01 and 12-02, everything merged and live
+### Latest sessions — 2026-12-01 to 12-04, everything merged and live
 
+- **10 aeronautical Interview problems** (12-04, `e898490`):
+  `interview_problems_aero.py`, appended to `PROBLEMS` and tagged in
+  `PROBLEM_TRACKS`. 90 problems in all (engineering 30, others 20 each).
+  Branches now: Mechanical 19, Aeronautical 14, Chemical 6, General 30.
+  Banked turn and hover power count as both Mechanical and Aeronautical.
 - **Peak Advice** (12-01): monthly Telos-branded PDF volumes, Dark + Light,
   released by date with **no scheduler**: `publish_at` is compared with the
   clock on every request. PDFs are BYTEA in `peak_advice_volumes`
@@ -54,10 +59,10 @@ wiped machine, because it lives in the GitHub repo.
   devices, basic in Chrome on older Windows. A paid neural TTS (OpenAI,
   ElevenLabs) was offered as the next step and not yet chosen.
 - **Engineering branches** (12-02, live): starting an Engineering interview asks Mechanical (17 problems),
-  Aeronautical (4), Chemical (6) or General (all 20). Tags live in
+  Aeronautical (4), Chemical (6) or General (all 20) — counts as of 12-02;
+  see 12-04 above for the current ones. Tags live in
   `interview_problems.PROBLEM_TRACKS`; `test_interview` fails if an
-  engineering problem is untagged. Aeronautical is thin: more aero problems
-  would help.
+  engineering problem is untagged. Aeronautical was thin; 12-04 added 10.
 - **Pricing lists** now name the free taste under Free and, under Pro, every
   Peak Advice volume, monthly notes, resources, every TMUA & ESAT mock paper
   and every question bank.
@@ -242,6 +247,7 @@ Order (from the addendum): `0 → 0.4 → 0.6 → 1 → 2 → 3 → 2.5 → 5 �
 | 16 | 40 hard Telos Interview problems (difficulty 3), `interview_problems_hard.py` — 80 in all | `b330594` | **live** 2026-12-02 |
 | 16 | TMUA Challenging Question Banks 2–5 uploaded via Admin → Manage Mocks (ids 5–8, £1.00); kit git-ignored in `tools/tmua-banks/` | `050cff1` | **live** 2026-12-02 |
 | 16 | Question banks free for Pro: download without purchase, no checkout charge, "Included with Pro" on `/mocks` | `15cc8d7` | **live** 2026-12-02 |
+| 16 | 10 aeronautical Telos Interview problems, `interview_problems_aero.py` — 90 in all; Aeronautical branch 4 → 14 | `344117b` | **live** 2026-12-04 |
 | 7, 10 | Percentile, boundary simulator | — | W4 of the launch; the National Mock is the first cohort |
 | 8 | Weekly parent report | — | **cut** (2026-08-25) |
 
@@ -417,8 +423,8 @@ paper. It runs on school timescales, so it is aimed at the January sitting
 2. **Build and sync Peak Advice Vol 2 before 1 Jan** (move the `.md`s from
    `tools/peak-advice/content/_queue/` to `content/`, build, sync). Without
    PDFs they just stay "coming soon".
-3. Write more aeronautical (and chemical) engineering problems: those
-   branches have only 4 and 6.
+3. Write more chemical engineering problems: that branch has only 6.
+   (Aeronautical went from 4 to 14 on 2026-12-04.)
 4. Optional: a level picker in Telos Interview so students can choose the 40
    new stretch problems (`?level=3` already works server-side).
 5. Bank 1 has no description while Banks 2–5 do; add one in Admin → Manage
