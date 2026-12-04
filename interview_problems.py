@@ -69,6 +69,17 @@ PROBLEM_TRACKS = {
     "e-jet-wing-area": ("aero",),
     "e-wobbly-footbridge": ("mech",),
     "e-ev-battery-mass": ("mech", "chem"),
+    # interview_problems_aero.py
+    "e-aero-headwind": ("aero",),
+    "e-aero-inverted": ("aero",),
+    "e-aero-glide-ratio": ("aero",),
+    "e-aero-pitot": ("aero",),
+    "e-aero-banked-turn": ("aero", "mech"),
+    "e-aero-launch-east": ("aero",),
+    "e-aero-mach-cone": ("aero",),
+    "e-aero-min-drag": ("aero",),
+    "e-aero-hover-power": ("aero", "mech"),
+    "e-aero-span": ("aero",),
 }
 
 PROBLEMS = [
@@ -1000,6 +1011,11 @@ PROBLEMS = [
 from interview_problems_hard import PROBLEMS_HARD  # noqa: E402
 
 PROBLEMS = PROBLEMS + PROBLEMS_HARD
+
+# Ten aeronautical engineering problems, so that branch has real depth.
+from interview_problems_aero import PROBLEMS_AERO  # noqa: E402
+
+PROBLEMS = PROBLEMS + PROBLEMS_AERO
 
 _BY_ID = {p["id"]: p for p in PROBLEMS}
 
