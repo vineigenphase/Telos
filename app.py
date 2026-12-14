@@ -2811,12 +2811,47 @@ def stripe_webhook():
 # Question banks are grouped on /mocks by subject, then by category
 # (migration 053). Keys are what the CHECK constraint allows.
 MOCK_CATEGORIES = {"mixed": "Mixed mock sets", "topic": "Topic sets"}
+MOCK_SUBJECTS = ("TMUA", "ESAT")
+
+
+def mock_sections(papers):
+    """Group mock_papers rows for /mocks: subject, then category.
+
+    `papers` must already be in display order (sort_order NULLS FIRST, then
+    title), so the hand-added banks that have sold stay at the top of TMUA
+    Topic sets. A topic set with also_esat is one row listed twice, under its
+    own subject and under ESAT -> Topic sets: same id, so one purchase and
+    one download cover both places. Empty sections are left out. Rows with a
+    subject other than TMUA/ESAT go in a trailing "Other sets" block rather
+    than disappearing.
+    """
+    out = []
+    for subj in MOCK_SUBJECTS:
+        groups = []
+        for cat, label in MOCK_CATEGORIES.items():
+            rows = [p for p in papers if p["category"] == cat and (
+                p["subject"] == subj
+                or (subj == "ESAT" and cat == "topic" and p["also_esat"]))]
+            if rows:
+                groups.append({"key": f"{subj.lower()}-{cat}", "label": label,
+                               "rows": rows})
+        if groups:
+            out.append({"subject": subj, "key": subj.lower(), "groups": groups})
+    other = [p for p in papers if p["subject"] not in MOCK_SUBJECTS]
+    if other:
+        out.append({"subject": "Other sets", "key": "other",
+                    "groups": [{"key": "other", "label": "All sets",
+                                "rows": other}]})
+    return out
+
 
 @app.route("/mocks")
 @login_required
 def mocks():
     with get_db() as db:
-        papers = db.execute("SELECT * FROM mock_papers ORDER BY subject, title").fetchall()
+        papers = db.execute(
+            "SELECT * FROM mock_papers "
+            "ORDER BY sort_order NULLS FIRST, title").fetchall()
         owned = {
             r["mock_paper_id"]
             for r in db.execute(
@@ -2840,6 +2875,7 @@ def mocks():
                 (current_user.id,)).fetchall()
         }
     return render_template("mocks.html", papers=papers, owned=owned,
+                           sections=mock_sections(papers),
                            exam_papers=exam_papers, exam_owned=exam_owned,
                            is_pro=user_is_pro(current_user))
 
@@ -2985,7 +3021,6 @@ def admin_mocks():
                            category_labels=MOCK_CATEGORIES)
 
 
-MOCK_SUBJECTS = ("TMUA", "ESAT")
 _SLUG_RE = re.compile(r"^[a-z0-9-]+$")
 
 
