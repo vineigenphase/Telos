@@ -38,7 +38,7 @@ Three questions, in order:
 | Levels | A-Level, AS-Level, Higher, Advanced Higher, admissions test |
 | Components | 219 papers, modules, parts and coursework units |
 | Routes | 98 |
-| Tables | 35, under 53 numbered migrations |
+| Tables | 35, under 54 numbered migrations |
 | Tests | 34 suites, ~1,150 assertions |
 | Code | ~53,000 lines across 300 tracked files |
 
@@ -75,7 +75,7 @@ interview.py      Telos Interview — AI mock Oxbridge interviews, own blueprint
 peak_advice.py    Peak Advice — monthly PDF volumes, released by date, no scheduler
 pro_zone.py       Pro Zone — Try one free, Peak Advice, Monthly notes, Resources
 paper_templates.py  67 qualifications, 219 components
-migrations/       53 numbered idempotent SQL migrations
+migrations/       54 numbered idempotent SQL migrations
 tests/            34 standalone suites
 scripts/boundaries/  36 board-document scripts
 ```
@@ -304,7 +304,7 @@ app.py  db.py  auth.py  mailer.py  brand.py       core application
 prediction.py  prescription.py  revision.py       pure engines
 admissions.py  admissions_papers.py               pure engines, admissions
 sharecards.py  paper_templates.py                 rendering, catalogue
-migrations/          53 numbered SQL migrations
+migrations/          54 numbered SQL migrations
 scripts/boundaries/  36 board-document scripts
 scripts/check_stripe.py        read-only Stripe config verification
 scripts/build_source_dump.py   whole codebase as one annotated file
