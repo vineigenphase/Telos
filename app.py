@@ -2808,6 +2808,10 @@ def stripe_webhook():
 
 # ── Mock paper marketplace (one-off £ purchases) ──────────────────────────────
 
+# Question banks are grouped on /mocks by subject, then by category
+# (migration 053). Keys are what the CHECK constraint allows.
+MOCK_CATEGORIES = {"mixed": "Mixed mock sets", "topic": "Topic sets"}
+
 @app.route("/mocks")
 @login_required
 def mocks():
@@ -2952,16 +2956,22 @@ def admin_mocks():
         except ValueError:
             pounds = 1.0
         price_pence = max(30, int(round(pounds * 100)))   # Stripe GBP minimum ~30p
+        category = request.form.get("category", "topic")
+        if category not in MOCK_CATEGORIES:
+            category = "topic"
         stored = f"{secrets.token_hex(8)}_{secure_filename(f.filename)}"
         f.save(os.path.join(MOCK_FOLDER, stored))
         with get_db() as db:
             db.execute(
-                "INSERT INTO mock_papers (title, subject, board, description, price_pence, filename, orig_name) "
-                "VALUES (?,?,?,?,?,?,?)",
+                "INSERT INTO mock_papers (title, subject, board, description, price_pence, "
+                "filename, orig_name, category, topic, also_esat) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?)",
                 (title, request.form.get("subject", "").strip() or None,
                  request.form.get("board", "").strip() or None,
                  request.form.get("description", "").strip() or None,
-                 price_pence, stored, f.filename),
+                 price_pence, stored, f.filename, category,
+                 request.form.get("topic", "").strip() or None,
+                 bool(request.form.get("also_esat"))),
             )
         flash("Mock paper set added.", "success")
         return redirect(url_for("admin_mocks"))
@@ -2971,7 +2981,8 @@ def admin_mocks():
             "SELECT m.*, (SELECT COUNT(*) FROM purchases p WHERE p.mock_paper_id=m.id) AS sales "
             "FROM mock_papers m ORDER BY m.created_at DESC, m.id DESC"
         ).fetchall()
-    return render_template("admin_mocks.html", papers=papers)
+    return render_template("admin_mocks.html", papers=papers,
+                           category_labels=MOCK_CATEGORIES)
 
 
 @app.route("/admin/mocks/<int:mid>/delete", methods=["POST"])
