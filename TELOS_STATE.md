@@ -1,6 +1,6 @@
 # Telos — where we left off
 
-**Last updated: 2026-12-14.** Living handoff document. Read this first, then
+**Last updated: 2026-12-14 (evening).** Living handoff document. Read this first, then
 `TELOS_V2_SPEC.md` and `TELOS_V2_ADDENDUM.md` (the addendum reorders the
 phases and adds the mobile/PWA work).
 
@@ -14,7 +14,7 @@ with the code or with this file, trust those and fix the archive.
 Update this file whenever a phase ships. It is the one thing that survives a
 wiped machine, because it lives in the GitHub repo.
 
-### Session — 2026-12-14: December question banks, on branch `question-banks-sections` (NOT merged)
+### Session — 2026-12-14: December question banks, merged and live
 
 - **What:** 59 new £1.99 PDF sets (free with Pro) from `telos_question_banks_2026-12.zip`:
   TMUA 15 Paper 1-style + 8 Paper 2-style mixed mocks (20 q, 75 min), 23 TMUA
@@ -59,7 +59,7 @@ wiped machine, because it lives in the GitHub repo.
 - **Merged and live 2026-12-14** (`2679be2`); the owner ran the upload: 64 rows,
   all 199p, 20 shared topic sets. Spot-checked on live data: free sees Buy
   £1.99 and is sent to buy; Pro gets the download; anonymous goes to sign-in.
-- **`/mocks` redesign** (branch `question-banks-ui`): "Question banks" page with
+- **`/mocks` redesign** (merged and live 2026-12-14, `3304670`): "Question banks" page with
   one subject at a time. A sticky bar holds the TMUA/ESAT switch, instant
   search and filter chips per group. Numbered sets (Challenging banks,
   Paper 1/2 mocks, Maths 1/2 stretch mocks) are a grid of number tiles; topic
@@ -304,7 +304,7 @@ Order (from the addendum): `0 → 0.4 → 0.6 → 1 → 2 → 3 → 2.5 → 5 �
 | 16 | TMUA Challenging Question Banks 2–5 uploaded via Admin → Manage Mocks (ids 5–8, £1.00); kit git-ignored in `tools/tmua-banks/` | `050cff1` | **live** 2026-12-02 |
 | 16 | Question banks free for Pro: download without purchase, no checkout charge, "Included with Pro" on `/mocks` | `15cc8d7` | **live** 2026-12-02 |
 | 16 | 10 aeronautical Telos Interview problems, `interview_problems_aero.py` — 90 in all; Aeronautical branch 4 → 14 | `344117b` | **live** 2026-12-04 |
-| 17 | December question banks: `mock_papers` sections (migration 053), `/mocks` TMUA/ESAT × Mixed/Topic, `also_esat` shared rows, `POST /admin/mocks/import-one` + `scripts/upload_question_banks.py`; banks 01–05 → mixed, every set £1.99 (migration 054); 59 sets in `tools/question-banks/` (git-ignored) | branch `question-banks-sections` | **built, awaiting sign-off**; upload after merge |
+| 17 | December question banks: `mock_papers` sections (migration 053), `/mocks` TMUA/ESAT × Mixed/Topic, `also_esat` shared rows, `POST /admin/mocks/import-one` + `scripts/upload_question_banks.py`; banks 01–05 → mixed, every set £1.99 (migration 054); 59 sets in `tools/question-banks/` (git-ignored) | `2679be2` `3304670` | **live** 2026-12-14; 59 sets uploaded; page redesigned |
 | 7, 10 | Percentile, boundary simulator | — | W4 of the launch; the National Mock is the first cohort |
 | 8 | Weekly parent report | — | **cut** (2026-08-25) |
 
@@ -473,11 +473,13 @@ paper. It runs on school timescales, so it is aimed at the January sitting
 
 ## Open items
 
-**From 2026-12-14 (question banks, branch `question-banks-sections`):**
+**From 2026-12-14 (question banks, live):**
 
-1. After merge + go: `scripts\upload_question_banks.py` against production
-   (expect 59 added), then spot-check one TMUA mixed, one TMUA topic, one ESAT
-   mixed: locked for a free account, downloads for Pro.
+1. Owner: download one set as a Pro account on the live site. That is the one
+   check not yet done: access was verified against live data (free → Buy
+   £1.99, Pro → download, signed out → sign-in), but reading the volume needs
+   an SSH key on the Railway account, which was not set up. The upload
+   reported all 59 as added, and it reports that only after saving the file.
 2. `test_interview` fails since about 2026-12-07, and the cause is the date, not
    the code: it buys two 7-day passes (expiry now+14d) and then expects the
    live pass, which ends at `INTERVIEW_SEASON_END` (2026-12-20), to be the
