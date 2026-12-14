@@ -29,6 +29,25 @@
         <input class="form-control" id="board" name="board" placeholder="Optional">
       </div>
     </div>
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label" for="category">Section</label>
+        <select class="form-control" id="category" name="category">
+          <option value="mixed">Mixed mock set</option>
+          <option value="topic" selected>Topic set</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="topic">Topic</label>
+        <input class="form-control" id="topic" name="topic" placeholder="Optional, for topic sets">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;">
+        <input type="checkbox" name="also_esat" value="1">
+        Also show under ESAT (a TMUA topic set that suits ESAT too)
+      </label>
+    </div>
     <div class="form-group">
       <label class="form-label" for="description">Description</label>
       <input class="form-control" id="description" name="description" placeholder="Optional">
@@ -59,7 +78,11 @@
       <div class="mock-body">
         <div class="mock-title">{{ m.title }}</div>
         <div class="mock-meta">
-          £{{ '%.2f'|format(m.price_pence / 100) }} · {{ m.sales }} sold
+          {{ m.subject or 'No subject' }} · {{ category_labels.get(m.category, m.category) }}
+          {%- if m.topic %} · {{ m.topic }}{% endif %}
+          {%- if m.also_esat %} · also ESAT{% endif %}
+          · £{{ '%.2f'|format(m.price_pence / 100) }} · {{ m.sales }} sold
+          {%- if m.slug %} · <span style="font-family:var(--mono);">{{ m.slug }}</span>{% endif %}
         </div>
       </div>
       <div class="mock-action">

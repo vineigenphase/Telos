@@ -62,8 +62,8 @@ try:
 
     body = c.get("/mocks").get_data(as_text=True)
     check("and the question bank is there",
-          "TMUA Challenging Question Bank 1" in body, True)
-    check("with a buy button", "Buy £1.00" in body, True)
+          "TMUA Challenging Question Bank 01" in body, True)
+    check("with a buy button", "Buy £1.99" in body, True)
 
     # And the ordinary path is unaffected.
     with get_db() as db:

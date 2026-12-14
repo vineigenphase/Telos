@@ -10,32 +10,68 @@
 </div>
 
 <div class="page-body page-narrow" data-revalidate>
-  {% if papers %}
-  <div class="mock-list">
-    {% for m in papers %}
-    <div class="mock-row">
-      <div class="mock-body">
-        <div class="mock-title">{{ m.title }}</div>
-        <div class="mock-meta">
-          {%- if m.subject %}{{ m.subject }}{% endif %}
-          {%- if m.board %} · {{ m.board }}{% endif %}
-        </div>
-        {% if m.description %}<div class="mock-desc">{{ m.description }}</div>{% endif %}
-      </div>
-      <div class="mock-action">
-        {% if m.id in owned or is_pro %}
-          {% if is_pro and m.id not in owned %}<span class="pill pill-owned">Included with Pro</span>{% endif %}
-          <a class="btn btn-ghost" href="{{ url_for('mock_download', mid=m.id) }}">Download</a>
-        {% else %}
-          {# Price comes from the row, never restated in the template. #}
-          <form method="POST" action="{{ url_for('mock_checkout', mid=m.id) }}">
-            <button class="btn btn-primary" type="submit">Buy £{{ '%.2f'|format(m.price_pence / 100) }}</button>
-          </form>
-        {% endif %}
-      </div>
-    </div>
-    {% endfor %}
+  {% if sections %}
+  {% if sections|length > 1 %}
+  <nav class="mock-jump" aria-label="Jump to a subject">
+    {% for sec in sections %}<a href="#mocks-{{ sec.key }}">{{ sec.subject }}</a>{% endfor %}
+  </nav>
+  {% endif %}
+
+  {% for sec in sections %}
+  <div class="section-head" id="mocks-{{ sec.key }}">
+    <h2 class="section-title">{{ sec.subject }}</h2>
   </div>
+  {% for g in sec.groups %}
+  {# One <details> per section so a long page folds up on a phone. Rendered
+     open; the script below closes all but the first on narrow screens. #}
+  <details class="mock-group" open data-section="{{ g.key }}">
+    <summary class="mock-group-head">
+      <span class="mock-group-title">{{ g.label }}</span>
+      <span class="mock-group-count">{{ g.rows|length }} set{{ 's' if g.rows|length != 1 }}</span>
+    </summary>
+    <div class="mock-list">
+      {% for m in g.rows %}
+      <div class="mock-row" data-mock-id="{{ m.id }}">
+        <div class="mock-body">
+          <div class="mock-title">{{ m.title }}</div>
+          {% set meta = [] %}
+          {%- if m.question_count %}{% set _ = meta.append(m.question_count ~ ' questions') %}{% endif %}
+          {%- if m.suggested_minutes %}{% set _ = meta.append(m.suggested_minutes ~ ' min') %}{% endif %}
+          {%- if m.board %}{% set _ = meta.append(m.board) %}{% endif %}
+          {% if meta or (m.also_esat and sec.key == 'tmua') %}
+          <div class="mock-meta">
+            {{- meta|join(' · ') }}
+            {%- if m.also_esat and sec.key == 'tmua' %}{% if meta %} · {% endif %}<span class="mock-also">Also for ESAT</span>{% endif -%}
+          </div>
+          {% endif %}
+          {% if m.description %}<div class="mock-desc">{{ m.description }}</div>{% endif %}
+        </div>
+        <div class="mock-action">
+          {% if m.id in owned or is_pro %}
+            {% if is_pro and m.id not in owned %}<span class="pill pill-owned">Included with Pro</span>{% endif %}
+            <a class="btn btn-ghost" href="{{ url_for('mock_download', mid=m.id) }}">Download</a>
+          {% else %}
+            {# Price comes from the row, never restated in the template. #}
+            <form method="POST" action="{{ url_for('mock_checkout', mid=m.id) }}">
+              <button class="btn btn-primary" type="submit">Buy £{{ '%.2f'|format(m.price_pence / 100) }}</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </details><!-- /section {{ g.key }} -->
+  {% endfor %}
+  {% endfor %}
+  <script>
+    // Phones: keep the first section open and fold the rest, so ESAT is a
+    // scroll away rather than fifty rows away. Runs before first paint.
+    if (window.matchMedia('(max-width: 639px)').matches) {
+      document.querySelectorAll('details.mock-group').forEach(function (d, i) {
+        if (i > 0) d.removeAttribute('open');
+      });
+    }
+  </script>
   {% else %}
   <div class="empty-state">
     <div class="empty-title">No mock papers yet</div>

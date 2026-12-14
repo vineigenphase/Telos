@@ -1,4 +1,4 @@
-import os, io, json, secrets, hashlib
+import os, io, json, re, secrets, hashlib
 from datetime import date, datetime, timezone, timedelta
 from functools import wraps
 from flask import (Flask, render_template, request, redirect, url_for,
@@ -212,7 +212,7 @@ PRICING_FEATURES = {
         {"label": "Full stats & topic analytics"},
         {"label": "Pro Zone: every Peak Advice volume, monthly notes and resources"},
         {"label": "Every TMUA & ESAT mock paper"},
-        {"label": "Every question bank, free (TMUA Challenging Banks and more)"},
+        {"label": "Every question bank, free (TMUA & ESAT mixed mocks and topic sets)"},
         {"label": "Unlimited file uploads"},
         {"label": "Pro badge"},
     ],
@@ -913,7 +913,8 @@ def dashboard(force_landing=False):
             # into the template.
             banks = db.execute(
                 "SELECT id, title, subject, description, price_pence "
-                "FROM mock_papers ORDER BY price_pence, title").fetchall()
+                "FROM mock_papers "
+                "ORDER BY sort_order NULLS FIRST, price_pence, title").fetchall()
         # Free papers are counted, not filtered out. The old line dropped
         # zero-priced papers before taking the price set, so the moment Mock A
         # became free the page would have carried on announcing "£1 a paper"
@@ -2808,11 +2809,50 @@ def stripe_webhook():
 
 # ── Mock paper marketplace (one-off £ purchases) ──────────────────────────────
 
+# Question banks are grouped on /mocks by subject, then by category
+# (migration 053). Keys are what the CHECK constraint allows.
+MOCK_CATEGORIES = {"mixed": "Mixed mock sets", "topic": "Topic sets"}
+MOCK_SUBJECTS = ("TMUA", "ESAT")
+
+
+def mock_sections(papers):
+    """Group mock_papers rows for /mocks: subject, then category.
+
+    `papers` must already be in display order (sort_order NULLS FIRST, then
+    title), so the hand-added banks that have sold stay at the top of TMUA
+    Topic sets. A topic set with also_esat is one row listed twice, under its
+    own subject and under ESAT -> Topic sets: same id, so one purchase and
+    one download cover both places. Empty sections are left out. Rows with a
+    subject other than TMUA/ESAT go in a trailing "Other sets" block rather
+    than disappearing.
+    """
+    out = []
+    for subj in MOCK_SUBJECTS:
+        groups = []
+        for cat, label in MOCK_CATEGORIES.items():
+            rows = [p for p in papers if p["category"] == cat and (
+                p["subject"] == subj
+                or (subj == "ESAT" and cat == "topic" and p["also_esat"]))]
+            if rows:
+                groups.append({"key": f"{subj.lower()}-{cat}", "label": label,
+                               "rows": rows})
+        if groups:
+            out.append({"subject": subj, "key": subj.lower(), "groups": groups})
+    other = [p for p in papers if p["subject"] not in MOCK_SUBJECTS]
+    if other:
+        out.append({"subject": "Other sets", "key": "other",
+                    "groups": [{"key": "other", "label": "All sets",
+                                "rows": other}]})
+    return out
+
+
 @app.route("/mocks")
 @login_required
 def mocks():
     with get_db() as db:
-        papers = db.execute("SELECT * FROM mock_papers ORDER BY subject, title").fetchall()
+        papers = db.execute(
+            "SELECT * FROM mock_papers "
+            "ORDER BY sort_order NULLS FIRST, title").fetchall()
         owned = {
             r["mock_paper_id"]
             for r in db.execute(
@@ -2836,6 +2876,7 @@ def mocks():
                 (current_user.id,)).fetchall()
         }
     return render_template("mocks.html", papers=papers, owned=owned,
+                           sections=mock_sections(papers),
                            exam_papers=exam_papers, exam_owned=exam_owned,
                            is_pro=user_is_pro(current_user))
 
@@ -2952,16 +2993,22 @@ def admin_mocks():
         except ValueError:
             pounds = 1.0
         price_pence = max(30, int(round(pounds * 100)))   # Stripe GBP minimum ~30p
+        category = request.form.get("category", "topic")
+        if category not in MOCK_CATEGORIES:
+            category = "topic"
         stored = f"{secrets.token_hex(8)}_{secure_filename(f.filename)}"
         f.save(os.path.join(MOCK_FOLDER, stored))
         with get_db() as db:
             db.execute(
-                "INSERT INTO mock_papers (title, subject, board, description, price_pence, filename, orig_name) "
-                "VALUES (?,?,?,?,?,?,?)",
+                "INSERT INTO mock_papers (title, subject, board, description, price_pence, "
+                "filename, orig_name, category, topic, also_esat) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?)",
                 (title, request.form.get("subject", "").strip() or None,
                  request.form.get("board", "").strip() or None,
                  request.form.get("description", "").strip() or None,
-                 price_pence, stored, f.filename),
+                 price_pence, stored, f.filename, category,
+                 request.form.get("topic", "").strip() or None,
+                 bool(request.form.get("also_esat"))),
             )
         flash("Mock paper set added.", "success")
         return redirect(url_for("admin_mocks"))
@@ -2971,7 +3018,95 @@ def admin_mocks():
             "SELECT m.*, (SELECT COUNT(*) FROM purchases p WHERE p.mock_paper_id=m.id) AS sales "
             "FROM mock_papers m ORDER BY m.created_at DESC, m.id DESC"
         ).fetchall()
-    return render_template("admin_mocks.html", papers=papers)
+    return render_template("admin_mocks.html", papers=papers,
+                           category_labels=MOCK_CATEGORIES)
+
+
+_SLUG_RE = re.compile(r"^[a-z0-9-]+$")
+
+
+@app.route("/admin/mocks/import-one", methods=["POST"])
+@login_required
+@requires_admin
+def admin_mock_import_one():
+    """Upsert one question-bank row by slug, with its PDF.
+
+    The bulk path for scripts/upload_question_banks.py, which a laptop needs
+    because the PDFs must land on the Railway volume. Same protection as the
+    admissions upload: admin session, POST only, a Lax session cookie.
+
+    A new slug saves the file and inserts. A known slug overwrites that row's
+    stored file and updates its metadata, but never its price_pence, so a
+    price changed at /admin/mocks survives a re-run of the import.
+    Answers JSON: {"action": "added"|"updated", "id": n} or {"error": "..."}.
+    """
+    form = request.form
+    f = request.files.get("file")
+
+    def bad(msg):
+        return jsonify({"error": msg}), 400
+
+    slug = form.get("slug", "").strip()
+    title = form.get("title", "").strip()
+    subject = form.get("subject", "").strip()
+    category = form.get("category", "").strip()
+    if not _SLUG_RE.match(slug):
+        return bad("slug must match ^[a-z0-9-]+$")
+    if not title:
+        return bad("title is required")
+    if subject not in MOCK_SUBJECTS:
+        return bad(f"subject must be one of {', '.join(MOCK_SUBJECTS)}")
+    if category not in MOCK_CATEGORIES:
+        return bad(f"category must be one of {', '.join(MOCK_CATEGORIES)}")
+    if not f or not f.filename or not allowed_file(f.filename) \
+            or not f.filename.lower().endswith(".pdf"):
+        return bad("a PDF file is required")
+    data = f.read()
+    if not data.startswith(b"%PDF"):
+        return bad("that file is not a PDF")
+
+    def as_int(name, default=None):
+        try:
+            return int(form.get(name, ""))
+        except ValueError:
+            return default
+
+    fields = {
+        "title": title, "subject": subject, "category": category,
+        "topic": form.get("topic", "").strip() or None,
+        "description": form.get("description", "").strip() or None,
+        "also_esat": form.get("also_esat", "") in ("1", "true", "True", "on"),
+        "question_count": as_int("question_count"),
+        "suggested_minutes": as_int("suggested_minutes"),
+        "sort_order": as_int("sort_order"),
+        "orig_name": f.filename,
+    }
+
+    with get_db() as db:
+        row = db.execute("SELECT id, filename FROM mock_papers WHERE slug=?",
+                         (slug,)).fetchone()
+        if row:
+            stored = row["filename"] or \
+                f"{secrets.token_hex(8)}_{secure_filename(f.filename)}"
+            with open(os.path.join(MOCK_FOLDER, stored), "wb") as out:
+                out.write(data)
+            cols = list(fields)
+            db.execute(
+                f"UPDATE mock_papers SET {', '.join(c + '=?' for c in cols)}, "
+                "filename=? WHERE id=?",
+                tuple(fields[c] for c in cols) + (stored, row["id"]))
+            return jsonify({"action": "updated", "id": row["id"]})
+
+        price_pence = max(30, as_int("price_pence", 100))   # Stripe GBP minimum
+        stored = f"{secrets.token_hex(8)}_{secure_filename(f.filename)}"
+        with open(os.path.join(MOCK_FOLDER, stored), "wb") as out:
+            out.write(data)
+        cols = list(fields) + ["slug", "price_pence", "filename"]
+        vals = tuple(fields.values()) + (slug, price_pence, stored)
+        new_id = db.execute(
+            f"INSERT INTO mock_papers ({', '.join(cols)}) "
+            f"VALUES ({', '.join('?' for _ in cols)})", vals).lastrowid
+    return jsonify({"action": "added", "id": new_id})
 
 
 @app.route("/admin/mocks/<int:mid>/delete", methods=["POST"])
