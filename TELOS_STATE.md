@@ -480,11 +480,6 @@ paper. It runs on school timescales, so it is aimed at the January sitting
    £1.99, Pro → download, signed out → sign-in), but reading the volume needs
    an SSH key on the Railway account, which was not set up. The upload
    reported all 59 as added, and it reports that only after saving the file.
-2. `test_interview` fails since about 2026-12-07, and the cause is the date, not
-   the code: it buys two 7-day passes (expiry now+14d) and then expects the
-   live pass, which ends at `INTERVIEW_SEASON_END` (2026-12-20), to be the
-   active one. Once now+14d passes the season end, that is false. The test
-   needs a fixed clock or a later season end.
 
 **From 2026-12-01/02:**
 
