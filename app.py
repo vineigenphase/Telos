@@ -212,7 +212,7 @@ PRICING_FEATURES = {
         {"label": "Full stats & topic analytics"},
         {"label": "Pro Zone: every Peak Advice volume, monthly notes and resources"},
         {"label": "Every TMUA & ESAT mock paper"},
-        {"label": "Every question bank, free (TMUA Challenging Banks and more)"},
+        {"label": "Every question bank, free (TMUA & ESAT mixed mocks and topic sets)"},
         {"label": "Unlimited file uploads"},
         {"label": "Pro badge"},
     ],
@@ -913,7 +913,8 @@ def dashboard(force_landing=False):
             # into the template.
             banks = db.execute(
                 "SELECT id, title, subject, description, price_pence "
-                "FROM mock_papers ORDER BY price_pence, title").fetchall()
+                "FROM mock_papers "
+                "ORDER BY sort_order NULLS FIRST, price_pence, title").fetchall()
         # Free papers are counted, not filtered out. The old line dropped
         # zero-priced papers before taking the price set, so the moment Mock A
         # became free the page would have carried on announcing "£1 a paper"

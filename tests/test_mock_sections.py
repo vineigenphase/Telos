@@ -208,8 +208,9 @@ try:
           .split("data-mock-id=")[0], True)
     check("rows show question count and time",
           "20 questions · 75 min" in tmua_topic, True)
-    check("the existing banks keep their place at the top of TMUA Topic sets",
-          "TMUA Challenging Question Bank 1" in tmua_topic.split("ZZTEST")[0], True)
+    check("the Challenging banks lead TMUA Mixed mock sets",
+          "TMUA Challenging Question Bank 01" in tmua_mixed.split("ZZTEST")[0], True)
+    check("and are not topic sets", "Challenging Question Bank" in tmua_topic, False)
     check("Exam Mode papers are still listed",
           "Timed Exam Mode papers" in body, True)
 
