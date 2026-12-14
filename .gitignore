@@ -25,3 +25,7 @@ tools/peak-advice/
 
 # TMUA Challenging Question Bank PDFs and sources: paid content, and the repo is public.
 tools/tmua-banks/
+
+# December 2026 question banks (TMUA + ESAT): paid PDFs, manifest and questions.json.
+# Published with scripts/upload_question_banks.py. The repo is public.
+tools/question-banks/
