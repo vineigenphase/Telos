@@ -1,4 +1,4 @@
-import os, io, json, secrets, hashlib
+import os, io, json, re, secrets, hashlib
 from datetime import date, datetime, timezone, timedelta
 from functools import wraps
 from flask import (Flask, render_template, request, redirect, url_for,
@@ -2983,6 +2983,94 @@ def admin_mocks():
         ).fetchall()
     return render_template("admin_mocks.html", papers=papers,
                            category_labels=MOCK_CATEGORIES)
+
+
+MOCK_SUBJECTS = ("TMUA", "ESAT")
+_SLUG_RE = re.compile(r"^[a-z0-9-]+$")
+
+
+@app.route("/admin/mocks/import-one", methods=["POST"])
+@login_required
+@requires_admin
+def admin_mock_import_one():
+    """Upsert one question-bank row by slug, with its PDF.
+
+    The bulk path for scripts/upload_question_banks.py, which a laptop needs
+    because the PDFs must land on the Railway volume. Same protection as the
+    admissions upload: admin session, POST only, a Lax session cookie.
+
+    A new slug saves the file and inserts. A known slug overwrites that row's
+    stored file and updates its metadata, but never its price_pence, so a
+    price changed at /admin/mocks survives a re-run of the import.
+    Answers JSON: {"action": "added"|"updated", "id": n} or {"error": "..."}.
+    """
+    form = request.form
+    f = request.files.get("file")
+
+    def bad(msg):
+        return jsonify({"error": msg}), 400
+
+    slug = form.get("slug", "").strip()
+    title = form.get("title", "").strip()
+    subject = form.get("subject", "").strip()
+    category = form.get("category", "").strip()
+    if not _SLUG_RE.match(slug):
+        return bad("slug must match ^[a-z0-9-]+$")
+    if not title:
+        return bad("title is required")
+    if subject not in MOCK_SUBJECTS:
+        return bad(f"subject must be one of {', '.join(MOCK_SUBJECTS)}")
+    if category not in MOCK_CATEGORIES:
+        return bad(f"category must be one of {', '.join(MOCK_CATEGORIES)}")
+    if not f or not f.filename or not allowed_file(f.filename) \
+            or not f.filename.lower().endswith(".pdf"):
+        return bad("a PDF file is required")
+    data = f.read()
+    if not data.startswith(b"%PDF"):
+        return bad("that file is not a PDF")
+
+    def as_int(name, default=None):
+        try:
+            return int(form.get(name, ""))
+        except ValueError:
+            return default
+
+    fields = {
+        "title": title, "subject": subject, "category": category,
+        "topic": form.get("topic", "").strip() or None,
+        "description": form.get("description", "").strip() or None,
+        "also_esat": form.get("also_esat", "") in ("1", "true", "True", "on"),
+        "question_count": as_int("question_count"),
+        "suggested_minutes": as_int("suggested_minutes"),
+        "sort_order": as_int("sort_order"),
+        "orig_name": f.filename,
+    }
+
+    with get_db() as db:
+        row = db.execute("SELECT id, filename FROM mock_papers WHERE slug=?",
+                         (slug,)).fetchone()
+        if row:
+            stored = row["filename"] or \
+                f"{secrets.token_hex(8)}_{secure_filename(f.filename)}"
+            with open(os.path.join(MOCK_FOLDER, stored), "wb") as out:
+                out.write(data)
+            cols = list(fields)
+            db.execute(
+                f"UPDATE mock_papers SET {', '.join(c + '=?' for c in cols)}, "
+                "filename=? WHERE id=?",
+                tuple(fields[c] for c in cols) + (stored, row["id"]))
+            return jsonify({"action": "updated", "id": row["id"]})
+
+        price_pence = max(30, as_int("price_pence", 100))   # Stripe GBP minimum
+        stored = f"{secrets.token_hex(8)}_{secure_filename(f.filename)}"
+        with open(os.path.join(MOCK_FOLDER, stored), "wb") as out:
+            out.write(data)
+        cols = list(fields) + ["slug", "price_pence", "filename"]
+        vals = tuple(fields.values()) + (slug, price_pence, stored)
+        new_id = db.execute(
+            f"INSERT INTO mock_papers ({', '.join(cols)}) "
+            f"VALUES ({', '.join('?' for _ in cols)})", vals).lastrowid
+    return jsonify({"action": "added", "id": new_id})
 
 
 @app.route("/admin/mocks/<int:mid>/delete", methods=["POST"])
