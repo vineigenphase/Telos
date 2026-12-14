@@ -40,7 +40,7 @@ Three questions, in order:
 | Routes | 98 |
 | Tables | 35, under 54 numbered migrations |
 | Tests | 34 suites, ~1,150 assertions |
-| Code | ~53,000 lines across 300 tracked files |
+| Code | ~53,000 lines across 301 tracked files |
 
 Coverage is not approximate. `test_boundaries.py` fails the build if any
 **graded** paper the app offers lacks boundaries — a qualification a student can
@@ -62,7 +62,7 @@ every run rather than hiding it or treating it as an error.
 ## Architecture
 
 ```
-app.py            Flask routes, session, entitlement gates      (~4,000 lines)
+app.py            Flask routes, session, entitlement gates      (~4,100 lines)
 db.py             psycopg3 shim — Postgres behind a sqlite3 API
 prediction.py     grade engine        — pure, no Flask, no DB
 prescription.py   "your next 3 questions" — pure
@@ -274,7 +274,7 @@ list. Secrets live in Railway and never in the repository.
 
 Eight runtime dependencies — the eighth is `anthropic`, for Telos Interview.
 There is no JavaScript build step, no bundler and
-no CSS framework — ~6,200 lines of hand-written CSS and 2121 of vanilla JS.
+no CSS framework — ~6,300 lines of hand-written CSS and 2121 of vanilla JS.
 
 ---
 

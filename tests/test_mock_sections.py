@@ -231,12 +231,19 @@ try:
     check("the download serves the PDF", (r.status_code, r.data[:4]), (200, b"%PDF"))
     r.close()
 
+    # Pro: the page says once, at the top, that everything is included, and
+    # every row offers the download instead of a price.
     body = pro.get("/mocks").get_data(as_text=True)
+    check("Pro is told every set is included", "included with your Pro plan" in body, True)
     for key in ("tmua-topic", "esat-topic"):
         html = section(body, key)
         part = html.split(f'data-mock-id="{shared_id}"')[1].split("data-mock-id=")[0]
-        check(f"Pro sees 'Included with Pro' under {key}",
-              "Included with Pro" in part, True)
+        check(f"Pro can download it under {key}, with no price",
+              (dl in part, "Buy £" in part), (True, False))
+    check("and is not offered Pro", body.count("Get Pro"), 0)
+    free_body = free.get("/mocks").get_data(as_text=True)
+    check("and the free page has exactly one Get Pro button",
+          free_body.count(">Get Pro<"), 1)
 
 finally:
     cleanup()

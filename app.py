@@ -2829,21 +2829,89 @@ def mock_sections(papers):
     out = []
     for subj in MOCK_SUBJECTS:
         groups = []
+        seen = set()
         for cat, label in MOCK_CATEGORIES.items():
             rows = [p for p in papers if p["category"] == cat and (
                 p["subject"] == subj
                 or (subj == "ESAT" and cat == "topic" and p["also_esat"]))]
             if rows:
+                seen.update(p["id"] for p in rows)
                 groups.append({"key": f"{subj.lower()}-{cat}", "label": label,
-                               "rows": rows})
+                               "rows": rows,
+                               "subgroups": _mock_subgroups(subj, cat, rows)})
         if groups:
-            out.append({"subject": subj, "key": subj.lower(), "groups": groups})
+            out.append({"subject": subj, "key": subj.lower(), "groups": groups,
+                        "count": len(seen)})
     other = [p for p in papers if p["subject"] not in MOCK_SUBJECTS]
     if other:
-        out.append({"subject": "Other sets", "key": "other",
+        out.append({"subject": "Other", "key": "other", "count": len(other),
                     "groups": [{"key": "other", "label": "All sets",
-                                "rows": other}]})
+                                "rows": other,
+                                "subgroups": _mock_subgroups("", "", other)}]})
     return out
+
+
+# The finer grouping /mocks draws inside a section, keyed off the slug the
+# import gives each set. (kind, label, layout): "tiles" for numbered,
+# interchangeable mocks (a grid of number tiles), "cards" for sets that differ
+# by name. Rows with no recognised slug fall into the section's last group.
+_MOCK_KINDS = [
+    ("tmua-challenging-", "challenging", "Challenging question banks", "tiles"),
+    ("tmua-mixed-p1-",    "p1",          "Paper 1 mixed mocks",        "tiles"),
+    ("tmua-mixed-p2-",    "p2",          "Paper 2 mixed mocks",        "tiles"),
+    ("esat-mixed-m1-",    "m1",          "Mathematics 1 stretch mocks", "tiles"),
+    ("esat-mixed-m2-",    "m2",          "Mathematics 2 stretch mocks", "tiles"),
+]
+_NUM_RE = re.compile(r"(\d+)(?::\s*(.+))?$")
+
+
+def _mock_kind(p):
+    for prefix, kind, label, layout in _MOCK_KINDS:
+        if (p["slug"] or "").startswith(prefix):
+            return kind, label, layout
+    if p["category"] == "topic":
+        return "topic", "Topic sets", "cards"
+    return "other", "More sets", "cards"
+
+
+def _mock_card(p):
+    """Number and short name for a card: 'TMUA Topic Set 15: Probability'
+    shows as 15 / Probability. A title with no number keeps itself."""
+    m = _NUM_RE.search(p["title"] or "")
+    if not m:
+        return None, p["title"]
+    return m.group(1), m.group(2) or p["title"][:m.start()].strip()
+
+
+def _mock_subgroups(subj, cat, rows):
+    groups = {}
+    for p in rows:
+        kind, label, layout = _mock_kind(p)
+        num, name = _mock_card(p)
+        g = groups.setdefault(kind, {"kind": kind, "label": label,
+                                     "layout": layout, "rows": []})
+        g["rows"].append({"p": p, "num": num, "name": name})
+    for g in groups.values():
+        ps = [r["p"] for r in g["rows"]]
+        descs = [p["description"] for p in ps if p["description"]]
+        common = max(set(descs), key=descs.count) if descs else None
+        qs = {p["question_count"] for p in ps}
+        mins = {p["suggested_minutes"] for p in ps}
+        # A description every set in the group shares is said once, in the
+        # header; otherwise each card carries its own (Challenging banks).
+        # The most common one is used when it covers at least half the group
+        # (Challenging banks 2-4 share one; 1 has none and 5 its own line).
+        g["blurb"] = (common if common and g["kind"] != "topic"
+                      and descs.count(common) * 2 >= len(ps) else None)
+        if g["kind"] == "topic":
+            g["blurb"] = "One topic per set, " \
+                         "with answers and worked solutions."
+        g["per_card_desc"] = g["blurb"] is None and g["kind"] != "topic"
+        g["meta"] = (f"{qs.pop()} questions · {mins.pop()} min"
+                     if len(qs) == 1 and len(mins) == 1 and None not in qs | mins
+                     else None)
+    order = [k for _, k, _, _ in _MOCK_KINDS] + ["topic", "other"]
+    return sorted(groups.values(), key=lambda g: order.index(g["kind"]))
 
 
 @app.route("/mocks")

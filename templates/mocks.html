@@ -1,80 +1,185 @@
 {% extends "base.html" %}
-{% block title %}Mock Papers — Telos{% endblock %}
+{% import "_icons.html" as icons %}
+{% block title %}Question banks — Telos{% endblock %}
 {% block content %}
+
+{% macro dl_icon() %}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{% endmacro %}
+
+{% macro action(m, compact=false) %}
+  {% if m.id in owned or is_pro %}
+    <a class="qb-act qb-act-dl" href="{{ url_for('mock_download', mid=m.id) }}"
+       aria-label="Download {{ m.title }}">{{ dl_icon() }}{% if not compact %}<span>Download</span>{% endif %}</a>
+  {% else %}
+    {# Price comes from the row, never restated in the template. #}
+    <form method="POST" action="{{ url_for('mock_checkout', mid=m.id) }}">
+      <button class="qb-act" type="submit" aria-label="Buy {{ m.title }} for £{{ '%.2f'|format(m.price_pence / 100) }}">Buy £{{ '%.2f'|format(m.price_pence / 100) }}</button>
+    </form>
+  {% endif %}
+{% endmacro %}
 
 <div class="page-header">
   <div>
-    <div class="page-title">Mock papers</div>
-    <div class="page-subtitle">Original question sets. Buy once, download any time{% if is_pro %}. Every set is included with your Pro plan.{% else %}, or get every set free with Telos Pro.{% endif %}</div>
+    <div class="page-title">Question banks</div>
+    <div class="page-subtitle">Original TMUA and ESAT sets. Every PDF ends with answers and worked solutions.</div>
   </div>
 </div>
 
-<div class="page-body page-narrow" data-revalidate>
+<div class="page-body qb-page" data-revalidate>
   {% if sections %}
-  {% if sections|length > 1 %}
-  <nav class="mock-jump" aria-label="Jump to a subject">
-    {% for sec in sections %}<a href="#mocks-{{ sec.key }}">{{ sec.subject }}</a>{% endfor %}
-  </nav>
-  {% endif %}
-
-  {% for sec in sections %}
-  <div class="section-head" id="mocks-{{ sec.key }}">
-    <h2 class="section-title">{{ sec.subject }}</h2>
+  {% set total = papers|length %}
+  <div class="qb-pro{% if is_pro %} is-pro{% endif %}">
+    {% if is_pro %}
+      {{ icons.tick(18) }}
+      <p>All {{ total }} sets are included with your Pro plan. Download any of them.</p>
+    {% else %}
+      <p><b>Buy a set once and keep it, or get all {{ total }} free with Telos Pro.</b></p>
+      <a class="btn-gold" href="{{ url_for('subscription') }}?from=question-banks">Get Pro</a>
+    {% endif %}
   </div>
-  {% for g in sec.groups %}
-  {# One <details> per section so a long page folds up on a phone. Rendered
-     open; the script below closes all but the first on narrow screens. #}
-  <details class="mock-group" open data-section="{{ g.key }}">
-    <summary class="mock-group-head">
-      <span class="mock-group-title">{{ g.label }}</span>
-      <span class="mock-group-count">{{ g.rows|length }} set{{ 's' if g.rows|length != 1 }}</span>
-    </summary>
-    <div class="mock-list">
-      {% for m in g.rows %}
-      <div class="mock-row" data-mock-id="{{ m.id }}">
-        <div class="mock-body">
-          <div class="mock-title">{{ m.title }}</div>
-          {% set meta = [] %}
-          {%- if m.question_count %}{% set _ = meta.append(m.question_count ~ ' questions') %}{% endif %}
-          {%- if m.suggested_minutes %}{% set _ = meta.append(m.suggested_minutes ~ ' min') %}{% endif %}
-          {%- if m.board %}{% set _ = meta.append(m.board) %}{% endif %}
-          {% if meta or (m.also_esat and sec.key == 'tmua') %}
-          <div class="mock-meta">
-            {{- meta|join(' · ') }}
-            {%- if m.also_esat and sec.key == 'tmua' %}{% if meta %} · {% endif %}<span class="mock-also">Also for ESAT</span>{% endif -%}
-          </div>
-          {% endif %}
-          {% if m.description %}<div class="mock-desc">{{ m.description }}</div>{% endif %}
-        </div>
-        <div class="mock-action">
-          {% if m.id in owned or is_pro %}
-            {% if is_pro and m.id not in owned %}<span class="pill pill-owned">Included with Pro</span>{% endif %}
-            <a class="btn btn-ghost" href="{{ url_for('mock_download', mid=m.id) }}">Download</a>
-          {% else %}
-            {# Price comes from the row, never restated in the template. #}
-            <form method="POST" action="{{ url_for('mock_checkout', mid=m.id) }}">
-              <button class="btn btn-primary" type="submit">Buy £{{ '%.2f'|format(m.price_pence / 100) }}</button>
-            </form>
-          {% endif %}
-        </div>
-      </div>
+
+  {# Controls are inert until the script below wires them up; without it the
+     whole catalogue renders, grouped, and the bar stays hidden. #}
+  <div class="qb-bar" data-qb-bar hidden>
+    <div class="qb-subjects" role="tablist" aria-label="Subject">
+      {% for sec in sections %}
+      <button type="button" role="tab" class="qb-subject" data-subject="{{ sec.key }}"
+              aria-selected="{{ 'true' if loop.first else 'false' }}">
+        {{ sec.subject }}<span class="qb-n">{{ sec.count }}</span>
+      </button>
       {% endfor %}
     </div>
-  </details><!-- /section {{ g.key }} -->
+    <label class="qb-search">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span class="sr-only">Search sets</span>
+      <input type="search" data-qb-search placeholder="Search topics" autocomplete="off">
+    </label>
+    {% for sec in sections %}
+    <div class="qb-chips" data-chips="{{ sec.key }}" {% if not loop.first %}hidden{% endif %}>
+      <button type="button" class="qb-chip" data-kind="all" aria-pressed="true">All</button>
+      {% for g in sec.groups %}{% for sg in g.subgroups %}
+      <button type="button" class="qb-chip" data-kind="{{ sg.kind }}" aria-pressed="false">{{ sg.label }} <span class="qb-n">{{ sg.rows|length }}</span></button>
+      {% endfor %}{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+
+  {% for sec in sections %}
+  <section class="qb-panel" data-panel="{{ sec.key }}" id="mocks-{{ sec.key }}" aria-label="{{ sec.subject }}">
+    <h2 class="qb-panel-title">{{ sec.subject }}</h2>
+    {% for g in sec.groups %}
+    <div class="qb-section" data-section="{{ g.key }}">
+      {% for sg in g.subgroups %}
+      <div class="qb-group" data-kind="{{ sg.kind }}">
+        <div class="qb-group-head">
+          <h3 class="qb-group-title">{{ sg.label }}</h3>
+          <span class="qb-group-meta">{{ sg.rows|length }} set{{ 's' if sg.rows|length != 1 }}{% if sg.meta %} · {{ sg.meta }}{% if sg.layout == 'tiles' or sg.kind == 'topic' %} each{% endif %}{% endif %}</span>
+        </div>
+        {% if sg.blurb %}<p class="qb-blurb">{{ sg.blurb }}</p>{% endif %}
+
+        {% if sg.layout == 'tiles' %}
+        <div class="qb-tiles">
+          {% for r in sg.rows %}{% set m = r.p %}
+          <div class="qb-tile{% if m.id in owned or is_pro %} is-owned{% endif %}" data-mock-id="{{ m.id }}"
+               data-q="{{ (m.title ~ ' ' ~ (m.topic or ''))|lower }}">
+            <span class="qb-num">{{ r.num or '·' }}</span>
+            {{ action(m, compact=true) }}
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="qb-cards">
+          {% for r in sg.rows %}{% set m = r.p %}
+          <div class="qb-card{% if m.id in owned or is_pro %} is-owned{% endif %}" data-mock-id="{{ m.id }}"
+               data-q="{{ (m.title ~ ' ' ~ (m.topic or ''))|lower }}">
+            <div class="qb-card-top">
+              {% if r.num %}<span class="qb-card-num">{{ r.num }}</span>{% endif %}
+              <div class="qb-card-name">{{ r.name }}</div>
+            </div>
+            {% if sg.per_card_desc and m.description %}<div class="qb-card-desc">{{ m.description }}</div>{% endif %}
+            {% if not sg.meta and (m.question_count or m.suggested_minutes) %}
+            <div class="qb-card-meta">{% if m.question_count %}{{ m.question_count }} questions{% endif %}{% if m.question_count and m.suggested_minutes %} · {% endif %}{% if m.suggested_minutes %}{{ m.suggested_minutes }} min{% endif %}</div>
+            {% endif %}
+            <div class="qb-card-foot">
+              {% if m.also_esat and sec.key == 'tmua' %}<span class="qb-also">Also for ESAT</span>{% else %}<span></span>{% endif %}
+              {{ action(m) }}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div><!-- /section {{ g.key }} -->
+    {% endfor %}
+  </section>
   {% endfor %}
-  {% endfor %}
+  <p class="qb-empty" data-qb-empty hidden>No sets match that search.</p>
+
   <script>
-    // Phones: keep the first section open and fold the rest, so ESAT is a
-    // scroll away rather than fifty rows away. Runs before first paint.
-    if (window.matchMedia('(max-width: 639px)').matches) {
-      document.querySelectorAll('details.mock-group').forEach(function (d, i) {
-        if (i > 0) d.removeAttribute('open');
+  (function () {
+    var root = document.querySelector('.qb-page');
+    var bar = root && root.querySelector('[data-qb-bar]');
+    if (!bar) return;
+    var panels = root.querySelectorAll('.qb-panel');
+    var tabs = bar.querySelectorAll('.qb-subject');
+    var search = bar.querySelector('[data-qb-search]');
+    var empty = root.querySelector('[data-qb-empty]');
+    var state = { subject: tabs[0].dataset.subject, kind: 'all', q: '' };
+
+    function apply() {
+      var shown = 0;
+      panels.forEach(function (p) {
+        var on = p.dataset.panel === state.subject;
+        p.classList.toggle('is-active', on);
+        if (!on) return;
+        p.querySelectorAll('.qb-group').forEach(function (g) {
+          var kindOk = state.kind === 'all' || g.dataset.kind === state.kind;
+          var n = 0;
+          g.querySelectorAll('[data-mock-id]').forEach(function (c) {
+            var ok = kindOk && (!state.q || c.dataset.q.indexOf(state.q) !== -1);
+            c.hidden = !ok; if (ok) n++;
+          });
+          g.hidden = n === 0; shown += n;
+        });
       });
+      tabs.forEach(function (t) {
+        t.setAttribute('aria-selected', t.dataset.subject === state.subject ? 'true' : 'false');
+      });
+      bar.querySelectorAll('[data-chips]').forEach(function (c) {
+        c.hidden = c.dataset.chips !== state.subject;
+        c.querySelectorAll('.qb-chip').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.kind === state.kind ? 'true' : 'false');
+        });
+      });
+      empty.hidden = shown !== 0;
     }
+
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        state.subject = t.dataset.subject; state.kind = 'all';
+        history.replaceState(null, '', '#' + state.subject);
+        apply();
+      });
+    });
+    bar.addEventListener('click', function (e) {
+      var chip = e.target.closest('.qb-chip');
+      if (!chip) return;
+      state.kind = chip.dataset.kind; apply();
+    });
+    search.addEventListener('input', function () {
+      state.q = search.value.trim().toLowerCase(); apply();
+    });
+
+    var fromHash = location.hash.replace('#', '').replace('mocks-', '');
+    if (root.querySelector('[data-panel="' + fromHash + '"]')) state.subject = fromHash;
+    bar.hidden = false;
+    root.classList.add('is-live');
+    apply();
+  })();
   </script>
   {% else %}
   <div class="empty-state">
-    <div class="empty-title">No mock papers yet</div>
+    <div class="empty-title">No question banks yet</div>
     <div class="empty-body">Original question sets will appear here when they are published.</div>
   </div>
   {% endif %}
