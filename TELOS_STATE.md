@@ -56,6 +56,19 @@ wiped machine, because it lives in the GitHub repo.
   the laptop. **Run it for real only against production, after merge.**
 - **Admin form** gains Section, Topic and "Also show under ESAT".
 - `test_mock_sections.py` (35 checks) added to `run_all.py`.
+- **Merged and live 2026-12-14** (`2679be2`); the owner ran the upload: 64 rows,
+  all 199p, 20 shared topic sets. Spot-checked on live data: free sees Buy
+  £1.99 and is sent to buy; Pro gets the download; anonymous goes to sign-in.
+- **`/mocks` redesign** (branch `question-banks-ui`): "Question banks" page with
+  one subject at a time. A sticky bar holds the TMUA/ESAT switch, instant
+  search and filter chips per group. Numbered sets (Challenging banks,
+  Paper 1/2 mocks, Maths 1/2 stretch mocks) are a grid of number tiles; topic
+  sets are compact cards. Shared descriptions and "20 questions · 75 min" are
+  said once per group. One gold "Get Pro" (free) or one "included" line (Pro)
+  replaces the per-row pills, and Buy is an outline button. Progressive: with
+  no JS the full grouped catalogue renders and the bar stays hidden. Grouping
+  logic: `_mock_subgroups()` / `_MOCK_KINDS` in `app.py`, keyed off slug
+  prefixes. `qb-` classes in `telos.css`.
 
 ### Latest sessions — 2026-12-01 to 12-04, everything merged and live
 

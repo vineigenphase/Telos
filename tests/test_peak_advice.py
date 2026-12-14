@@ -312,8 +312,9 @@ try:
     check("Pro: checkout never charges, it goes back to /mocks",
           (r.status_code, r.headers.get("Location", "").endswith("/mocks")), (302, True))
     page = pro.get("/mocks").get_data(as_text=True)
-    check("Pro: /mocks says Included with Pro, no Buy button",
-          ("Included with Pro" in page, "Buy £" in page), (True, False))
+    # Said once at the top of the redesigned page (2026-12-14), not per row.
+    check("Pro: /mocks says everything is included, no Buy button",
+          ("included with your Pro plan" in page, "Buy £" in page), (True, False))
     page = free.get("/mocks").get_data(as_text=True)
     check("free: /mocks keeps the Buy buttons and names Pro",
           ("Buy £" in page, "free with Telos Pro" in page), (True, True))
