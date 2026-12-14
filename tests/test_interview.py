@@ -17,6 +17,7 @@ on rendered HTML.
 import json
 import os
 import sys
+from datetime import date, timedelta
 from markupsafe import escape  # noqa: E402
 
 os.environ["INTERVIEW_MOCK_AI"] = "1"
@@ -267,6 +268,12 @@ try:
     check("and the report", "interview_report" in logged, True)
 
     # Passes: entitlement, extension, idempotency, expiry.
+    # The season end is pinned for this block, so the checks hold on any date.
+    # They used to read the real INTERVIEW_SEASON_END (2026-12-20), and from
+    # 7 Dec two week passes (now+14d) outlived the season, which is a
+    # different case: covered on purpose below, not by the calendar.
+    real_season_end = os.environ.get("INTERVIEW_SEASON_END")
+    os.environ["INTERVIEW_SEASON_END"] = (date.today() + timedelta(days=60)).isoformat()
     with get_db() as db:
         check("no pass to start with", IV.active_pass(db, pass_uid), None)
         check("a week pass is granted", IV.grant_pass(db, pass_uid, "week", "cs_ivtest_week1"), True)
@@ -289,6 +296,21 @@ try:
             (p["expires_at"], IV.season_end())).fetchone()["ok"]
         check("a live pass runs to the season end, 23:59 London", same, True)
         check("and counts as entitlement", p["scope"], "INTERVIEW_LIVE")
+
+        # A live pass bought when the season ends before a pass already held
+        # never shortens it: it takes the later expiry.
+        os.environ["INTERVIEW_SEASON_END"] = (date.today() + timedelta(days=3)).isoformat()
+        before = db.execute("SELECT MAX(expires_at) AS e FROM access_passes WHERE user_id=?",
+                            (pass_uid,)).fetchone()["e"]
+        IV.grant_pass(db, pass_uid, "live", "cs_ivtest_live2")
+        after = db.execute("SELECT expires_at AS e FROM access_passes WHERE stripe_session_id=?",
+                           ("cs_ivtest_live2",)).fetchone()["e"]
+        check("a live pass never shortens a longer one", after == before, True)
+        check("and access continues", IV.active_pass(db, pass_uid) is not None, True)
+    if real_season_end is None:
+        os.environ.pop("INTERVIEW_SEASON_END", None)
+    else:
+        os.environ["INTERVIEW_SEASON_END"] = real_season_end
 
     pc = client_for(pass_uid)
     r = pc.get("/interview/start/physics")
