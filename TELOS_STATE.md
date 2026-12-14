@@ -1,6 +1,6 @@
 # Telos — where we left off
 
-**Last updated: 2026-12-04.** Living handoff document. Read this first, then
+**Last updated: 2026-12-14.** Living handoff document. Read this first, then
 `TELOS_V2_SPEC.md` and `TELOS_V2_ADDENDUM.md` (the addendum reorders the
 phases and adds the mobile/PWA work).
 
@@ -13,6 +13,37 @@ with the code or with this file, trust those and fix the archive.
 
 Update this file whenever a phase ships. It is the one thing that survives a
 wiped machine, because it lives in the GitHub repo.
+
+### Session — 2026-12-14: December question banks, on branch `question-banks-sections` (NOT merged)
+
+- **What:** 59 new £1 PDF sets (free with Pro) from `telos_question_banks_2026-12.zip`:
+  TMUA 15 Paper 1-style + 8 Paper 2-style mixed mocks (20 q, 75 min), 23 TMUA
+  topic sets (20 q; 20 of them `also_esat`), ESAT 5 Mathematics 1 + 8
+  Mathematics 2 "Stretch Mocks" (27 q, 40 min). 460 questions; the 23 TMUA
+  mixed mocks use each once, the topic sets regroup the same 460.
+- **Kit:** `tools/question-banks/` (git-ignored: paid PDFs, `manifest.json`,
+  `questions.json`, `originals/`). `questions.json` is the 460 questions as
+  LaTeX data, not imported; they are not Exam Mode papers (no per-option traps).
+- **Migration 053** (applied to Neon 2026-12-14, additive): `mock_papers` gains
+  `slug` (partial unique index), `category` (`mixed`|`topic`, CHECK, default
+  `topic`), `topic`, `also_esat`, `question_count`, `suggested_minutes`,
+  `sort_order`. Banks 1–5 (ids 4–8) are `topic`, `sort_order` NULL.
+- **`/mocks`** groups by TMUA → Mixed / Topic, then ESAT → Mixed / Topic.
+  ESAT Topic = `topic` rows with subject ESAT **or** `also_esat`: one row in two
+  places, so one purchase covers both. Order: `sort_order NULLS FIRST, title`
+  (the five sold banks stay on top). `<details>` per section; phones fold all
+  but the first. Helper: `mock_sections()` in `app.py`.
+- **Import:** `POST /admin/mocks/import-one` (admin, JSON) upserts by slug and
+  **never changes `price_pence` of an existing row**. Script:
+  `.venv\Scripts\python.exe scripts\upload_question_banks.py` (`--dry-run`,
+  `--base`, `--only SLUG`, `--manifest`). Tried end to end against the local
+  server with a one-item `zztest-` manifest only: the local server uses the
+  production DB, so a full local run would publish 59 rows whose files are on
+  the laptop. **Run it for real only against production, after merge.**
+- **Admin form** gains Section, Topic and "Also show under ESAT".
+- **Owner decisions pending:** (1) should any of Banks 1–5 be `mixed`? (default
+  `topic`); (2) change the Pro pricing line to name the new sets?
+- `test_mock_sections.py` (35 checks) added to `run_all.py`.
 
 ### Latest sessions — 2026-12-01 to 12-04, everything merged and live
 
@@ -248,6 +279,7 @@ Order (from the addendum): `0 → 0.4 → 0.6 → 1 → 2 → 3 → 2.5 → 5 �
 | 16 | TMUA Challenging Question Banks 2–5 uploaded via Admin → Manage Mocks (ids 5–8, £1.00); kit git-ignored in `tools/tmua-banks/` | `050cff1` | **live** 2026-12-02 |
 | 16 | Question banks free for Pro: download without purchase, no checkout charge, "Included with Pro" on `/mocks` | `15cc8d7` | **live** 2026-12-02 |
 | 16 | 10 aeronautical Telos Interview problems, `interview_problems_aero.py` — 90 in all; Aeronautical branch 4 → 14 | `344117b` | **live** 2026-12-04 |
+| 17 | December question banks: `mock_papers` sections (migration 053), `/mocks` TMUA/ESAT × Mixed/Topic, `also_esat` shared rows, `POST /admin/mocks/import-one` + `scripts/upload_question_banks.py`; 59 sets in `tools/question-banks/` (git-ignored) | branch `question-banks-sections` | **built, awaiting sign-off**; upload after merge |
 | 7, 10 | Percentile, boundary simulator | — | W4 of the launch; the National Mock is the first cohort |
 | 8 | Weekly parent report | — | **cut** (2026-08-25) |
 
@@ -415,6 +447,21 @@ paper. It runs on school timescales, so it is aimed at the January sitting
 ---
 
 ## Open items
+
+**From 2026-12-14 (question banks, branch `question-banks-sections`):**
+
+1. Owner: are any of TMUA Challenging Question Banks 1–5 "mixed"? (They are
+   `topic` now; change with `UPDATE mock_papers SET category='mixed' WHERE id IN (…)`.)
+2. Owner: Pro pricing line, e.g. "Every question bank, free (TMUA & ESAT mixed
+   mocks and topic sets)"? Not changed yet.
+3. After merge + go: `scripts\upload_question_banks.py` against production
+   (expect 59 added), then spot-check one TMUA mixed, one TMUA topic, one ESAT
+   mixed: locked for a free account, downloads for Pro.
+4. `test_interview` fails since about 2026-12-07, and the cause is the date, not
+   the code: it buys two 7-day passes (expiry now+14d) and then expects the
+   live pass, which ends at `INTERVIEW_SEASON_END` (2026-12-20), to be the
+   active one. Once now+14d passes the season end, that is false. The test
+   needs a fixed clock or a later season end.
 
 **From 2026-12-01/02:**
 
