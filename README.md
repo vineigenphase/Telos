@@ -6,6 +6,15 @@ actually on, and the three questions that would move it.**
 Live at **[telosapp.co.uk](https://telosapp.co.uk)** · Flask · Postgres ·
 Railway · Stripe · installable PWA
 
+![The Telos landing page: a marked Core Pure 1 paper, 33 out of 40, placed at grade A and 4 marks off A*](docs/images/landing.png)
+
+<details>
+<summary><b>Telos Interview: AI mock Oxbridge interviews</b></summary>
+
+![The Telos Interview landing page](docs/images/interview.png)
+
+</details>
+
 ---
 
 ## The problem
